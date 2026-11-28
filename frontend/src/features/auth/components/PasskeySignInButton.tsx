@@ -30,7 +30,8 @@ export function PasskeySignInButton({
   const { isSupported, isLoading, error, loginWithPasskey, clearError } = usePasskeyAuth();
   const [localError, setLocalError] = useState<string | null>(null);
   const [nativeLoading, setNativeLoading] = useState(false);
-  const [nativeReady, setNativeReady] = useState(false);
+  const [nativeAvailable, setNativeAvailable] = useState(false);
+  const [nativeHasCredentials, setNativeHasCredentials] = useState(false);
 
   const isNativeAndroid = isNativeAndroidBiometricPlatform();
 
@@ -39,7 +40,9 @@ export function PasskeySignInButton({
     let active = true;
     void getNativeBiometricStatus().then((status) => {
       if (active) {
-        setNativeReady(status.available && status.hasCredentials);
+        console.info("[MesafyBiometric] PasskeySignInButton status:", status);
+        setNativeAvailable(status.available);
+        setNativeHasCredentials(status.hasCredentials);
       }
     });
     return () => {
@@ -47,7 +50,7 @@ export function PasskeySignInButton({
     };
   }, [isNativeAndroid]);
 
-  if (!isSupported && !nativeReady) {
+  if (!isSupported && !nativeAvailable) {
     return null;
   }
 
@@ -87,7 +90,14 @@ export function PasskeySignInButton({
       ? undefined
       : (tenant?.slug || useTenantStore.getState().tenantSlug || undefined);
 
-    if (isNativeAndroid && nativeReady) {
+    if (isNativeAndroid) {
+      if (!nativeHasCredentials) {
+        setLocalError(
+          "Inicia sesión una vez con tu correo y contraseña para vincular tu huella o rostro a este teléfono."
+        );
+        return;
+      }
+
       setNativeLoading(true);
       try {
         const creds = await authenticateWithNativeBiometric({

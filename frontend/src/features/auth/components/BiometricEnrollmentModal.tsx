@@ -175,17 +175,20 @@ export function BiometricEnrollmentModal() {
 
       if (isNativeAndroid) {
         const pending = getPendingNativeBiometricCredentials();
+        console.info("[MesafyBiometric] Modal check: pending=", Boolean(pending));
         if (!pending) {
           dismissBiometricPrompt();
           return;
         }
         const status = await getNativeBiometricStatus();
+        console.info("[MesafyBiometric] Modal check: nativeStatus=", status, "cancelled=", cancelled);
         if (cancelled) return;
         if (!status.available || status.hasCredentials) {
           clearPendingNativeBiometricCredentials();
           dismissBiometricPrompt();
           return;
         }
+        console.info("[MesafyBiometric] Opening enrollment modal");
         setStep("prompt");
         setIsOpen(true);
         return;
