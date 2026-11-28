@@ -155,7 +155,7 @@ export function BiometricEnrollmentModal() {
   }, [clearError, isNativeAndroid, registerPasskey, tenantName, tenantSlug]);
 
   useEffect(() => {
-    if (!isAuthenticated || !userId || !pendingBiometricPrompt) {
+    if (!isAuthenticated || !userId || !pendingBiometricPrompt || isOpen) {
       return;
     }
 
@@ -227,7 +227,7 @@ export function BiometricEnrollmentModal() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, userId, pendingBiometricPrompt, isSupported, isNativeAndroid, dismissBiometricPrompt]);
+  }, [isAuthenticated, userId, pendingBiometricPrompt, isOpen, isSupported, isNativeAndroid, dismissBiometricPrompt]);
 
   useEffect(() => {
     if (!isOpen) return;

@@ -116,7 +116,6 @@ export function LoginForm({
       } else {
         router.push(destination);
       }
-      router.refresh();
     } else {
       if (isNativeAndroidBiometricPlatform()) {
         clearPendingNativeBiometricCredentials();
