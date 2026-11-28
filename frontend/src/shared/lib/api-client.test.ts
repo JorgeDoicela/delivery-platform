@@ -4,6 +4,8 @@ import {
   ApiClientError,
   getApiClientTenantSlug,
   setApiClientTenantSlug,
+  setApiClientAccessToken,
+  registerApiClientTokenRefresh,
   isPlatformHost,
   getTenantSubdomain,
   getApiClientTenantDomain,
@@ -256,6 +258,90 @@ describe('apiClient - RFC 7807 Error Handling', () => {
     expect(getTenantSubdomain('localhost')).toBeNull();
 
     expect(getApiClientTenantDomain()).toBeNull();
+  });
+
+  it('refreshes JWT transparently once when a protected endpoint returns 401', async () => {
+    setApiClientAccessToken('stale-token');
+    const refreshMock = vi.fn(async () => {
+      setApiClientAccessToken('fresh-token');
+      return 'fresh-token';
+    });
+    registerApiClientTokenRefresh(refreshMock);
+
+    global.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        json: async () => ({ title: 'Unauthorized' }),
+      } as unknown as Response)
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => [],
+      } as unknown as Response);
+
+    try {
+      const orders = await apiClient.getActiveKitchenOrders(1);
+      expect(orders).toEqual([]);
+      expect(refreshMock).toHaveBeenCalledTimes(1);
+      expect(refreshMock).toHaveBeenCalledWith(true);
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+    } finally {
+      registerApiClientTokenRefresh(null);
+      setApiClientAccessToken(null);
+    }
+  });
+
+  it('deduplicates concurrent 401 refresh calls using single-flight mutex', async () => {
+    setApiClientAccessToken('stale-token');
+    let resolveRefresh!: (token: string | null) => void;
+    const refreshMock = vi.fn(
+      () =>
+        new Promise<string | null>((resolve) => {
+          resolveRefresh = (token) => {
+            setApiClientAccessToken(token);
+            resolve(token);
+          };
+        })
+    );
+    registerApiClientTokenRefresh(refreshMock);
+
+    let callCount = 0;
+    global.fetch = vi.fn().mockImplementation(async (_url, init) => {
+      callCount += 1;
+      const auth = (init?.headers as Record<string, string> | undefined)?.Authorization;
+      if (auth === 'Bearer fresh-token') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [],
+        } as unknown as Response;
+      }
+      return {
+        ok: false,
+        status: 401,
+        json: async () => ({ title: 'Unauthorized' }),
+      } as unknown as Response;
+    });
+
+    try {
+      const req1 = apiClient.getActiveKitchenOrders(1);
+      const req2 = apiClient.getActiveKitchenOrders(2);
+
+      await Promise.resolve();
+      await Promise.resolve();
+      resolveRefresh('fresh-token');
+
+      const [res1, res2] = await Promise.all([req1, req2]);
+      expect(res1).toEqual([]);
+      expect(res2).toEqual([]);
+      expect(refreshMock).toHaveBeenCalledTimes(1);
+      expect(callCount).toBe(4);
+    } finally {
+      registerApiClientTokenRefresh(null);
+      setApiClientAccessToken(null);
+    }
   });
 });
 

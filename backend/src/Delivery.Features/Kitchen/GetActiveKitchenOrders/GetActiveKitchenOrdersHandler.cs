@@ -74,7 +74,9 @@ public sealed class GetActiveKitchenOrdersHandler : IHandler<GetActiveKitchenOrd
             o.Total,
             o.ChangeDue,
             o.CustomerPhone,
-            o.OrderNumber
+            o.OrderNumber,
+            o.DeliveryLocation?.Y,
+            o.DeliveryLocation?.X
         )).ToList();
 
         return Result.Success(tickets);

@@ -6,6 +6,7 @@ import {
   ApiClientError,
   setApiClientAccessToken,
   setApiClientTenantSlug,
+  registerApiClientTokenRefresh,
   isPlatformHost,
 } from "@/shared/lib/api-client";
 import type {
@@ -32,6 +33,7 @@ import type {
 import type { LoginFormData } from "../schemas/loginSchema";
 
 const SESSION_STORAGE_KEY = "delivery_has_session";
+let inFlightCheckAuthPromise: Promise<boolean> | null = null;
 
 function normalizeAuthUser(user: AuthUser): AuthUser {
   const primaryRole = user.role || user.roles?.[0] || "Customer";
@@ -106,7 +108,7 @@ interface AuthActions {
   pollWhatsAppChallenge: (challengeId: string, tenantSlug?: string) => Promise<PollWhatsAppChallengeResponse>;
   exchangeWhatsAppMagicLink: (data: ExchangeWhatsAppMagicLinkRequest) => Promise<ExchangeWhatsAppMagicLinkResponse | null>;
   logout: () => Promise<void>;
-  checkAuth: () => Promise<boolean>;
+  checkAuth: (forceRefresh?: boolean) => Promise<boolean>;
   setAccessToken: (token: string | null) => void;
   setUser: (user: AuthUser | null) => void;
   setHydrated: (isHydrated: boolean) => void;
@@ -336,88 +338,102 @@ export const useAuthStore = create<AuthStore>()(
         }
       },
 
-      checkAuth: async () => {
-        // 0. Si el store no se ha hidratado aún en el cliente, esperar rehidratación
-        if (typeof window !== "undefined" && !get().isHydrated) {
-          try {
-            await useAuthStore.persist.rehydrate();
-          } catch {
-            // Continuar con el estado actual
+      checkAuth: async (forceRefresh = false) => {
+        if (inFlightCheckAuthPromise) {
+          return inFlightCheckAuthPromise;
+        }
+
+        const runCheckAuth = async (): Promise<boolean> => {
+          // 0. Si el store no se ha hidratado aún en el cliente, esperar rehidratación
+          if (typeof window !== "undefined" && !get().isHydrated) {
+            try {
+              await useAuthStore.persist.rehydrate();
+            } catch {
+              // Continuar con el estado actual
+            }
           }
-        }
 
-        // 1. Si ya tiene accessToken en memoria y usuario activo, y NO está expirado, la sesión es válida
-        const currentToken = get().accessToken;
-        if (currentToken && get().user && !isJwtExpired(currentToken)) {
-          setApiClientAccessToken(currentToken);
-          return true;
-        }
-
-        // 2. Si no existe indicador de sesión previa en el navegador, no llamar a /refresh
-        // para evitar errores 401 innecesarios en la consola de usuarios no autenticados
-        if (typeof window !== "undefined") {
-          const hasSession = localStorage.getItem(SESSION_STORAGE_KEY);
-          if (!hasSession && !get().isAuthenticated && !get().user) {
-            setApiClientAccessToken(null);
-            set({
-              user: null,
-              accessToken: null,
-              isAuthenticated: false,
-              status: "idle",
-              error: null,
-            });
-            return false;
+          // 1. Si ya tiene accessToken en memoria y usuario activo, y NO está expirado (y no se forzó refresh), la sesión es válida
+          const currentToken = get().accessToken;
+          if (!forceRefresh && currentToken && get().user && !isJwtExpired(currentToken)) {
+            setApiClientAccessToken(currentToken);
+            return true;
           }
-        }
 
-        set({ status: "loading" });
-        try {
-          const refreshResponse = await authApi.refresh();
-          const fallbackUser = get().user;
-          const resolvedUser = refreshResponse.user
-            ? normalizeAuthUser(refreshResponse.user)
-            : fallbackUser;
-
-          setApiClientAccessToken(refreshResponse.accessToken);
+          // 2. Si no existe indicador de sesión previa en el navegador, no llamar a /refresh
+          // para evitar errores 401 innecesarios en la consola de usuarios no autenticados
           if (typeof window !== "undefined") {
-            localStorage.setItem(SESSION_STORAGE_KEY, "1");
+            const hasSession = localStorage.getItem(SESSION_STORAGE_KEY);
+            if (!hasSession && !get().isAuthenticated && !get().user) {
+              setApiClientAccessToken(null);
+              set({
+                user: null,
+                accessToken: null,
+                isAuthenticated: false,
+                status: "idle",
+                error: null,
+              });
+              return false;
+            }
           }
 
-          set({
-            user: resolvedUser,
-            accessToken: refreshResponse.accessToken,
-            isAuthenticated: true,
-            status: "idle",
-            error: null,
-          });
-          return true;
-        } catch (err: unknown) {
-          // Solo limpiar la sesión si el backend rechazó explícitamente el refresh (401/403).
-          // Si falló por red caída o reinicio temporal del servidor, conservar el estado para reintentar luego.
-          const isAuthRejection =
-            err instanceof ApiClientError &&
-            (err.status === 401 || err.status === 403);
+          set({ status: "loading" });
+          try {
+            const refreshResponse = await authApi.refresh();
+            const fallbackUser = get().user;
+            const resolvedUser = refreshResponse.user
+              ? normalizeAuthUser(refreshResponse.user)
+              : fallbackUser;
 
-          if (isAuthRejection) {
-            setApiClientAccessToken(null);
+            setApiClientAccessToken(refreshResponse.accessToken);
             if (typeof window !== "undefined") {
-              localStorage.removeItem(SESSION_STORAGE_KEY);
+              localStorage.setItem(SESSION_STORAGE_KEY, "1");
             }
 
             set({
-              user: null,
-              accessToken: null,
-              isAuthenticated: false,
+              user: resolvedUser,
+              accessToken: refreshResponse.accessToken,
+              isAuthenticated: true,
               status: "idle",
               error: null,
-              pendingBiometricPrompt: false,
             });
-          } else {
-            set({ status: "idle" });
-          }
+            return true;
+          } catch (err: unknown) {
+            // Solo limpiar la sesión si el backend rechazó explícitamente el refresh (401/403).
+            // Si falló por red caída o reinicio temporal del servidor, conservar el estado para reintentar luego.
+            const isAuthRejection =
+              err instanceof ApiClientError &&
+              (err.status === 401 || err.status === 403);
 
-          return false;
-        }
+            if (isAuthRejection) {
+              setApiClientAccessToken(null);
+              if (typeof window !== "undefined") {
+                localStorage.removeItem(SESSION_STORAGE_KEY);
+              }
+
+              set({
+                user: null,
+                accessToken: null,
+                isAuthenticated: false,
+                status: "idle",
+                error: null,
+                pendingBiometricPrompt: false,
+              });
+            } else {
+              set({ status: "idle" });
+            }
+
+            return false;
+          }
+        };
+
+        const activePromise = runCheckAuth().finally(() => {
+          if (inFlightCheckAuthPromise === activePromise) {
+            inFlightCheckAuthPromise = null;
+          }
+        });
+        inFlightCheckAuthPromise = activePromise;
+        return activePromise;
       },
     }),
     {
@@ -441,6 +457,11 @@ export const useAuthStore = create<AuthStore>()(
 );
 
 if (typeof window !== "undefined") {
+  registerApiClientTokenRefresh(async (forceRefresh = false) => {
+    const ok = await useAuthStore.getState().checkAuth(forceRefresh);
+    return ok ? useAuthStore.getState().accessToken : null;
+  });
+
   useAuthStore.persist?.onFinishHydration?.(() => {
     useAuthStore.setState({ isHydrated: true });
     const currentToken = useAuthStore.getState().accessToken;

@@ -4,8 +4,6 @@ import { useState } from 'react';
 import {
   MapPin,
   Phone,
-  ExternalLink,
-  Navigation,
   CheckCircle,
   Radio,
   Clock,
@@ -16,6 +14,11 @@ import {
 } from 'lucide-react';
 import { DriverOrderDto, PaymentMethod } from '@/shared/types/api';
 import { useDriverTracking } from '../hooks/useDriverTracking';
+import {
+  buildDeliveryNavigationLinks,
+  hasValidCoordinates,
+} from '../lib/navigationLinks';
+import { ExternalNavigationButtons } from './ExternalNavigationButtons';
 import { OrderMap } from './OrderMap';
 
 interface ActiveDeliveryTabProps {
@@ -42,8 +45,16 @@ export function ActiveDeliveryTab({
   const currentOrder =
     activeOrders.find((o) => o.orderId === selectedOrderId) || activeOrders[0] || null;
 
-  const destinationLat = currentOrder?.deliveryLatitude ?? -0.3323;
-  const destinationLng = currentOrder?.deliveryLongitude ?? -78.5571;
+  const hasDestinationCoords = hasValidCoordinates(
+    currentOrder?.deliveryLatitude,
+    currentOrder?.deliveryLongitude
+  );
+  const destinationLat = hasDestinationCoords
+    ? (currentOrder!.deliveryLatitude as number)
+    : undefined;
+  const destinationLng = hasDestinationCoords
+    ? (currentOrder!.deliveryLongitude as number)
+    : undefined;
 
   const {
     currentPosition,
@@ -97,8 +108,12 @@ export function ActiveDeliveryTab({
   }
 
   const isCash = Number(currentOrder.paymentMethod) === PaymentMethod.Cash;
-  const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${destinationLat},${destinationLng}`;
-  const wazeUrl = `https://waze.com/ul?ll=${destinationLat},${destinationLng}&navigate=yes`;
+  const navigationLinks = buildDeliveryNavigationLinks({
+    latitude: currentOrder.deliveryLatitude,
+    longitude: currentOrder.deliveryLongitude,
+    addressStreet: currentOrder.addressStreet,
+    addressReference: currentOrder.addressReference,
+  });
 
   return (
     <div className="space-y-4 w-full">
@@ -310,36 +325,29 @@ export function ActiveDeliveryTab({
         </div>
 
         {/* Mapa de Ruta con MapLibre */}
-        <div className="overflow-hidden rounded-2xl border border-surface-border h-48 sm:h-56">
-          <OrderMap
-            destination={{ latitude: destinationLat, longitude: destinationLng }}
-            driverLocation={currentPosition}
-            className="w-full h-full"
-          />
-        </div>
+        {hasDestinationCoords ? (
+          <div className="overflow-hidden rounded-2xl border border-surface-border h-48 sm:h-56">
+            <OrderMap
+              destination={{ latitude: destinationLat!, longitude: destinationLng! }}
+              driverLocation={currentPosition}
+              className="w-full h-full"
+            />
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-dashed border-surface-border p-4 text-center space-y-1">
+            <p className="text-xs font-semibold text-text-strong">
+              Pedido sin pin GPS registrado
+            </p>
+            <p className="text-[11px] text-text-muted">
+              {navigationLinks.mode === 'address'
+                ? 'Google Maps y Waze abrirán la búsqueda usando la dirección escrita del cliente.'
+                : 'Este pedido no tiene dirección ni coordenadas registradas. Contacta al cliente antes de salir.'}
+            </p>
+          </div>
+        )}
 
         {/* Navegación Externa en GPS */}
-        <div className="grid grid-cols-2 gap-3">
-          <a
-            href={googleMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 bg-surface-canvas hover:bg-surface-card-hover text-text-strong font-bold uppercase tracking-wider py-3.5 px-4 rounded-full text-xs transition-colors border border-surface-border"
-          >
-            <ExternalLink className="w-4 h-4 text-sky-500" />
-            <span>Google Maps</span>
-          </a>
-
-          <a
-            href={wazeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 bg-surface-canvas hover:bg-surface-card-hover text-text-strong font-bold uppercase tracking-wider py-3.5 px-4 rounded-full text-xs transition-colors border border-surface-border"
-          >
-            <Navigation className="w-4 h-4 text-cyan-500" />
-            <span>Waze</span>
-          </a>
-        </div>
+        <ExternalNavigationButtons links={navigationLinks} />
 
         {/* Botón de Confirmación de Entrega */}
         {isSuccessFeedback ? (

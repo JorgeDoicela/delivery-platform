@@ -41,10 +41,20 @@ class KitchenAudioAlert {
     window.addEventListener("touchstart", unlockHandler, { capture: true, passive: true });
   }
 
+  private canAutoplayAudio(): boolean {
+    if (typeof navigator === "undefined") return false;
+    const nav = navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } };
+    if (nav.userActivation && nav.userActivation.hasBeenActive === false) {
+      return false;
+    }
+    return true;
+  }
+
   /**
    * Desbloquea silenciosamente el AudioContext en segundo plano con cualquier interacción.
    */
   unlockAudio(): void {
+    if (!this.canAutoplayAudio()) return;
     const ctx = this.initContext();
     if (!ctx) return;
 
@@ -104,11 +114,12 @@ class KitchenAudioAlert {
    */
   playNewOrderChime() {
     try {
+      if (!this.canAutoplayAudio()) return;
       const ctx = this.initContext();
       if (!ctx) return;
 
       if (ctx.state === "suspended") {
-        ctx.resume();
+        void ctx.resume().catch(() => {});
       }
 
       const now = ctx.currentTime;

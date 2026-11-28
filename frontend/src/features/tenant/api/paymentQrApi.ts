@@ -1,9 +1,7 @@
 import {
   ApiClientError,
+  fetchWithAuthRefresh,
   getApiBaseUrl,
-  getApiClientAccessToken,
-  getApiClientTenantDomain,
-  getApiClientTenantSlug,
 } from "@/shared/lib/api-client";
 import type { GetPaymentQrsResponse, PaymentQrDto } from "@/shared/types/api";
 
@@ -27,30 +25,6 @@ export function resolvePaymentQrImageUrl(imageUrl?: string | null): string {
     return `${getApiBaseUrl()}${imageUrl}`;
   }
   return imageUrl;
-}
-
-function buildHeaders(includeJsonContentType: boolean): HeadersInit {
-  const headers: Record<string, string> = {};
-  if (includeJsonContentType) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  const token = getApiClientAccessToken();
-  if (token) {
-    headers["Authorization"] = `Bearer ${token}`;
-  }
-
-  const tenantSlug = getApiClientTenantSlug();
-  if (tenantSlug) {
-    headers["X-Tenant-Slug"] = tenantSlug;
-  }
-
-  const tenantDomain = getApiClientTenantDomain();
-  if (tenantDomain) {
-    headers["X-Tenant-Domain"] = tenantDomain;
-  }
-
-  return headers;
 }
 
 async function handleResponse<T>(response: Response): Promise<T> {
@@ -127,11 +101,11 @@ export const paymentQrApi = {
 
     const qs = query.toString();
     const url = `${getApiBaseUrl()}/api/v1/payment-qrs${qs ? `?${qs}` : ""}`;
-    const response = await fetch(url, {
-      method: "GET",
-      headers: buildHeaders(false),
-      credentials: "include",
-    });
+    const response = await fetchWithAuthRefresh(
+      url,
+      { method: "GET", credentials: "include" },
+      { includeJsonContentType: false }
+    );
 
     const data = await handleResponse<GetPaymentQrsResponse>(response);
     return data.items;
@@ -139,35 +113,33 @@ export const paymentQrApi = {
 
   async create(payload: UpsertPaymentQrPayload): Promise<PaymentQrDto> {
     const url = `${getApiBaseUrl()}/api/v1/payment-qrs`;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: buildHeaders(false),
-      credentials: "include",
-      body: buildFormData(payload),
-    });
+    const response = await fetchWithAuthRefresh(
+      url,
+      { method: "POST", credentials: "include", body: buildFormData(payload) },
+      { includeJsonContentType: false }
+    );
 
     return handleResponse<PaymentQrDto>(response);
   },
 
   async update(id: string, payload: UpsertPaymentQrPayload): Promise<PaymentQrDto> {
     const url = `${getApiBaseUrl()}/api/v1/payment-qrs/${id}`;
-    const response = await fetch(url, {
-      method: "PUT",
-      headers: buildHeaders(false),
-      credentials: "include",
-      body: buildFormData(payload),
-    });
+    const response = await fetchWithAuthRefresh(
+      url,
+      { method: "PUT", credentials: "include", body: buildFormData(payload) },
+      { includeJsonContentType: false }
+    );
 
     return handleResponse<PaymentQrDto>(response);
   },
 
   async remove(id: string): Promise<void> {
     const url = `${getApiBaseUrl()}/api/v1/payment-qrs/${id}`;
-    const response = await fetch(url, {
-      method: "DELETE",
-      headers: buildHeaders(false),
-      credentials: "include",
-    });
+    const response = await fetchWithAuthRefresh(
+      url,
+      { method: "DELETE", credentials: "include" },
+      { includeJsonContentType: false }
+    );
 
     return handleResponse<void>(response);
   },

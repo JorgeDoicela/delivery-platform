@@ -52,7 +52,10 @@ import {
     getApiClientTenantSlug,
     setApiClientAccessToken,
     setApiClientTenantSlug,
+    registerApiClientTokenRefresh,
+    refreshApiClientAccessToken,
 } from "./tenant-context";
+import { isJwtExpired } from "./jwt";
 
 export {
     ACTIVE_TENANT_STORAGE_KEY,
@@ -66,17 +69,20 @@ export {
     getApiClientTenantSlug,
     setApiClientAccessToken,
     setApiClientTenantSlug,
+    registerApiClientTokenRefresh,
+    refreshApiClientAccessToken,
 };
 
 function buildHeaders(
     extraHeaders?: Record<string, string>,
-    tenantSlugOverride?: string
+    tenantSlugOverride?: string,
+    includeJsonContentType = true
 ): Record<string, string> {
     const slug = tenantSlugOverride || getApiClientTenantSlug();
     const domain = getApiClientTenantDomain();
 
     const headers: Record<string, string> = {
-        "Content-Type": "application/json",
+        ...(includeJsonContentType ? { "Content-Type": "application/json" } : {}),
         ...(slug ? { "X-Tenant-Slug": slug } : {}),
         ...(domain ? { "X-Tenant-Domain": domain } : {}),
         ...extraHeaders,
@@ -88,6 +94,56 @@ function buildHeaders(
     }
 
     return headers;
+}
+
+export interface AuthFetchOptions {
+    extraHeaders?: Record<string, string>;
+    tenantSlugOverride?: string;
+    includeJsonContentType?: boolean;
+}
+
+/**
+ * Ejecuta una petición HTTP con renovación transparente y deduplicada (single-flight) del JWT:
+ * 1. Si el accessToken actual ya está expirado, renueva proactivamente antes de salir.
+ * 2. Si el servidor responde 401 Unauthorized, fuerza una única rotación de Refresh Token
+ *    y reintenta exactamente una vez con el nuevo Bearer token.
+ */
+export async function fetchWithAuthRefresh(
+    url: string,
+    init: RequestInit = {},
+    options?: AuthFetchOptions
+): Promise<Response> {
+    const includeJson = options?.includeJsonContentType ?? true;
+
+    const currentToken = getApiClientAccessToken();
+    if (currentToken && isJwtExpired(currentToken)) {
+        try {
+            await refreshApiClientAccessToken(false);
+        } catch {
+            // Continuar y dejar que el servidor responda o capture el 401
+        }
+    }
+
+    let response = await fetch(url, {
+        ...init,
+        headers: buildHeaders(options?.extraHeaders, options?.tenantSlugOverride, includeJson),
+    });
+
+    if (response.status === 401) {
+        try {
+            const refreshedToken = await refreshApiClientAccessToken(true);
+            if (refreshedToken) {
+                response = await fetch(url, {
+                    ...init,
+                    headers: buildHeaders(options?.extraHeaders, options?.tenantSlugOverride, includeJson),
+                });
+            }
+        } catch {
+            // Devolver el 401 original para manejo estándar
+        }
+    }
+
+    return response;
 }
 
 export class ApiClientError extends Error {
@@ -152,18 +208,16 @@ export const apiClient = {
     },
 
     async getPlatformTenants(): Promise<PlatformTenantsResponse> {
-        const res = await fetch(`${getApiBaseUrl()}/api/tenants/platform`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/tenants/platform`, {
             method: "GET",
-            headers: buildHeaders(),
             cache: "no-store",
         });
         return handleResponse<PlatformTenantsResponse>(res);
     },
 
     async createTenant(command: CreateTenantCommand): Promise<CreatedTenantDto> {
-        const res = await fetch(`${getApiBaseUrl()}/api/tenants`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/tenants`, {
             method: "POST",
-            headers: buildHeaders(),
             body: JSON.stringify(command),
         });
         return handleResponse<CreatedTenantDto>(res);
@@ -173,38 +227,38 @@ export const apiClient = {
         tenantId: string,
         isActive: boolean
     ): Promise<ToggleTenantStatusResponse> {
-        const res = await fetch(`${getApiBaseUrl()}/api/tenants/${tenantId}/status`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/tenants/${tenantId}/status`, {
             method: "PATCH",
-            headers: buildHeaders(),
             body: JSON.stringify({ isActive }),
         });
         return handleResponse<ToggleTenantStatusResponse>(res);
     },
 
     async getCurrentTenant(tenantSlugOverride?: string): Promise<TenantStorefrontConfigDto> {
-        const res = await fetch(`${getApiBaseUrl()}/api/tenants/current`, {
-            method: "GET",
-            headers: buildHeaders(undefined, tenantSlugOverride),
-            cache: "no-store",
-        });
+        const res = await fetchWithAuthRefresh(
+            `${getApiBaseUrl()}/api/tenants/current`,
+            {
+                method: "GET",
+                cache: "no-store",
+            },
+            { tenantSlugOverride }
+        );
         return handleResponse<TenantStorefrontConfigDto>(res);
     },
 
     async updateTenantStorefront(
         command: UpdateTenantStorefrontCommand
     ): Promise<TenantStorefrontConfigDto> {
-        const res = await fetch(`${getApiBaseUrl()}/api/tenants/current/storefront`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/tenants/current/storefront`, {
             method: "PUT",
-            headers: buildHeaders(),
             body: JSON.stringify(command),
         });
         return handleResponse<TenantStorefrontConfigDto>(res);
     },
 
     async getBranches(): Promise<BranchDetailDto[]> {
-        const res = await fetch(`${getApiBaseUrl()}/api/branches`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/branches`, {
             method: "GET",
-            headers: buildHeaders(),
             cache: "no-store",
         });
         return handleResponse<BranchDetailDto[]>(res);
@@ -214,9 +268,8 @@ export const apiClient = {
         branchId: number,
         data: UpdateBranchHoursRequest
     ): Promise<UpdateBranchHoursResponse> {
-        const res = await fetch(`${getApiBaseUrl()}/api/branches/${branchId}/schedule`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/branches/${branchId}/schedule`, {
             method: "PUT",
-            headers: buildHeaders(),
             body: JSON.stringify(data),
         });
         return handleResponse<UpdateBranchHoursResponse>(res);
@@ -299,19 +352,21 @@ export const apiClient = {
             extra["Idempotency-Key"] = idempotencyKey;
         }
 
-        const res = await fetch(`${getApiBaseUrl()}/api/orders`, {
-            method: "POST",
-            headers: buildHeaders(extra),
-            body: JSON.stringify(command),
-        });
+        const res = await fetchWithAuthRefresh(
+            `${getApiBaseUrl()}/api/orders`,
+            {
+                method: "POST",
+                body: JSON.stringify(command),
+            },
+            { extraHeaders: extra }
+        );
         return handleResponse<CreateOrderResponse>(res);
     },
 
     // 4. Órdenes: Detalle y tracking
     async getOrderById(orderId: string): Promise<OrderDetailResponse> {
-        const res = await fetch(`${getApiBaseUrl()}/api/orders/${orderId}`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/orders/${orderId}`, {
             method: "GET",
-            headers: buildHeaders(),
             cache: "no-store",
         });
         return handleResponse<OrderDetailResponse>(res);
@@ -352,9 +407,8 @@ export const apiClient = {
 
     // 6. Cocina: Comandas activas FIFO para KDS
     async getActiveKitchenOrders(branchId: number): Promise<KitchenOrderTicketDto[]> {
-        const res = await fetch(`${getApiBaseUrl()}/api/kitchen/branches/${branchId}/orders`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/kitchen/branches/${branchId}/orders`, {
             method: "GET",
-            headers: buildHeaders(),
             cache: "no-store",
         });
         return handleResponse<KitchenOrderTicketDto[]>(res);
@@ -362,9 +416,8 @@ export const apiClient = {
 
     // 7. Órdenes: Actualización de estado en máquina de estados
     async updateOrderStatus(orderId: string, status: number, reason?: string): Promise<void> {
-        const res = await fetch(`${getApiBaseUrl()}/api/orders/${orderId}/status`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/orders/${orderId}/status`, {
             method: "PUT",
-            headers: buildHeaders(),
             body: JSON.stringify({ orderId, newStatus: status, reason }),
         });
         return handleResponse<void>(res);
@@ -376,9 +429,8 @@ export const apiClient = {
         isApproved: boolean,
         rejectionReason?: string
     ): Promise<{ orderId: string; newStatus: number; message: string }> {
-        const res = await fetch(`${getApiBaseUrl()}/api/orders/${orderId}/transfer-approval`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/orders/${orderId}/transfer-approval`, {
             method: "POST",
-            headers: buildHeaders(),
             body: JSON.stringify({ orderId, isApproved, rejectionReason }),
         });
         return handleResponse<{ orderId: string; newStatus: number; message: string }>(res);
@@ -392,9 +444,8 @@ export const apiClient = {
         longitude: number,
         heading?: number
     ): Promise<void> {
-        const res = await fetch(`${getApiBaseUrl()}/api/tracking/driver-location`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/tracking/driver-location`, {
             method: "POST",
-            headers: buildHeaders(),
             body: JSON.stringify({ driverId, orderId, latitude, longitude, heading }),
         });
         return handleResponse<void>(res);
@@ -405,9 +456,8 @@ export const apiClient = {
         productId: number,
         isActive: boolean
     ): Promise<{ productId: number; isActive: boolean; productName: string }> {
-        const res = await fetch(`${getApiBaseUrl()}/api/catalog/products/${productId}/status`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/catalog/products/${productId}/status`, {
             method: "PUT",
-            headers: buildHeaders(),
             body: JSON.stringify({ productId, isActive }),
         });
         return handleResponse<{ productId: number; isActive: boolean; productName: string }>(res);
@@ -415,9 +465,8 @@ export const apiClient = {
 
     // 10. Catálogo: Crear nuevo producto con su imagen personalizada
     async createProduct(command: UpsertProductCommand): Promise<UpsertProductResponse> {
-        const res = await fetch(`${getApiBaseUrl()}/api/catalog/products`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/catalog/products`, {
             method: "POST",
-            headers: buildHeaders(),
             body: JSON.stringify(command),
         });
         return handleResponse<UpsertProductResponse>(res);
@@ -428,9 +477,8 @@ export const apiClient = {
         productId: number,
         command: UpsertProductCommand
     ): Promise<UpsertProductResponse> {
-        const res = await fetch(`${getApiBaseUrl()}/api/catalog/products/${productId}`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/catalog/products/${productId}`, {
             method: "PUT",
-            headers: buildHeaders(),
             body: JSON.stringify({ ...command, productId }),
         });
         return handleResponse<UpsertProductResponse>(res);
@@ -438,9 +486,8 @@ export const apiClient = {
 
     // 12. Repartidor: Perfil operativo y estado
     async getDriverProfile(): Promise<DriverProfileResponse> {
-        const res = await fetch(`${getApiBaseUrl()}/api/driver/me`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/driver/me`, {
             method: "GET",
-            headers: buildHeaders(),
             cache: "no-store",
         });
         return handleResponse<DriverProfileResponse>(res);
@@ -450,9 +497,8 @@ export const apiClient = {
     async updateDriverStatus(
         data: UpdateDriverStatusRequest
     ): Promise<UpdateDriverStatusResponse> {
-        const res = await fetch(`${getApiBaseUrl()}/api/driver/status`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/driver/status`, {
             method: "PUT",
-            headers: buildHeaders(),
             body: JSON.stringify(data),
         });
         return handleResponse<UpdateDriverStatusResponse>(res);
@@ -467,9 +513,8 @@ export const apiClient = {
             params.set("branchId", String(branchId));
         }
         const query = params.toString() ? `?${params.toString()}` : "";
-        const res = await fetch(`${getApiBaseUrl()}/api/driver/orders${query}`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/driver/orders${query}`, {
             method: "GET",
-            headers: buildHeaders(),
             cache: "no-store",
         });
         return handleResponse<DriverOrdersResponse>(res);
@@ -477,9 +522,8 @@ export const apiClient = {
 
     // 15. Repartidor: Reclamar / Asignarse comanda lista en cocina
     async claimDriverOrder(orderId: string): Promise<DriverOrderDto> {
-        const res = await fetch(`${getApiBaseUrl()}/api/driver/orders/${orderId}/claim`, {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/driver/orders/${orderId}/claim`, {
             method: "POST",
-            headers: buildHeaders(),
         });
         return handleResponse<DriverOrderDto>(res);
     },

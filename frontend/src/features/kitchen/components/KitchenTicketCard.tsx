@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { KitchenOrderTicketDto, OrderStatus, DeliveryType, PaymentMethod } from '@/shared/types/api';
-import { Clock, ChefHat, CheckCircle2, Bike, Store, AlertTriangle, Receipt, ExternalLink, Check, X, MessageCircle } from 'lucide-react';
+import { ExternalLink, MapPin, MessageCircle } from 'lucide-react';
 
 interface KitchenTicketCardProps {
   order: KitchenOrderTicketDto;
   onAdvance: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
   onApproveTransfer?: (orderId: string, isApproved: boolean, rejectionReason?: string) => Promise<void>;
+  onViewLocation?: (order: KitchenOrderTicketDto) => void;
   useKitchenWorkflow?: boolean;
   allowDirectCounterTakeoutDelivery?: boolean;
   tenantName?: string;
@@ -19,18 +20,48 @@ function getOrderDisplayCode(order: KitchenOrderTicketDto): string {
     : order.orderId.slice(0, 8);
 }
 
-function formatElapsedTime(totalMinutes: number): string {
+function formatOrderCreatedTime(isoDate: string): string {
+  const created = new Date(isoDate);
+  if (Number.isNaN(created.getTime())) return '';
+
+  const now = new Date();
+  const isSameDay =
+    created.getFullYear() === now.getFullYear() &&
+    created.getMonth() === now.getMonth() &&
+    created.getDate() === now.getDate();
+
+  const timeStr = created.toLocaleTimeString('es-EC', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+
+  if (isSameDay) {
+    return timeStr;
+  }
+
+  const dateStr = created.toLocaleDateString('es-EC', {
+    day: 'numeric',
+    month: 'short',
+  });
+  return `${dateStr}, ${timeStr}`;
+}
+
+function formatElapsedLabel(totalMinutes: number): string {
+  if (totalMinutes < 1) {
+    return 'Recién recibido';
+  }
   if (totalMinutes < 60) {
-    return `${totalMinutes}m`;
+    return `Hace ${totalMinutes} min`;
   }
   const hours = Math.floor(totalMinutes / 60);
   const mins = totalMinutes % 60;
   if (hours < 24) {
-    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+    return mins > 0 ? `Hace ${hours}h ${mins}m` : `Hace ${hours}h`;
   }
   const days = Math.floor(hours / 24);
   const remHours = hours % 24;
-  return remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
+  return remHours > 0 ? `Hace ${days}d ${remHours}h` : `Hace ${days}d`;
 }
 
 function buildWhatsAppReceiptHref(order: KitchenOrderTicketDto, tenantName?: string): string | null {
@@ -52,6 +83,7 @@ export function KitchenTicketCard({
   order,
   onAdvance,
   onApproveTransfer,
+  onViewLocation,
   useKitchenWorkflow = true,
   allowDirectCounterTakeoutDelivery = true,
   tenantName,
@@ -91,12 +123,12 @@ export function KitchenTicketCard({
     }
   };
 
-  // Semáforo de tiempos limpio y de alto contraste (sin fondos deslavados)
-  let timerBadgeColor = 'bg-surface-card text-status-success border-surface-border';
+  // Semáforo tipográfico limpio (sin marcos ni fondos deslavados)
+  let elapsedTextColor = 'text-text-muted';
   if (elapsedMinutes >= 25) {
-    timerBadgeColor = 'bg-surface-card text-status-danger border-status-danger/40';
+    elapsedTextColor = 'text-status-danger font-bold';
   } else if (elapsedMinutes >= 15) {
-    timerBadgeColor = 'bg-surface-card text-brand-accent border-brand-accent/40';
+    elapsedTextColor = 'text-brand-accent font-bold';
   }
 
   const isTakeout = order.deliveryType === DeliveryType.Takeout;
@@ -104,79 +136,100 @@ export function KitchenTicketCard({
   const whatsAppReceiptHref = isPendingValidation
     ? buildWhatsAppReceiptHref(order, tenantName)
     : null;
+  const createdTimeLabel = formatOrderCreatedTime(order.createdAt);
+  const hasLocationInfo =
+    !isTakeout &&
+    (Boolean(order.addressStreet) ||
+      (typeof order.deliveryLatitude === 'number' &&
+        typeof order.deliveryLongitude === 'number'));
 
   return (
-    <div className="bg-surface-card border border-surface-border rounded-2xl shadow-sm flex flex-col justify-between overflow-hidden transition-colors duration-200">
-      {/* Cabecera del Ticket */}
-      <div className="p-3.5 bg-surface-canvas border-b border-surface-border flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-xs font-bold text-text-strong bg-surface-card px-2.5 py-0.5 rounded-full border border-surface-border">
+    <article className="bg-surface-card border border-surface-border rounded-2xl p-4 shadow-xs flex flex-col gap-3 transition-colors duration-200">
+      {/* Cabecera limpia sin recuadros internos */}
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="flex items-baseline gap-2 min-w-0">
+          <span className="font-mono text-sm font-black text-text-strong tabular-nums">
             #{getOrderDisplayCode(order)}
           </span>
+          <span className="text-text-subtle text-xs">·</span>
           <span
-            className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
-              isTakeout
-                ? 'bg-surface-card border-surface-border text-brand-primary'
-                : 'bg-surface-card border-surface-border text-text-strong'
+            className={`text-[11px] font-bold uppercase tracking-wider ${
+              isTakeout ? 'text-brand-primary' : 'text-text-muted'
             }`}
           >
-            {isTakeout ? (
-              <>
-                <Store className="h-3 w-3 text-brand-primary" /> Mostrador
-              </>
-            ) : (
-              <>
-                <Bike className="h-3 w-3 text-text-muted" /> Delivery
-              </>
-            )}
+            {isTakeout ? 'Mostrador' : 'Delivery'}
           </span>
         </div>
 
-        {/* Cronómetro Semáforo */}
+        {/* Hora exacta de ingreso y tiempo transcurrido explícito */}
         <div
-          className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-mono font-black tabular-nums shadow-xs ${timerBadgeColor}`}
+          className="text-right text-[11px] tabular-nums shrink-0 leading-tight"
+          title={`Pedido recibido: ${createdTimeLabel}`}
         >
-          <Clock className="h-3.5 w-3.5" />
-          <span>{formatElapsedTime(elapsedMinutes)}</span>
-          {elapsedMinutes >= 25 && <AlertTriangle className="h-3.5 w-3.5" />}
+          <span className={elapsedTextColor}>{formatElapsedLabel(elapsedMinutes)}</span>
+          {createdTimeLabel && (
+            <span className="text-text-subtle ml-1.5 font-mono">{createdTimeLabel}</span>
+          )}
         </div>
       </div>
 
-      {/* Datos del Cliente y Pago */}
-      <div className="px-3.5 pt-2.5 pb-2 border-b border-surface-border text-xs space-y-1">
-        <div className="flex items-center justify-between">
-          <p className="font-bold text-text-strong truncate">{order.customerName}</p>
+      {/* Cliente, dirección con acceso a mapa y total */}
+      <div className="space-y-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="font-bold text-sm text-text-strong truncate">{order.customerName}</p>
           {order.total !== undefined && order.total > 0 && (
-            <span className="font-mono font-black text-brand-primary text-sm tabular-nums">
+            <span className="font-mono font-black text-brand-primary text-base tabular-nums shrink-0">
               ${order.total.toFixed(2)}
             </span>
           )}
         </div>
-        {!isTakeout && order.addressStreet && (
-          <p className="text-text-muted text-[11px] truncate">
-            {order.addressStreet} {order.addressReference && `(${order.addressReference})`}
-          </p>
+
+        {hasLocationInfo && (
+          <div className="flex items-start justify-between gap-2 text-xs">
+            <p className="text-text-muted leading-snug line-clamp-2 min-w-0">
+              {order.addressStreet || 'Ubicación por coordenadas GPS'}
+              {order.addressReference ? ` (${order.addressReference})` : ''}
+            </p>
+            {onViewLocation && (
+              <button
+                type="button"
+                onClick={() => onViewLocation(order)}
+                className="inline-flex items-center gap-1 text-xs font-bold text-brand-primary hover:underline shrink-0 cursor-pointer py-0.5"
+              >
+                <MapPin className="h-3.5 w-3.5" />
+                <span>Ver mapa</span>
+              </button>
+            )}
+          </div>
         )}
-        {order.paymentMethod === PaymentMethod.Cash && order.changeDue !== undefined && order.changeDue !== null && order.changeDue > 0 && (
-          <p className="text-[11px] text-brand-accent font-semibold font-sans">
-            Cambio a entregar: <strong className="font-mono font-black tabular-nums">${order.changeDue.toFixed(2)}</strong>
-          </p>
-        )}
+
+        {order.paymentMethod === PaymentMethod.Cash &&
+          order.changeDue !== undefined &&
+          order.changeDue !== null &&
+          order.changeDue > 0 && (
+            <p className="text-xs text-brand-accent font-semibold">
+              Cambio a entregar:{' '}
+              <strong className="font-mono font-black tabular-nums">
+                ${order.changeDue.toFixed(2)}
+              </strong>
+            </p>
+          )}
+
         {!isPendingValidation && order.paymentMethod === PaymentMethod.BankTransfer && (
-          <p className="text-[11px] text-text-muted font-medium">
+          <p className="text-xs text-text-muted">
             Pago: <span className="font-semibold text-text-strong">Transferencia / Deuna</span>
           </p>
         )}
       </div>
 
-      {/* Bloque especial de Transferencia Bancaria por Validar */}
+      {/* Bloque de Transferencia Bancaria por Validar */}
       {isPendingValidation && (
-        <div className="px-3.5 py-2.5 bg-surface-canvas border-b border-surface-border text-xs space-y-1.5">
+        <div className="pt-2.5 border-t border-surface-border text-xs space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-brand-accent uppercase tracking-wider flex items-center gap-1 font-display">
-              <Receipt className="h-3.5 w-3.5" /> Transferencia / Deuna
+            <span className="text-[11px] font-bold text-brand-accent uppercase tracking-wider font-display">
+              Transferencia / Deuna
             </span>
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
               {order.transferReceiptUrl && (
                 <a
                   href={order.transferReceiptUrl}
@@ -206,52 +259,45 @@ export function KitchenTicketCard({
         </div>
       )}
 
-      {/* Lista de Items */}
-      <div className="p-3.5 space-y-2.5 flex-1 overflow-y-auto max-h-60 divide-y divide-surface-border">
+      {/* Lista de Productos limpia */}
+      <div className="pt-2.5 border-t border-surface-border space-y-2 flex-1 overflow-y-auto max-h-60">
         {order.items.map((item, idx) => (
-          <div key={idx} className="pt-2 first:pt-0">
-            <div className="flex items-start gap-2">
-              <span className="font-mono font-black text-brand-accent text-sm w-5 text-right tabular-nums">
-                {item.quantity}x
-              </span>
-              <div className="flex-1">
-                <p className="text-text-strong text-xs font-bold leading-tight">{item.productName}</p>
-                {item.modifiers && item.modifiers.length > 0 && (
-                  <ul className="mt-1 space-y-0.5">
-                    {item.modifiers.map((m, mIdx) => (
-                      <li
-                        key={mIdx}
-                        className="text-[10px] font-bold uppercase tracking-wider text-brand-accent bg-surface-canvas px-2 py-0.5 rounded-full border border-surface-border inline-block mr-1 mb-1 font-display"
-                      >
-                        + {m.modifierName}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+          <div key={idx} className="flex items-start gap-2">
+            <span className="font-mono font-black text-brand-accent text-sm w-6 text-right tabular-nums shrink-0">
+              {item.quantity}x
+            </span>
+            <div className="flex-1 min-w-0">
+              <p className="text-text-strong text-xs font-bold leading-snug">
+                {item.productName}
+              </p>
+              {item.modifiers && item.modifiers.length > 0 && (
+                <p className="mt-0.5 text-[11px] text-text-muted leading-snug">
+                  {item.modifiers.map((m) => `+ ${m.modifierName}`).join(' · ')}
+                </p>
+              )}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Acciones de Flujo de Cocina y Mostrador */}
-      <div className="p-3 bg-surface-canvas border-t border-surface-border">
+      {/* Acciones de Flujo */}
+      <div className="pt-1">
         {isPendingValidation && (
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => handleApprove(false)}
               disabled={isSubmitting}
-              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-surface-card hover:bg-surface-card-hover text-status-danger border border-status-danger/40 text-xs font-black uppercase tracking-wider font-display rounded-full transition-all active:scale-95 disabled:opacity-50 cursor-pointer shadow-xs"
+              className="flex-1 min-h-[44px] py-2.5 px-3 bg-surface-card hover:bg-surface-card-hover text-status-danger border border-status-danger/40 text-xs font-black uppercase tracking-wider font-display rounded-full transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
-              <X className="h-3.5 w-3.5" />
               Rechazar
             </button>
             <button
+              type="button"
               onClick={() => handleApprove(true)}
               disabled={isSubmitting}
-              className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="flex-1 min-h-[44px] py-2.5 px-3 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
-              <Check className="h-3.5 w-3.5" />
               Confirmar
             </button>
           </div>
@@ -260,39 +306,39 @@ export function KitchenTicketCard({
         {order.status === OrderStatus.Confirmed && (
           useKitchenWorkflow ? (
             <button
+              type="button"
               onClick={() => handleAdvance(OrderStatus.InKitchen)}
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
-              <ChefHat className="h-4 w-4" />
               {isSubmitting ? 'Iniciando...' : 'Iniciar en Cocina'}
             </button>
           ) : isTakeout && allowDirectCounterTakeoutDelivery ? (
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <button
+                type="button"
                 onClick={() => handleAdvance(OrderStatus.ReadyForDelivery)}
                 disabled={isSubmitting}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 bg-surface-card hover:bg-surface-card-hover text-text-strong border border-surface-border text-xs font-black uppercase tracking-wider font-display rounded-full transition-all active:scale-95 disabled:opacity-50 cursor-pointer shadow-xs"
+                className="flex-1 min-h-[44px] py-2.5 px-3 bg-surface-card hover:bg-surface-card-hover text-text-strong border border-surface-border text-xs font-black uppercase tracking-wider font-display rounded-full transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
               >
-                <CheckCircle2 className="h-3.5 w-3.5 text-brand-accent" />
                 {isSubmitting ? 'Guardando...' : 'Marcar Listo'}
               </button>
               <button
+                type="button"
                 onClick={() => handleAdvance(OrderStatus.Delivered)}
                 disabled={isSubmitting}
-                className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-h-[44px] py-2.5 px-3 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
               >
-                <Store className="h-3.5 w-3.5" />
                 {isSubmitting ? 'Entregando...' : 'Entregar'}
               </button>
             </div>
           ) : (
             <button
+              type="button"
               onClick={() => handleAdvance(OrderStatus.ReadyForDelivery)}
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
-              <CheckCircle2 className="h-4 w-4" />
               {isSubmitting ? 'Guardando...' : isTakeout ? 'Listo en Mostrador' : 'Listo para Reparto'}
             </button>
           )
@@ -300,11 +346,11 @@ export function KitchenTicketCard({
 
         {order.status === OrderStatus.InKitchen && (
           <button
+            type="button"
             onClick={() => handleAdvance(OrderStatus.ReadyForDelivery)}
             disabled={isSubmitting}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="w-full min-h-[44px] py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
           >
-            <CheckCircle2 className="h-4 w-4" />
             {isSubmitting ? 'Guardando...' : isTakeout ? 'Listo en Mostrador' : 'Listo para Reparto'}
           </button>
         )}
@@ -312,25 +358,25 @@ export function KitchenTicketCard({
         {order.status === OrderStatus.ReadyForDelivery && (
           isTakeout ? (
             <button
+              type="button"
               onClick={() => handleAdvance(OrderStatus.Delivered)}
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-status-success hover:bg-status-success/85 text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 px-4 bg-status-success hover:bg-status-success/85 text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
-              <Store className="h-4 w-4" />
               {isSubmitting ? 'Entregando...' : 'Entregar en Mostrador'}
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => handleAdvance(OrderStatus.OnTheWay)}
               disabled={isSubmitting}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 bg-status-success hover:bg-status-success/85 text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="w-full min-h-[44px] py-2.5 px-4 bg-status-success hover:bg-status-success/85 text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
-              <Bike className="h-4 w-4" />
               {isSubmitting ? 'Despachando...' : 'Despachar / En Camino'}
             </button>
           )
         )}
       </div>
-    </div>
+    </article>
   );
 }

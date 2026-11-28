@@ -194,6 +194,8 @@ export interface KitchenOrderTicketDto {
   changeDue?: number | null;
   customerPhone?: string | null;
   orderNumber?: number;
+  deliveryLatitude?: number | null;
+  deliveryLongitude?: number | null;
 }
 
 export interface DriverLocationResponse {

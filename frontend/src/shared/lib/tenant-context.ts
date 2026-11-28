@@ -151,6 +151,8 @@ export const RESERVED_TENANT_SLUGS = new Set([
 
 let currentTenantSlugMemory: string | null = null;
 let currentAccessTokenMemory: string | null = null;
+let tokenRefreshHandler: ((forceRefresh?: boolean) => Promise<string | null>) | null = null;
+let inFlightTokenRefresh: Promise<string | null> | null = null;
 
 export function setApiClientTenantSlug(slug: string | null): void {
   if (!slug) {
@@ -306,5 +308,27 @@ export function getApiClientAccessToken(): string | null {
     }
   }
   return null;
+}
+
+export function registerApiClientTokenRefresh(
+  handler: ((forceRefresh?: boolean) => Promise<string | null>) | null
+): void {
+  tokenRefreshHandler = handler;
+}
+
+export async function refreshApiClientAccessToken(forceRefresh = false): Promise<string | null> {
+  if (!tokenRefreshHandler) {
+    return null;
+  }
+  if (inFlightTokenRefresh) {
+    return inFlightTokenRefresh;
+  }
+  const activePromise = tokenRefreshHandler(forceRefresh).finally(() => {
+    if (inFlightTokenRefresh === activePromise) {
+      inFlightTokenRefresh = null;
+    }
+  });
+  inFlightTokenRefresh = activePromise;
+  return activePromise;
 }
 

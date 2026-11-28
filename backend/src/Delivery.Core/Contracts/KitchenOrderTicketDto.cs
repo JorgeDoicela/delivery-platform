@@ -24,6 +24,8 @@ public sealed record KitchenOrderTicketDto(
     decimal Total = 0m,
     decimal? ChangeDue = null,
     string? CustomerPhone = null,
-    int OrderNumber = 0
+    int OrderNumber = 0,
+    double? DeliveryLatitude = null,
+    double? DeliveryLongitude = null
 );
 

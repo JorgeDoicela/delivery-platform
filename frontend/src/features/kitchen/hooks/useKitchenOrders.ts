@@ -2,9 +2,9 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import * as signalR from '@microsoft/signalr';
-import { apiClient } from '@/shared/lib/api-client';
+import { apiClient, getApiClientAccessToken, refreshApiClientAccessToken } from '@/shared/lib/api-client';
+import { isJwtExpired } from '@/shared/lib/jwt';
 import { KitchenOrderTicketDto, OrderStatus } from '@/shared/types/api';
-import { useAuthStore } from '@/features/auth';
 import { kitchenAlertSound } from '../lib/sound';
 
 export function useKitchenOrders(branchId: number) {
@@ -54,7 +54,14 @@ export function useKitchenOrders(branchId: number) {
 
     const connection = new signalR.HubConnectionBuilder()
       .withUrl(hubUrl, {
-        accessTokenFactory: () => useAuthStore.getState().accessToken || "",
+        accessTokenFactory: async () => {
+          const current = getApiClientAccessToken();
+          if (current && isJwtExpired(current)) {
+            const refreshed = await refreshApiClientAccessToken(true);
+            return refreshed || "";
+          }
+          return current || "";
+        },
       })
       .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
       .configureLogging(signalR.LogLevel.None)

@@ -448,7 +448,9 @@ public sealed class CreateOrderHandler : IHandler<CreateOrderCommand, Result<Cre
             order.Total,
             order.ChangeDue,
             order.CustomerPhone,
-            order.OrderNumber
+            order.OrderNumber,
+            order.DeliveryLocation?.Y,
+            order.DeliveryLocation?.X
         );
 
         // Notificación en tiempo real al Kitchen Display System (KDS) de la sucursal
