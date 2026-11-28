@@ -6,6 +6,13 @@ import { useAuthStore } from "../store/useAuthStore";
 import { usePasskeyAuth } from "../lib/usePasskeyAuth";
 import { webauthnApi } from "../api/webauthnApi";
 import { useCurrentTenantQuery } from "@/features/tenant";
+import {
+  clearPendingNativeBiometricCredentials,
+  getNativeBiometricStatus,
+  getPendingNativeBiometricCredentials,
+  isNativeAndroidBiometricPlatform,
+  saveNativeBiometricCredentials,
+} from "../lib/nativeBiometric";
 
 const OPT_OUT_STORAGE_PREFIX = "mesafy_biometric_prompt_optout_";
 
@@ -71,20 +78,29 @@ export function BiometricEnrollmentModal() {
 
   const userId = user?.id;
   const tenantSlug = tenant?.slug;
+  const tenantName = tenant?.name;
 
   const [isOpen, setIsOpen] = useState(false);
   const [step, setStep] = useState<ModalStep>("prompt");
+  const [nativeLoading, setNativeLoading] = useState(false);
+  const [nativeError, setNativeError] = useState<string | null>(null);
+
+  const isNativeAndroid = isNativeAndroidBiometricPlatform();
+  const effectiveLoading = isLoading || nativeLoading;
+  const effectiveError = nativeError || error;
 
   const handleClose = useCallback(() => {
-    if (isLoading) return;
+    if (effectiveLoading) return;
     setIsOpen(false);
     setStep("prompt");
+    setNativeError(null);
+    clearPendingNativeBiometricCredentials();
     clearError();
     dismissBiometricPrompt();
-  }, [isLoading, clearError, dismissBiometricPrompt]);
+  }, [effectiveLoading, clearError, dismissBiometricPrompt]);
 
   const handleOptOut = useCallback(() => {
-    if (isLoading) return;
+    if (effectiveLoading) return;
     if (userId && typeof window !== "undefined") {
       try {
         localStorage.setItem(getOptOutStorageKey(userId), "1");
@@ -93,16 +109,50 @@ export function BiometricEnrollmentModal() {
       }
     }
     handleClose();
-  }, [isLoading, userId, handleClose]);
+  }, [effectiveLoading, userId, handleClose]);
 
   const handleActivate = useCallback(async () => {
     clearError();
+    setNativeError(null);
+
+    if (isNativeAndroid) {
+      const pending = getPendingNativeBiometricCredentials();
+      if (!pending) {
+        setNativeError("Vuelve a iniciar sesión con tu contraseña para activar la huella.");
+        return;
+      }
+      setNativeLoading(true);
+      try {
+        const saved = await saveNativeBiometricCredentials({
+          email: pending.email,
+          password: pending.password,
+          tenantSlug: pending.tenantSlug || tenantSlug,
+          title: "Activar acceso biométrico",
+          subtitle: tenantName
+            ? `Guarda tu acceso en ${tenantName} con huella o rostro.`
+            : "Confirma tu huella o rostro para ingresar más rápido.",
+        });
+        if (saved) {
+          setStep("success");
+        }
+      } catch (err: unknown) {
+        setNativeError(
+          err instanceof Error && err.message
+            ? err.message
+            : "Se canceló la verificación biométrica."
+        );
+      } finally {
+        setNativeLoading(false);
+      }
+      return;
+    }
+
     const friendlyName = buildDeviceFriendlyName();
     const credential = await registerPasskey(friendlyName, tenantSlug);
     if (credential) {
       setStep("success");
     }
-  }, [clearError, registerPasskey, tenantSlug]);
+  }, [clearError, isNativeAndroid, registerPasskey, tenantName, tenantSlug]);
 
   useEffect(() => {
     if (!isAuthenticated || !userId || !pendingBiometricPrompt) {
@@ -112,11 +162,6 @@ export function BiometricEnrollmentModal() {
     let cancelled = false;
 
     async function evaluatePromptEligibility(currentUserId: string) {
-      if (!isSupported) {
-        dismissBiometricPrompt();
-        return;
-      }
-
       if (typeof window !== "undefined") {
         try {
           if (localStorage.getItem(getOptOutStorageKey(currentUserId)) === "1") {
@@ -126,6 +171,29 @@ export function BiometricEnrollmentModal() {
         } catch {
           // Continuar si localStorage no está disponible
         }
+      }
+
+      if (isNativeAndroid) {
+        const pending = getPendingNativeBiometricCredentials();
+        if (!pending) {
+          dismissBiometricPrompt();
+          return;
+        }
+        const status = await getNativeBiometricStatus();
+        if (cancelled) return;
+        if (!status.available || status.hasCredentials) {
+          clearPendingNativeBiometricCredentials();
+          dismissBiometricPrompt();
+          return;
+        }
+        setStep("prompt");
+        setIsOpen(true);
+        return;
+      }
+
+      if (!isSupported) {
+        dismissBiometricPrompt();
+        return;
       }
 
       const hasPlatformAuth = await hasPlatformBiometricAuthenticator();
@@ -159,7 +227,7 @@ export function BiometricEnrollmentModal() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, userId, pendingBiometricPrompt, isSupported, dismissBiometricPrompt]);
+  }, [isAuthenticated, userId, pendingBiometricPrompt, isSupported, isNativeAndroid, dismissBiometricPrompt]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -168,7 +236,7 @@ export function BiometricEnrollmentModal() {
     document.body.style.overflow = "hidden";
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !isLoading) {
+      if (event.key === "Escape" && !effectiveLoading) {
         handleClose();
       }
     };
@@ -178,7 +246,7 @@ export function BiometricEnrollmentModal() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, isLoading, handleClose]);
+  }, [isOpen, effectiveLoading, handleClose]);
 
   useEffect(() => {
     if (!isOpen || step !== "success") return;
@@ -203,7 +271,7 @@ export function BiometricEnrollmentModal() {
       aria-modal="true"
       aria-labelledby="biometric-modal-title"
       onClick={(event) => {
-        if (event.target === event.currentTarget && !isLoading) {
+        if (event.target === event.currentTarget && !effectiveLoading) {
           handleClose();
         }
       }}
@@ -214,7 +282,7 @@ export function BiometricEnrollmentModal() {
           <button
             type="button"
             onClick={handleClose}
-            disabled={isLoading}
+            disabled={effectiveLoading}
             aria-label="Cerrar ventana"
             className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-text-muted hover:text-text-strong hover:bg-surface-card-hover transition-colors focus-visible:ring-2 focus-visible:ring-brand-primary focus:outline-none disabled:opacity-40 cursor-pointer"
           >
@@ -265,14 +333,14 @@ export function BiometricEnrollmentModal() {
               </div>
 
               {/* Alerta contextual de error */}
-              {error && (
+              {effectiveError && (
                 <div
                   role="alert"
                   aria-live="polite"
                   className="bg-surface-canvas border border-surface-border text-text-strong text-xs sm:text-sm p-3.5 rounded-2xl flex items-start gap-2.5"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0 text-brand-primary mt-0.5" />
-                  <span className="leading-relaxed font-medium">{error}</span>
+                  <span className="leading-relaxed font-medium">{effectiveError}</span>
                 </div>
               )}
 
@@ -281,10 +349,10 @@ export function BiometricEnrollmentModal() {
                 <button
                   type="button"
                   onClick={handleActivate}
-                  disabled={isLoading}
+                  disabled={effectiveLoading}
                   className="w-full min-h-[50px] px-6 py-3 bg-brand-primary hover:bg-brand-primary-hover active:scale-95 text-white font-display font-black text-sm uppercase tracking-wider rounded-full shadow-md transition-all flex items-center justify-center gap-2.5 focus-visible:ring-2 focus-visible:ring-brand-primary focus:outline-none disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  {isLoading ? (
+                  {effectiveLoading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
                       <span>Confirma en tu dispositivo...</span>
@@ -297,7 +365,7 @@ export function BiometricEnrollmentModal() {
                 <button
                   type="button"
                   onClick={handleClose}
-                  disabled={isLoading}
+                  disabled={effectiveLoading}
                   className="w-full min-h-[46px] px-6 py-2.5 bg-surface-canvas hover:bg-surface-card-hover active:scale-95 border border-surface-border text-text-strong font-medium text-sm rounded-full transition-all focus-visible:ring-2 focus-visible:ring-brand-primary focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   Hacerlo después
@@ -307,7 +375,7 @@ export function BiometricEnrollmentModal() {
                   <button
                     type="button"
                     onClick={handleOptOut}
-                    disabled={isLoading}
+                    disabled={effectiveLoading}
                     className="text-xs font-medium text-text-muted hover:text-text-strong underline underline-offset-4 transition-colors focus-visible:ring-2 focus-visible:ring-brand-primary focus:outline-none disabled:opacity-50 cursor-pointer py-1 px-2"
                   >
                     No volver a preguntar

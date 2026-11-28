@@ -15,6 +15,10 @@ import { GoogleSignInButton } from "./GoogleSignInButton";
 import { WhatsAppSignInButton } from "./WhatsAppSignInButton";
 import { PasskeySignInButton } from "./PasskeySignInButton";
 import { isWhatsAppAuthEnabled } from "../lib/authFeatures";
+import {
+  isNativeAndroidBiometricPlatform,
+  setPendingNativeBiometricCredentials,
+} from "../lib/nativeBiometric";
 import { useTenantRoutes, resolveTenantRouting } from "@/shared/lib/tenant-routing";
 
 interface LoginFormProps {
@@ -69,6 +73,14 @@ export function LoginForm({
 
       const tenantSlug =
         loggedUser?.tenantSlug || (routes.isPlatformRoot ? undefined : useTenantStore.getState().tenantSlug) || undefined;
+
+      if (isNativeAndroidBiometricPlatform()) {
+        setPendingNativeBiometricCredentials({
+          email: data.email,
+          password: data.password,
+          tenantSlug,
+        });
+      }
 
       const routing = resolveTenantRouting({
         explicitSlug: tenantSlug,
