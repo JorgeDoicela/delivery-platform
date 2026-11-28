@@ -1,4 +1,5 @@
 using Delivery.Core.Common;
+using Delivery.Core.Domain.Enums;
 using Delivery.Core.Domain.Policies;
 using Delivery.Core.Infrastructure.Persistence;
 using Delivery.Features.Common.Handlers;
@@ -72,6 +73,8 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
         {
             branch.EnableKitchenWorkflowOverride = command.EnableKitchenWorkflowOverride;
             branch.AllowDirectCounterTakeoutDeliveryOverride = command.AllowDirectCounterTakeoutDeliveryOverride;
+            branch.DriverDispatchModeOverride = command.DriverDispatchModeOverride;
+            branch.AllowDirectCounterDeliveryDispatchOverride = command.AllowDirectCounterDeliveryDispatchOverride;
         }
         else
         {
@@ -82,6 +85,14 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
             if (command.AllowDirectCounterTakeoutDeliveryOverride.HasValue)
             {
                 branch.AllowDirectCounterTakeoutDeliveryOverride = command.AllowDirectCounterTakeoutDeliveryOverride;
+            }
+            if (command.DriverDispatchModeOverride.HasValue)
+            {
+                branch.DriverDispatchModeOverride = command.DriverDispatchModeOverride;
+            }
+            if (command.AllowDirectCounterDeliveryDispatchOverride.HasValue)
+            {
+                branch.AllowDirectCounterDeliveryDispatchOverride = command.AllowDirectCounterDeliveryDispatchOverride;
             }
         }
 
@@ -103,7 +114,14 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
                 .IgnoreQueryFilters()
                 .AsNoTracking()
                 .Where(ts => ts.TenantId == branch.TenantId)
-                .Select(ts => new { ts.EnableKitchenWorkflow, ts.AllowDirectCounterTakeoutDelivery, ts.BaseDeliveryFee })
+                .Select(ts => new
+                {
+                    ts.EnableKitchenWorkflow,
+                    ts.AllowDirectCounterTakeoutDelivery,
+                    ts.BaseDeliveryFee,
+                    ts.DriverDispatchMode,
+                    ts.AllowDirectCounterDeliveryDispatch
+                })
                 .FirstOrDefaultAsync(cancellationToken)
             : null;
 
@@ -114,6 +132,14 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
         var allowDirectTakeout = KitchenWorkflowPolicy.ResolveDirectCounterTakeoutDelivery(
             tenantWorkflow?.AllowDirectCounterTakeoutDelivery ?? true,
             branch.AllowDirectCounterTakeoutDeliveryOverride
+        );
+        var effectiveDispatchMode = KitchenWorkflowPolicy.ResolveDriverDispatchMode(
+            tenantWorkflow?.DriverDispatchMode ?? DriverDispatchMode.DriverSelfClaim,
+            branch.DriverDispatchModeOverride
+        );
+        var allowDirectDelivery = KitchenWorkflowPolicy.ResolveDirectCounterDeliveryDispatch(
+            tenantWorkflow?.AllowDirectCounterDeliveryDispatch ?? true,
+            branch.AllowDirectCounterDeliveryDispatchOverride
         );
         var effectiveDeliveryFee = branch.BaseDeliveryFeeOverride ?? tenantWorkflow?.BaseDeliveryFee ?? 1.50m;
 
@@ -130,7 +156,11 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
             branch.AllowDirectCounterTakeoutDeliveryOverride,
             allowDirectTakeout,
             branch.BaseDeliveryFeeOverride,
-            effectiveDeliveryFee
+            effectiveDeliveryFee,
+            branch.DriverDispatchModeOverride,
+            effectiveDispatchMode,
+            branch.AllowDirectCounterDeliveryDispatchOverride,
+            allowDirectDelivery
         ));
     }
 }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Delivery.Core.Common;
 using Delivery.Core.Domain.Common;
+using Delivery.Core.Domain.Enums;
 using Delivery.Core.Domain.Policies;
 using Delivery.Core.Domain.ValueObjects;
 using Delivery.Core.Infrastructure.Persistence;
@@ -38,7 +39,11 @@ public sealed record TenantBranchSummaryDto(
     bool? AllowDirectCounterTakeoutDeliveryOverride = null,
     bool AllowDirectCounterTakeoutDelivery = true,
     decimal? BaseDeliveryFeeOverride = null,
-    decimal EffectiveDeliveryFee = 1.50m
+    decimal EffectiveDeliveryFee = 1.50m,
+    DriverDispatchMode? DriverDispatchModeOverride = null,
+    DriverDispatchMode EffectiveDriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
+    bool? AllowDirectCounterDeliveryDispatchOverride = null,
+    bool AllowDirectCounterDeliveryDispatch = true
 );
 
 public sealed record TenantStorefrontConfigDto(
@@ -83,7 +88,9 @@ public sealed record TenantStorefrontConfigDto(
     decimal ExtraDeliveryFeePerKm = 0.50m,
     decimal? MaxDeliveryFee = null,
     decimal? FreeDeliveryMinOrderAmount = null,
-    List<PaymentQrDto>? PaymentQrCodes = null
+    List<PaymentQrDto>? PaymentQrCodes = null,
+    DriverDispatchMode DriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
+    bool AllowDirectCounterDeliveryDispatch = true
 );
 
 public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Result<TenantStorefrontConfigDto>>
@@ -135,6 +142,8 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
 
         var tenantEnableKitchen = settings?.EnableKitchenWorkflow ?? true;
         var tenantAllowDirectTakeout = settings?.AllowDirectCounterTakeoutDelivery ?? true;
+        var tenantDriverDispatchMode = settings?.DriverDispatchMode ?? DriverDispatchMode.DriverSelfClaim;
+        var tenantAllowDirectDelivery = settings?.AllowDirectCounterDeliveryDispatch ?? true;
         var tenantBaseDeliveryFee = settings?.BaseDeliveryFee ?? 1.50m;
 
         var branches = tenant.Branches
@@ -158,7 +167,11 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
                 b.AllowDirectCounterTakeoutDeliveryOverride,
                 KitchenWorkflowPolicy.ResolveDirectCounterTakeoutDelivery(tenantAllowDirectTakeout, b.AllowDirectCounterTakeoutDeliveryOverride),
                 b.BaseDeliveryFeeOverride,
-                b.BaseDeliveryFeeOverride ?? tenantBaseDeliveryFee
+                b.BaseDeliveryFeeOverride ?? tenantBaseDeliveryFee,
+                b.DriverDispatchModeOverride,
+                KitchenWorkflowPolicy.ResolveDriverDispatchMode(tenantDriverDispatchMode, b.DriverDispatchModeOverride),
+                b.AllowDirectCounterDeliveryDispatchOverride,
+                KitchenWorkflowPolicy.ResolveDirectCounterDeliveryDispatch(tenantAllowDirectDelivery, b.AllowDirectCounterDeliveryDispatchOverride)
             ))
             .ToList();
 
@@ -228,7 +241,9 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
             settings?.ExtraDeliveryFeePerKm ?? 0.50m,
             settings?.MaxDeliveryFee,
             settings?.FreeDeliveryMinOrderAmount,
-            paymentQrCodes
+            paymentQrCodes,
+            tenantDriverDispatchMode,
+            tenantAllowDirectDelivery
         );
 
         return Result.Success(dto);

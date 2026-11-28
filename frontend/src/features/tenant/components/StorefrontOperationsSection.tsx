@@ -1,6 +1,10 @@
 import React from "react";
 import { Plus, Trash2 } from "lucide-react";
-import type { TenantBankDetailsDto, UpdateTenantStorefrontCommand } from "@/shared/types/api";
+import {
+  DriverDispatchMode,
+  type TenantBankDetailsDto,
+  type UpdateTenantStorefrontCommand,
+} from "@/shared/types/api";
 
 interface StorefrontOperationsSectionProps {
   formState: UpdateTenantStorefrontCommand;
@@ -272,28 +276,81 @@ export function StorefrontOperationsSection({
           </label>
 
           {!(formState.enableKitchenWorkflow ?? true) && (
-            <label className="flex items-start gap-2.5 cursor-pointer text-text-strong pl-4 border-l-2 border-brand-primary/30">
-              <input
-                type="checkbox"
-                checked={formState.allowDirectCounterTakeoutDelivery ?? true}
-                onChange={(e) =>
-                  onFieldChange(
-                    "allowDirectCounterTakeoutDelivery",
-                    e.target.checked
-                  )
-                }
-                className="rounded border-surface-border mt-0.5"
-              />
-              <div className="space-y-0.5">
-                <span className="font-semibold block">
-                  Permitir entrega directa en mostrador (Takeout)
-                </span>
-                <p className="text-[11px] text-text-muted leading-tight">
-                  Si está activo, el cajero puede entregar pedidos para llevar en un clic o marcarlos como listos. Si se desactiva, siempre deberá marcar Listo en Mostrador antes de entregar.
-                </p>
-              </div>
-            </label>
+            <div className="space-y-3 pl-4 border-l-2 border-brand-primary/30">
+              <label className="flex items-start gap-2.5 cursor-pointer text-text-strong">
+                <input
+                  type="checkbox"
+                  checked={formState.allowDirectCounterTakeoutDelivery ?? true}
+                  onChange={(e) =>
+                    onFieldChange(
+                      "allowDirectCounterTakeoutDelivery",
+                      e.target.checked
+                    )
+                  }
+                  className="rounded border-surface-border mt-0.5"
+                />
+                <div className="space-y-0.5">
+                  <span className="font-semibold block">
+                    Permitir entrega directa en mostrador (Takeout)
+                  </span>
+                  <p className="text-[11px] text-text-muted leading-tight">
+                    Si está activo, el cajero puede entregar pedidos para llevar en un clic o marcarlos como listos. Si se desactiva, siempre deberá marcar Listo en Mostrador antes de entregar.
+                  </p>
+                </div>
+              </label>
+
+              <label className="flex items-start gap-2.5 cursor-pointer text-text-strong">
+                <input
+                  type="checkbox"
+                  checked={formState.allowDirectCounterDeliveryDispatch ?? true}
+                  onChange={(e) =>
+                    onFieldChange(
+                      "allowDirectCounterDeliveryDispatch",
+                      e.target.checked
+                    )
+                  }
+                  className="rounded border-surface-border mt-0.5"
+                />
+                <div className="space-y-0.5">
+                  <span className="font-semibold block">
+                    Permitir despacho directo a domicilio en un clic
+                  </span>
+                  <p className="text-[11px] text-text-muted leading-tight">
+                    Permite despachar pedidos Delivery directamente desde Recibido a En Camino sin paso intermedio de Listo para Reparto.
+                  </p>
+                </div>
+              </label>
+            </div>
           )}
+
+          <div className="pt-2 space-y-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted">
+              Modo de Despacho y Asignación de Repartidores
+            </label>
+            <select
+              value={formState.driverDispatchMode ?? DriverDispatchMode.DriverSelfClaim}
+              onChange={(e) =>
+                onFieldChange(
+                  "driverDispatchMode",
+                  Number(e.target.value) as DriverDispatchMode
+                )
+              }
+              className={inputClass}
+            >
+              <option value={DriverDispatchMode.DriverSelfClaim}>
+                Auto-toma por repartidor (Recomendado para varios repartidores)
+              </option>
+              <option value={DriverDispatchMode.AutoAssignAvailableDriver}>
+                Asignación automática al repartidor disponible (Ideal para 1 repartidor o flujo rápido)
+              </option>
+              <option value={DriverDispatchMode.CounterAssignsDriver}>
+                Caja asigna manualmente el repartidor al despachar
+              </option>
+            </select>
+            <p className="text-[11px] text-text-muted leading-tight">
+              Define cómo se vinculan los motorizados a los pedidos Delivery. Cada sucursal puede sobrescribir esta regla en /admin/sucursales.
+            </p>
+          </div>
         </div>
       </div>
 

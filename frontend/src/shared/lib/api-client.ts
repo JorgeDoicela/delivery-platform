@@ -4,6 +4,7 @@ import type {
     BranchCoverageDto,
     BranchCapacityResponse,
     BranchDetailDto,
+    BranchDriverDto,
     UpdateBranchHoursRequest,
     UpdateBranchHoursResponse,
     CreateOrderCommand,
@@ -414,13 +415,29 @@ export const apiClient = {
         return handleResponse<KitchenOrderTicketDto[]>(res);
     },
 
-    // 7. Órdenes: Actualización de estado en máquina de estados
-    async updateOrderStatus(orderId: string, status: number, reason?: string): Promise<void> {
+    // 7. Órdenes: Actualización de estado en máquina de estados (soporta asignación de repartidor)
+    async updateOrderStatus(
+        orderId: string,
+        status: number,
+        reason?: string,
+        driverId?: string | null
+    ): Promise<void> {
         const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/orders/${orderId}/status`, {
             method: "PUT",
-            body: JSON.stringify({ orderId, newStatus: status, reason }),
+            body: JSON.stringify({
+                orderId,
+                newStatus: status,
+                reason,
+                driverId: driverId || undefined,
+            }),
         });
         return handleResponse<void>(res);
+    },
+
+    // 7.0 Repartidores activos de una sucursal (para asignación desde caja/mostrador)
+    async getBranchDrivers(branchId: number): Promise<BranchDriverDto[]> {
+        const res = await fetchWithAuthRefresh(`${getApiBaseUrl()}/api/drivers/branch/${branchId}`);
+        return handleResponse<BranchDriverDto[]>(res);
     },
 
     // 7.1 Órdenes: Validación o rechazo de transferencia bancaria

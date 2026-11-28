@@ -204,6 +204,8 @@ public static partial class DatabaseSeeder
                 EnableDineIn = true,
                 EnableKitchenWorkflow = false,
                 AllowDirectCounterTakeoutDelivery = true,
+                DriverDispatchMode = Delivery.Core.Domain.Enums.DriverDispatchMode.AutoAssignAvailableDriver,
+                AllowDirectCounterDeliveryDispatch = true,
                 AcceptsCash = true,
                 AcceptsBankTransfer = true,
                 AcceptsCard = false,

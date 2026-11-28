@@ -1,5 +1,22 @@
 // Contratos Multi-Tenant & Personalización de Storefront
 
+export enum DriverDispatchMode {
+  DriverSelfClaim = 1,
+  AutoAssignAvailableDriver = 2,
+  CounterAssignsDriver = 3,
+}
+
+export interface BranchDriverDto {
+  driverId: string;
+  userId: string;
+  fullName: string;
+  phone: string;
+  vehicleType: string;
+  licensePlate?: string | null;
+  isAvailable: boolean;
+  activeOrdersCount: number;
+}
+
 export interface TenantHeroSlide {
   id: string;
   badge: string;
@@ -70,6 +87,10 @@ export interface TenantBranchSummaryDto {
   allowDirectCounterTakeoutDelivery?: boolean;
   baseDeliveryFeeOverride?: number | null;
   effectiveDeliveryFee?: number;
+  driverDispatchModeOverride?: DriverDispatchMode | null;
+  effectiveDriverDispatchMode?: DriverDispatchMode;
+  allowDirectCounterDeliveryDispatchOverride?: boolean | null;
+  allowDirectCounterDeliveryDispatch?: boolean;
 }
 
 export interface BranchDetailDto {
@@ -93,6 +114,10 @@ export interface BranchDetailDto {
   allowDirectCounterTakeoutDelivery?: boolean;
   baseDeliveryFeeOverride?: number | null;
   effectiveDeliveryFee?: number;
+  driverDispatchModeOverride?: DriverDispatchMode | null;
+  effectiveDriverDispatchMode?: DriverDispatchMode;
+  allowDirectCounterDeliveryDispatchOverride?: boolean | null;
+  allowDirectCounterDeliveryDispatch?: boolean;
 }
 
 export interface UpdateBranchHoursRequest {
@@ -106,6 +131,8 @@ export interface UpdateBranchHoursRequest {
   applyWorkflowOverrides?: boolean;
   baseDeliveryFeeOverride?: number | null;
   applyDeliveryFeeOverride?: boolean;
+  driverDispatchModeOverride?: DriverDispatchMode | null;
+  allowDirectCounterDeliveryDispatchOverride?: boolean | null;
 }
 
 export interface UpdateBranchHoursResponse {
@@ -120,6 +147,10 @@ export interface UpdateBranchHoursResponse {
   useKitchenWorkflow?: boolean;
   allowDirectCounterTakeoutDeliveryOverride?: boolean | null;
   allowDirectCounterTakeoutDelivery?: boolean;
+  driverDispatchModeOverride?: DriverDispatchMode | null;
+  effectiveDriverDispatchMode?: DriverDispatchMode;
+  allowDirectCounterDeliveryDispatchOverride?: boolean | null;
+  allowDirectCounterDeliveryDispatch?: boolean;
 }
 
 export interface PublicTenantSummaryDto {
@@ -185,6 +216,8 @@ export interface TenantStorefrontConfigDto {
   maxDeliveryFee?: number | null;
   freeDeliveryMinOrderAmount?: number | null;
   paymentQrCodes?: PaymentQrDto[];
+  driverDispatchMode?: DriverDispatchMode;
+  allowDirectCounterDeliveryDispatch?: boolean;
 }
 
 export interface UpdateTenantStorefrontCommand {
@@ -225,6 +258,8 @@ export interface UpdateTenantStorefrontCommand {
   extraDeliveryFeePerKm?: number;
   maxDeliveryFee?: number | null;
   freeDeliveryMinOrderAmount?: number | null;
+  driverDispatchMode?: DriverDispatchMode;
+  allowDirectCounterDeliveryDispatch?: boolean;
 }
 
 export interface PlatformTenantItemDto {

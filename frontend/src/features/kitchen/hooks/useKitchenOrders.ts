@@ -180,9 +180,13 @@ export function useKitchenOrders(branchId: number) {
     };
   }, [branchId, fetchOrders]);
 
-  const advanceOrderStatus = async (orderId: string, nextStatus: OrderStatus) => {
+  const advanceOrderStatus = async (
+    orderId: string,
+    nextStatus: OrderStatus,
+    driverId?: string | null
+  ) => {
     try {
-      await apiClient.updateOrderStatus(orderId, nextStatus);
+      await apiClient.updateOrderStatus(orderId, nextStatus, undefined, driverId);
       setOrders((prev) => {
         const activeStatuses = [
           OrderStatus.PendingValidation,

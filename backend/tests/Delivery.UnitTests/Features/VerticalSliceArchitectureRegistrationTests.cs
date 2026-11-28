@@ -75,6 +75,7 @@ public class VerticalSliceArchitectureRegistrationTests
         registeredServiceTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.UpdatePaymentQr.UpdatePaymentQrHandler));
         registeredServiceTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.DeletePaymentQr.DeletePaymentQrHandler));
         registeredServiceTypes.Should().Contain(typeof(Delivery.Features.Tracking.GetDeliveryRoute.GetDeliveryRouteHandler));
+        registeredServiceTypes.Should().Contain(typeof(Delivery.Features.Drivers.GetBranchDrivers.GetBranchDriversHandler));
 
         // Verificar registro de interfaces IHandler<,>
         registeredServiceTypes.Should().Contain(typeof(Delivery.Features.Common.Handlers.IHandler<CreateOrderCommand, Result<CreateOrderResponse>>));
@@ -91,9 +92,9 @@ public class VerticalSliceArchitectureRegistrationTests
         // Act
         services.AddDeliveryFeatures();
 
-        // Assert: Deben registrarse exactamente 54 endpoints autónomos
+        // Assert: Deben registrarse exactamente 55 endpoints autónomos
         var endpointDescriptors = services.Where(s => s.ServiceType == typeof(IEndpoint)).ToList();
-        endpointDescriptors.Should().HaveCount(54);
+        endpointDescriptors.Should().HaveCount(55);
 
         var endpointImplementationTypes = endpointDescriptors.Select(d => d.ImplementationType).ToHashSet();
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Auth.WhatsAppOtp.WhatsAppOtpEndpoints));
@@ -129,6 +130,7 @@ public class VerticalSliceArchitectureRegistrationTests
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Drivers.UpdateDriverStatus.UpdateDriverStatusEndpoint));
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Drivers.GetDriverOrders.GetDriverOrdersEndpoint));
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Drivers.ClaimDriverOrder.ClaimDriverOrderEndpoint));
+        endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Drivers.GetBranchDrivers.GetBranchDriversEndpoint));
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Emails.SendTestEmail.SendTestEmailEndpoint));
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Auth.ForgotPassword.ForgotPasswordEndpoint));
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Auth.ResetPassword.ResetPasswordEndpoint));

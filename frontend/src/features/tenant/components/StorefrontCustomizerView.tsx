@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import type {
-  TenantHeroSlide,
-  TenantPromoBanner,
-  TenantStorefrontConfigDto,
-  UpdateTenantStorefrontCommand,
+import {
+  DriverDispatchMode,
+  type TenantHeroSlide,
+  type TenantPromoBanner,
+  type TenantStorefrontConfigDto,
+  type UpdateTenantStorefrontCommand,
 } from "@/shared/types/api";
 import {
   useCurrentTenantQuery,
@@ -70,6 +71,8 @@ function StorefrontCustomizerForm({
     requireCoverageValidation: tenant.requireCoverageValidation ?? true,
     enableKitchenWorkflow: tenant.enableKitchenWorkflow ?? true,
     allowDirectCounterTakeoutDelivery: tenant.allowDirectCounterTakeoutDelivery ?? true,
+    driverDispatchMode: tenant.driverDispatchMode ?? DriverDispatchMode.DriverSelfClaim,
+    allowDirectCounterDeliveryDispatch: tenant.allowDirectCounterDeliveryDispatch ?? true,
     allowCustomBilling: tenant.allowCustomBilling ?? true,
     enableDynamicDistanceFee: tenant.enableDynamicDistanceFee ?? false,
     baseDeliveryDistanceKm: tenant.baseDeliveryDistanceKm ?? 2.0,

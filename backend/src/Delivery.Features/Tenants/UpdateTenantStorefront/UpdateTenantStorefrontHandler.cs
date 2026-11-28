@@ -2,6 +2,7 @@ using System.Text.Json;
 using Delivery.Core.Common;
 using Delivery.Core.Domain.Common;
 using Delivery.Core.Domain.Entities;
+using Delivery.Core.Domain.Enums;
 using Delivery.Core.Domain.Policies;
 using Delivery.Core.Domain.ValueObjects;
 using Delivery.Core.Infrastructure.Persistence;
@@ -35,7 +36,11 @@ public sealed record UpdatedTenantBranchSummaryDto(
     bool? EnableKitchenWorkflowOverride = null,
     bool UseKitchenWorkflow = true,
     bool? AllowDirectCounterTakeoutDeliveryOverride = null,
-    bool AllowDirectCounterTakeoutDelivery = true
+    bool AllowDirectCounterTakeoutDelivery = true,
+    DriverDispatchMode? DriverDispatchModeOverride = null,
+    DriverDispatchMode EffectiveDriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
+    bool? AllowDirectCounterDeliveryDispatchOverride = null,
+    bool AllowDirectCounterDeliveryDispatch = true
 );
 
 public sealed record UpdatedTenantStorefrontDto(
@@ -79,7 +84,9 @@ public sealed record UpdatedTenantStorefrontDto(
     double BaseDeliveryDistanceKm = 2.0,
     decimal ExtraDeliveryFeePerKm = 0.50m,
     decimal? MaxDeliveryFee = null,
-    decimal? FreeDeliveryMinOrderAmount = null
+    decimal? FreeDeliveryMinOrderAmount = null,
+    DriverDispatchMode DriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
+    bool AllowDirectCounterDeliveryDispatch = true
 );
 
 public sealed record UpdateTenantStorefrontCommand(
@@ -119,7 +126,9 @@ public sealed record UpdateTenantStorefrontCommand(
     double? BaseDeliveryDistanceKm = null,
     decimal? ExtraDeliveryFeePerKm = null,
     decimal? MaxDeliveryFee = null,
-    decimal? FreeDeliveryMinOrderAmount = null
+    decimal? FreeDeliveryMinOrderAmount = null,
+    DriverDispatchMode? DriverDispatchMode = null,
+    bool? AllowDirectCounterDeliveryDispatch = null
 );
 
 public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefrontCommand, Result<UpdatedTenantStorefrontDto>>
@@ -243,6 +252,16 @@ public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefr
             settings.AllowDirectCounterTakeoutDelivery = command.AllowDirectCounterTakeoutDelivery.Value;
         }
 
+        if (command.DriverDispatchMode.HasValue && Enum.IsDefined(command.DriverDispatchMode.Value))
+        {
+            settings.DriverDispatchMode = command.DriverDispatchMode.Value;
+        }
+
+        if (command.AllowDirectCounterDeliveryDispatch.HasValue)
+        {
+            settings.AllowDirectCounterDeliveryDispatch = command.AllowDirectCounterDeliveryDispatch.Value;
+        }
+
         if (command.AllowCustomBilling.HasValue)
         {
             settings.AllowCustomBilling = command.AllowCustomBilling.Value;
@@ -340,7 +359,11 @@ public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefr
                 b.EnableKitchenWorkflowOverride,
                 KitchenWorkflowPolicy.ResolveKitchenWorkflow(settings.EnableKitchenWorkflow, b.EnableKitchenWorkflowOverride),
                 b.AllowDirectCounterTakeoutDeliveryOverride,
-                KitchenWorkflowPolicy.ResolveDirectCounterTakeoutDelivery(settings.AllowDirectCounterTakeoutDelivery, b.AllowDirectCounterTakeoutDeliveryOverride)
+                KitchenWorkflowPolicy.ResolveDirectCounterTakeoutDelivery(settings.AllowDirectCounterTakeoutDelivery, b.AllowDirectCounterTakeoutDeliveryOverride),
+                b.DriverDispatchModeOverride,
+                KitchenWorkflowPolicy.ResolveDriverDispatchMode(settings.DriverDispatchMode, b.DriverDispatchModeOverride),
+                b.AllowDirectCounterDeliveryDispatchOverride,
+                KitchenWorkflowPolicy.ResolveDirectCounterDeliveryDispatch(settings.AllowDirectCounterDeliveryDispatch, b.AllowDirectCounterDeliveryDispatchOverride)
             ))
             .ToList();
 
@@ -385,7 +408,9 @@ public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefr
             settings.BaseDeliveryDistanceKm,
             settings.ExtraDeliveryFeePerKm,
             settings.MaxDeliveryFee,
-            settings.FreeDeliveryMinOrderAmount
+            settings.FreeDeliveryMinOrderAmount,
+            settings.DriverDispatchMode,
+            settings.AllowDirectCounterDeliveryDispatch
         );
 
         return Result.Success(dto);

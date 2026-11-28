@@ -1,16 +1,27 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { KitchenOrderTicketDto, OrderStatus, DeliveryType, PaymentMethod } from '@/shared/types/api';
+import {
+  KitchenOrderTicketDto,
+  OrderStatus,
+  DeliveryType,
+  PaymentMethod,
+  DriverDispatchMode,
+  type BranchDriverDto,
+} from '@/shared/types/api';
 import { ExternalLink, MapPin, MessageCircle } from 'lucide-react';
+import { KitchenTicketActions } from './KitchenTicketActions';
 
 interface KitchenTicketCardProps {
   order: KitchenOrderTicketDto;
-  onAdvance: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
+  onAdvance: (orderId: string, nextStatus: OrderStatus, driverId?: string | null) => Promise<void>;
   onApproveTransfer?: (orderId: string, isApproved: boolean, rejectionReason?: string) => Promise<void>;
   onViewLocation?: (order: KitchenOrderTicketDto) => void;
   useKitchenWorkflow?: boolean;
   allowDirectCounterTakeoutDelivery?: boolean;
+  allowDirectCounterDeliveryDispatch?: boolean;
+  driverDispatchMode?: DriverDispatchMode;
+  branchDrivers?: BranchDriverDto[];
   tenantName?: string;
 }
 
@@ -86,6 +97,9 @@ export function KitchenTicketCard({
   onViewLocation,
   useKitchenWorkflow = true,
   allowDirectCounterTakeoutDelivery = true,
+  allowDirectCounterDeliveryDispatch = true,
+  driverDispatchMode = DriverDispatchMode.DriverSelfClaim,
+  branchDrivers = [],
   tenantName,
 }: KitchenTicketCardProps) {
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
@@ -104,10 +118,10 @@ export function KitchenTicketCard({
     return () => clearInterval(interval);
   }, [order.createdAt]);
 
-  const handleAdvance = async (nextStatus: OrderStatus) => {
+  const handleAdvance = async (nextStatus: OrderStatus, driverId?: string | null) => {
     setIsSubmitting(true);
     try {
-      await onAdvance(order.orderId, nextStatus);
+      await onAdvance(order.orderId, nextStatus, driverId);
     } finally {
       setIsSubmitting(false);
     }
@@ -123,7 +137,6 @@ export function KitchenTicketCard({
     }
   };
 
-  // Semáforo tipográfico limpio (sin marcos ni fondos deslavados)
   let elapsedTextColor = 'text-text-muted';
   if (elapsedMinutes >= 25) {
     elapsedTextColor = 'text-status-danger font-bold';
@@ -161,7 +174,6 @@ export function KitchenTicketCard({
           </span>
         </div>
 
-        {/* Hora exacta de ingreso y tiempo transcurrido explícito */}
         <div
           className="text-right text-[11px] tabular-nums shrink-0 leading-tight"
           title={`Pedido recibido: ${createdTimeLabel}`}
@@ -281,102 +293,18 @@ export function KitchenTicketCard({
       </div>
 
       {/* Acciones de Flujo */}
-      <div className="pt-1">
-        {isPendingValidation && (
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handleApprove(false)}
-              disabled={isSubmitting}
-              className="flex-1 min-h-[44px] py-2.5 px-3 bg-surface-card hover:bg-surface-card-hover text-status-danger border border-status-danger/40 text-xs font-black uppercase tracking-wider font-display rounded-full transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-            >
-              Rechazar
-            </button>
-            <button
-              type="button"
-              onClick={() => handleApprove(true)}
-              disabled={isSubmitting}
-              className="flex-1 min-h-[44px] py-2.5 px-3 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-            >
-              Confirmar
-            </button>
-          </div>
-        )}
-
-        {order.status === OrderStatus.Confirmed && (
-          useKitchenWorkflow ? (
-            <button
-              type="button"
-              onClick={() => handleAdvance(OrderStatus.InKitchen)}
-              disabled={isSubmitting}
-              className="w-full min-h-[44px] py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-            >
-              {isSubmitting ? 'Iniciando...' : 'Iniciar en Cocina'}
-            </button>
-          ) : isTakeout && allowDirectCounterTakeoutDelivery ? (
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <button
-                type="button"
-                onClick={() => handleAdvance(OrderStatus.ReadyForDelivery)}
-                disabled={isSubmitting}
-                className="flex-1 min-h-[44px] py-2.5 px-3 bg-surface-card hover:bg-surface-card-hover text-text-strong border border-surface-border text-xs font-black uppercase tracking-wider font-display rounded-full transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-              >
-                {isSubmitting ? 'Guardando...' : 'Marcar Listo'}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleAdvance(OrderStatus.Delivered)}
-                disabled={isSubmitting}
-                className="flex-1 min-h-[44px] py-2.5 px-3 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-              >
-                {isSubmitting ? 'Entregando...' : 'Entregar'}
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => handleAdvance(OrderStatus.ReadyForDelivery)}
-              disabled={isSubmitting}
-              className="w-full min-h-[44px] py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-            >
-              {isSubmitting ? 'Guardando...' : isTakeout ? 'Listo en Mostrador' : 'Listo para Reparto'}
-            </button>
-          )
-        )}
-
-        {order.status === OrderStatus.InKitchen && (
-          <button
-            type="button"
-            onClick={() => handleAdvance(OrderStatus.ReadyForDelivery)}
-            disabled={isSubmitting}
-            className="w-full min-h-[44px] py-2.5 px-4 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-          >
-            {isSubmitting ? 'Guardando...' : isTakeout ? 'Listo en Mostrador' : 'Listo para Reparto'}
-          </button>
-        )}
-
-        {order.status === OrderStatus.ReadyForDelivery && (
-          isTakeout ? (
-            <button
-              type="button"
-              onClick={() => handleAdvance(OrderStatus.Delivered)}
-              disabled={isSubmitting}
-              className="w-full min-h-[44px] py-2.5 px-4 bg-status-success hover:bg-status-success/85 text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-            >
-              {isSubmitting ? 'Entregando...' : 'Entregar en Mostrador'}
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => handleAdvance(OrderStatus.OnTheWay)}
-              disabled={isSubmitting}
-              className="w-full min-h-[44px] py-2.5 px-4 bg-status-success hover:bg-status-success/85 text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
-            >
-              {isSubmitting ? 'Despachando...' : 'Despachar / En Camino'}
-            </button>
-          )
-        )}
-      </div>
+      <KitchenTicketActions
+        status={order.status}
+        isTakeout={isTakeout}
+        isSubmitting={isSubmitting}
+        useKitchenWorkflow={useKitchenWorkflow}
+        allowDirectCounterTakeoutDelivery={allowDirectCounterTakeoutDelivery}
+        allowDirectCounterDeliveryDispatch={allowDirectCounterDeliveryDispatch}
+        driverDispatchMode={driverDispatchMode}
+        branchDrivers={branchDrivers}
+        onAdvance={handleAdvance}
+        onApprove={onApproveTransfer ? handleApprove : undefined}
+      />
     </article>
   );
 }

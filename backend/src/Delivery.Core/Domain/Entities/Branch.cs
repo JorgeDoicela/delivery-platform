@@ -1,4 +1,5 @@
 using Delivery.Core.Domain.Common;
+using Delivery.Core.Domain.Enums;
 using NetTopologySuite.Geometries;
 
 namespace Delivery.Core.Domain.Entities;
@@ -49,6 +50,18 @@ public class Branch : IMustHaveTenant
     /// null = heredar configuración de la marca (TenantSetting.AllowDirectCounterTakeoutDelivery).
     /// </summary>
     public bool? AllowDirectCounterTakeoutDeliveryOverride { get; set; }
+
+    /// <summary>
+    /// Override por sucursal para el modo de asignación de repartidores.
+    /// null = heredar configuración de la marca (TenantSetting.DriverDispatchMode).
+    /// </summary>
+    public DriverDispatchMode? DriverDispatchModeOverride { get; set; }
+
+    /// <summary>
+    /// Override por sucursal para despacho directo de pedidos Delivery en modo Solo Mostrador.
+    /// null = heredar configuración de la marca (TenantSetting.AllowDirectCounterDeliveryDispatch).
+    /// </summary>
+    public bool? AllowDirectCounterDeliveryDispatchOverride { get; set; }
 
     /// <summary>
     /// Override por sucursal para la tarifa base de envío a domicilio (USD).

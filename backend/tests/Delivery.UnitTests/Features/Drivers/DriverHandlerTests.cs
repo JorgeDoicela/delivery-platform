@@ -395,5 +395,57 @@ public class DriverHandlerTests
         delivery.Should().NotBeNull();
         delivery!.DriverId.Should().Be(driver.Id);
     }
+
+    [Fact]
+    public async Task UpdateOrderStatus_WithAutoAssignDriverMode_ShouldAutoAssignAvailableDriverOnDirectDispatch()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        await using (var seedCtx = new AppDbContext(CreateInMemoryOptions(dbName)))
+        {
+            await DatabaseSeeder.SeedAsync(seedCtx);
+        }
+
+        await using var context = new AppDbContext(CreateInMemoryOptions(dbName));
+        var driver = await context.Drivers.FirstAsync();
+        var branch = await context.Branches.FirstAsync(b => b.TenantId == driver.TenantId);
+        var settings = await context.TenantSettings.FirstAsync(ts => ts.TenantId == driver.TenantId);
+        settings.EnableKitchenWorkflow = false;
+        settings.AllowDirectCounterDeliveryDispatch = true;
+        settings.DriverDispatchMode = DriverDispatchMode.AutoAssignAvailableDriver;
+
+        var order = new Order
+        {
+            TenantId = driver.TenantId,
+            BranchId = branch.Id,
+            OrderNumber = 7005,
+            CustomerName = "Cliente Directo AutoAsignado",
+            DeliveryType = DeliveryType.Delivery,
+            Status = OrderStatus.Confirmed,
+            Total = 19.50m
+        };
+        await context.Orders.AddAsync(order);
+        await context.SaveChangesAsync();
+
+        var (trackingMock, kitchenMock) = CreateNotifiers();
+        var handler = new Delivery.Features.Orders.UpdateOrderStatus.UpdateOrderStatusHandler(
+            context,
+            new Delivery.Features.Orders.UpdateOrderStatus.UpdateOrderStatusValidator(),
+            trackingMock.Object,
+            kitchenMock.Object
+        );
+
+        var result = await handler.Handle(new Delivery.Features.Orders.UpdateOrderStatus.UpdateOrderStatusCommand(
+            order.Id,
+            OrderStatus.OnTheWay
+        ));
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.CurrentStatus.Should().Be(OrderStatus.OnTheWay);
+        result.Value.AssignedDriverId.Should().Be(driver.Id);
+
+        var delivery = await context.OrderDeliveries.FirstOrDefaultAsync(od => od.OrderId == order.Id);
+        delivery.Should().NotBeNull();
+        delivery!.DriverId.Should().Be(driver.Id);
+    }
 }
 

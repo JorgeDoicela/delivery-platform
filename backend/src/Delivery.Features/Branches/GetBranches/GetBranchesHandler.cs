@@ -1,4 +1,5 @@
 using Delivery.Core.Common;
+using Delivery.Core.Domain.Enums;
 using Delivery.Core.Infrastructure.Persistence;
 using Delivery.Features.Common.Handlers;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +28,11 @@ public sealed record BranchDetailDto(
     bool? AllowDirectCounterTakeoutDeliveryOverride = null,
     bool AllowDirectCounterTakeoutDelivery = true,
     decimal? BaseDeliveryFeeOverride = null,
-    decimal EffectiveDeliveryFee = 1.50m
+    decimal EffectiveDeliveryFee = 1.50m,
+    DriverDispatchMode? DriverDispatchModeOverride = null,
+    DriverDispatchMode EffectiveDriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
+    bool? AllowDirectCounterDeliveryDispatchOverride = null,
+    bool AllowDirectCounterDeliveryDispatch = true
 );
 
 public sealed class GetBranchesHandler : IHandler<GetBranchesQuery, Result<List<BranchDetailDto>>>
@@ -65,7 +70,11 @@ public sealed class GetBranchesHandler : IHandler<GetBranchesQuery, Result<List<
                 b.AllowDirectCounterTakeoutDeliveryOverride,
                 b.AllowDirectCounterTakeoutDeliveryOverride ?? (b.Tenant.Settings != null ? b.Tenant.Settings.AllowDirectCounterTakeoutDelivery : true),
                 b.BaseDeliveryFeeOverride,
-                b.BaseDeliveryFeeOverride ?? (b.Tenant.Settings != null ? b.Tenant.Settings.BaseDeliveryFee : 1.50m)
+                b.BaseDeliveryFeeOverride ?? (b.Tenant.Settings != null ? b.Tenant.Settings.BaseDeliveryFee : 1.50m),
+                b.DriverDispatchModeOverride,
+                b.DriverDispatchModeOverride ?? (b.Tenant.Settings != null ? b.Tenant.Settings.DriverDispatchMode : DriverDispatchMode.DriverSelfClaim),
+                b.AllowDirectCounterDeliveryDispatchOverride,
+                b.AllowDirectCounterDeliveryDispatchOverride ?? (b.Tenant.Settings != null ? b.Tenant.Settings.AllowDirectCounterDeliveryDispatch : true)
             ))
             .ToListAsync(cancellationToken);
 

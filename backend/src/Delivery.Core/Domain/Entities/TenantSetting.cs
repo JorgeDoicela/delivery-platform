@@ -1,4 +1,5 @@
 using Delivery.Core.Domain.Common;
+using Delivery.Core.Domain.Enums;
 
 namespace Delivery.Core.Domain.Entities;
 
@@ -36,6 +37,17 @@ public class TenantSetting : IMustHaveTenant
     /// además de marcarlos como Listos. Si es falso, exige el paso previo Listo en Mostrador (Confirmed -> ReadyForDelivery -> Delivered).
     /// </summary>
     public bool AllowDirectCounterTakeoutDelivery { get; set; } = true;
+
+    /// <summary>
+    /// Estrategia por defecto de asignación de repartidores para los pedidos a domicilio de la marca.
+    /// </summary>
+    public DriverDispatchMode DriverDispatchMode { get; set; } = DriverDispatchMode.DriverSelfClaim;
+
+    /// <summary>
+    /// En modo Solo Mostrador, permite despachar pedidos Delivery directamente desde Confirmado (Confirmed -> OnTheWay)
+    /// en un solo paso. Si es falso, exige pasar por Listo para Reparto primero.
+    /// </summary>
+    public bool AllowDirectCounterDeliveryDispatch { get; set; } = true;
 
     /// <summary>
     /// Habilita o deshabilita la validación estricta de cobertura geográfica (geocerca/radio).

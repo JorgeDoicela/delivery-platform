@@ -2,15 +2,22 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { useKitchenOrders } from "../hooks/useKitchenOrders";
 import { KitchenTicketCard } from "./KitchenTicketCard";
+import { KitchenBoardColumn } from "./KitchenBoardColumn";
 import { OrderLocationModal } from "./OrderLocationModal";
-import { OrderStatus, type KitchenOrderTicketDto } from "@/shared/types/api";
+import {
+  DriverDispatchMode,
+  OrderStatus,
+  type KitchenOrderTicketDto,
+} from "@/shared/types/api";
 import { Building2 } from "lucide-react";
 import { Select, type SelectOption } from "@/shared/components/Select";
 import { useBranchesQuery, useCurrentTenantQuery } from "@/features/tenant";
 import { useAuthStore, UserRole } from "@/features/auth";
 import { useTenantRoutes } from "@/shared/lib/tenant-routing";
+import { apiClient } from "@/shared/lib/api-client";
 
 export function KitchenView() {
   const pathname = usePathname();
@@ -67,6 +74,23 @@ export function KitchenView() {
     activeBranch?.allowDirectCounterTakeoutDelivery ??
     tenant?.allowDirectCounterTakeoutDelivery ??
     true;
+  const allowDirectCounterDeliveryDispatch =
+    activeBranch?.allowDirectCounterDeliveryDispatch ??
+    tenant?.allowDirectCounterDeliveryDispatch ??
+    true;
+  const effectiveDriverDispatchMode =
+    activeBranch?.effectiveDriverDispatchMode ??
+    tenant?.driverDispatchMode ??
+    DriverDispatchMode.DriverSelfClaim;
+
+  const { data: branchDrivers = [] } = useQuery({
+    queryKey: ["branch-drivers", branchId],
+    queryFn: () => apiClient.getBranchDrivers(branchId),
+    enabled:
+      Boolean(branchId) &&
+      effectiveDriverDispatchMode === DriverDispatchMode.CounterAssignsDriver,
+    refetchInterval: 30000,
+  });
   const isKitchenOnlyRole =
     user?.role === "KitchenStaff" ||
     user?.role === UserRole.KitchenStaff ||
@@ -272,111 +296,55 @@ export function KitchenView() {
           showInKitchenColumn ? "md:grid-cols-3" : "md:grid-cols-2"
         } gap-6 min-h-[calc(100vh-180px)]`}
       >
-        {/* Columna 1: En Espera / Recibidos */}
-        <section
-          className={`flex flex-col min-w-0 ${
-            effectiveMobileColumn === "confirmed" ? "flex" : "hidden md:flex"
-          }`}
-        >
-          <div className="flex items-center justify-between pb-2.5 border-b border-surface-border text-xs font-black uppercase tracking-wider font-display">
-            <span className="text-brand-accent">
-              {useKitchenWorkflow ? "EN ESPERA" : "PEDIDOS RECIBIDOS"}
-            </span>
-            <span className="font-mono text-sm font-black tabular-nums text-text-strong">
-              {confirmedOrders.length}
-            </span>
-          </div>
+        <KitchenBoardColumn
+          title={useKitchenWorkflow ? "EN ESPERA" : "PEDIDOS RECIBIDOS"}
+          titleColorClass="text-brand-accent"
+          emptyLabel="Sin pedidos en espera"
+          visibleOnMobile={effectiveMobileColumn === "confirmed"}
+          orders={confirmedOrders}
+          onAdvance={advanceOrderStatus}
+          onApproveTransfer={approveTransfer}
+          onViewLocation={canViewLocation ? setLocationOrder : undefined}
+          useKitchenWorkflow={useKitchenWorkflow}
+          allowDirectCounterTakeoutDelivery={allowDirectCounterTakeoutDelivery}
+          allowDirectCounterDeliveryDispatch={allowDirectCounterDeliveryDispatch}
+          driverDispatchMode={effectiveDriverDispatchMode}
+          branchDrivers={branchDrivers}
+        />
 
-          <div className="flex-1 mt-3 space-y-3 overflow-y-auto max-h-[calc(100vh-250px)] md:max-h-[calc(100vh-220px)] pr-1">
-            {confirmedOrders.length === 0 ? (
-              <div className="h-36 flex items-center justify-center text-xs text-text-muted font-medium rounded-2xl border border-dashed border-surface-border">
-                Sin pedidos en espera
-              </div>
-            ) : (
-              confirmedOrders.map((order) => (
-                <KitchenTicketCard
-                  key={order.orderId}
-                  order={order}
-                  onAdvance={advanceOrderStatus}
-                  onApproveTransfer={approveTransfer}
-                  onViewLocation={canViewLocation ? setLocationOrder : undefined}
-                  useKitchenWorkflow={useKitchenWorkflow}
-                  allowDirectCounterTakeoutDelivery={allowDirectCounterTakeoutDelivery}
-                />
-              ))
-            )}
-          </div>
-        </section>
-
-        {/* Columna 2: En Preparación (Solo si Cocina KDS activa o hay comandas en curso) */}
         {showInKitchenColumn && (
-          <section
-            className={`flex flex-col min-w-0 ${
-              effectiveMobileColumn === "inkitchen" ? "flex" : "hidden md:flex"
-            }`}
-          >
-            <div className="flex items-center justify-between pb-2.5 border-b border-surface-border text-xs font-black uppercase tracking-wider font-display">
-              <span className="text-status-info">EN PREPARACIÓN (HORNO)</span>
-              <span className="font-mono text-sm font-black tabular-nums text-text-strong">
-                {inKitchenOrders.length}
-              </span>
-            </div>
-
-            <div className="flex-1 mt-3 space-y-3 overflow-y-auto max-h-[calc(100vh-250px)] md:max-h-[calc(100vh-220px)] pr-1">
-              {inKitchenOrders.length === 0 ? (
-                <div className="h-36 flex items-center justify-center text-xs text-text-muted font-medium rounded-2xl border border-dashed border-surface-border">
-                  Sin pedidos en preparación
-                </div>
-              ) : (
-                inKitchenOrders.map((order) => (
-                  <KitchenTicketCard
-                    key={order.orderId}
-                    order={order}
-                    onAdvance={advanceOrderStatus}
-                    onApproveTransfer={approveTransfer}
-                    onViewLocation={canViewLocation ? setLocationOrder : undefined}
-                    useKitchenWorkflow={useKitchenWorkflow}
-                    allowDirectCounterTakeoutDelivery={allowDirectCounterTakeoutDelivery}
-                  />
-                ))
-              )}
-            </div>
-          </section>
+          <KitchenBoardColumn
+            title="EN PREPARACIÓN (HORNO)"
+            titleColorClass="text-status-info"
+            emptyLabel="Sin pedidos en preparación"
+            visibleOnMobile={effectiveMobileColumn === "inkitchen"}
+            orders={inKitchenOrders}
+            onAdvance={advanceOrderStatus}
+            onApproveTransfer={approveTransfer}
+            onViewLocation={canViewLocation ? setLocationOrder : undefined}
+            useKitchenWorkflow={useKitchenWorkflow}
+            allowDirectCounterTakeoutDelivery={allowDirectCounterTakeoutDelivery}
+            allowDirectCounterDeliveryDispatch={allowDirectCounterDeliveryDispatch}
+            driverDispatchMode={effectiveDriverDispatchMode}
+            branchDrivers={branchDrivers}
+          />
         )}
 
-        {/* Columna 3: Listos para Despacho */}
-        <section
-          className={`flex flex-col min-w-0 ${
-            effectiveMobileColumn === "ready" ? "flex" : "hidden md:flex"
-          }`}
-        >
-          <div className="flex items-center justify-between pb-2.5 border-b border-surface-border text-xs font-black uppercase tracking-wider font-display">
-            <span className="text-status-success">LISTOS PARA DESPACHO</span>
-            <span className="font-mono text-sm font-black tabular-nums text-text-strong">
-              {readyOrders.length}
-            </span>
-          </div>
-
-          <div className="flex-1 mt-3 space-y-3 overflow-y-auto max-h-[calc(100vh-250px)] md:max-h-[calc(100vh-220px)] pr-1">
-            {readyOrders.length === 0 ? (
-              <div className="h-36 flex items-center justify-center text-xs text-text-muted font-medium rounded-2xl border border-dashed border-surface-border">
-                Sin pedidos listos para entrega
-              </div>
-            ) : (
-              readyOrders.map((order) => (
-                <KitchenTicketCard
-                  key={order.orderId}
-                  order={order}
-                  onAdvance={advanceOrderStatus}
-                  onApproveTransfer={approveTransfer}
-                  onViewLocation={canViewLocation ? setLocationOrder : undefined}
-                  useKitchenWorkflow={useKitchenWorkflow}
-                  allowDirectCounterTakeoutDelivery={allowDirectCounterTakeoutDelivery}
-                />
-              ))
-            )}
-          </div>
-        </section>
+        <KitchenBoardColumn
+          title="LISTOS PARA DESPACHO"
+          titleColorClass="text-status-success"
+          emptyLabel="Sin pedidos listos para entrega"
+          visibleOnMobile={effectiveMobileColumn === "ready"}
+          orders={readyOrders}
+          onAdvance={advanceOrderStatus}
+          onApproveTransfer={approveTransfer}
+          onViewLocation={canViewLocation ? setLocationOrder : undefined}
+          useKitchenWorkflow={useKitchenWorkflow}
+          allowDirectCounterTakeoutDelivery={allowDirectCounterTakeoutDelivery}
+          allowDirectCounterDeliveryDispatch={allowDirectCounterDeliveryDispatch}
+          driverDispatchMode={effectiveDriverDispatchMode}
+          branchDrivers={branchDrivers}
+        />
       </div>
 
       <OrderLocationModal
