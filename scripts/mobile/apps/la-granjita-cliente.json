@@ -6,6 +6,8 @@
   "role": "storefront",
   "serverBaseUrl": "https://asaderolagranjita.doicela.dev",
   "startPath": "/",
+  "iconPath": "frontend/public/images/tenants/la-granjita/identidad/logo.png",
+  "iconBackgroundColor": "#FFFFFF",
   "versionCode": 1,
   "versionName": "1.0.0"
 }

@@ -16,6 +16,7 @@ import { WhatsAppSignInButton } from "./WhatsAppSignInButton";
 import { PasskeySignInButton } from "./PasskeySignInButton";
 import { isWhatsAppAuthEnabled } from "../lib/authFeatures";
 import {
+  clearPendingNativeBiometricCredentials,
   isNativeAndroidBiometricPlatform,
   setPendingNativeBiometricCredentials,
 } from "../lib/nativeBiometric";
@@ -63,6 +64,18 @@ export function LoginForm({
 
   const onSubmit = async (data: LoginFormData) => {
     setFormError(null);
+
+    if (isNativeAndroidBiometricPlatform()) {
+      const preTenantSlug = routes.isPlatformRoot
+        ? undefined
+        : (tenant?.slug || useTenantStore.getState().tenantSlug || undefined);
+      setPendingNativeBiometricCredentials({
+        email: data.email,
+        password: data.password,
+        tenantSlug: preTenantSlug,
+      });
+    }
+
     const success = await login(data);
 
     if (success) {
@@ -105,6 +118,9 @@ export function LoginForm({
       }
       router.refresh();
     } else {
+      if (isNativeAndroidBiometricPlatform()) {
+        clearPendingNativeBiometricCredentials();
+      }
       const currentError = useAuthStore.getState().error;
       setFormError(
         currentError || "Credenciales inválidas o cuenta sin acceso operativo."
