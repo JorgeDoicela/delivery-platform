@@ -579,6 +579,51 @@ El backend de la plataforma esta construido en .NET 8 utilizando C# 12 y Minimal
 
 ---
 
+### 2.11. Modulo de Codigos QR de Pago Multi-Sucursal (PaymentQrs)
+
+Gestiona los codigos QR de pago (Deuna, Banco Pichincha, Banco Guayaquil, Produbanco, PayPhone, entre otros) aislados por `TenantId` y opcionalmente por `BranchId`, almacenando imagenes PNG sin perdida en `/uploads/payment-qrs/{tenantId}/` mediante `LocalPaymentQrStorage` (SkiaSharp, sin recorte de zona silenciosa).
+
+#### 2.11.1. Listar Codigos QR (`GET /api/v1/payment-qrs`)
+* **Autorizacion:** Publico con `X-Tenant-Slug` cuando `includeInactive=false`. Requiere rol `SuperAdmin`, `TenantAdmin` o `BranchManager` cuando `includeInactive=true`.
+* **Parametros Query:** `branchId` (opcional, `int`), `includeInactive` (opcional, `bool`), `resolveForCheckout` (opcional, `bool`).
+* **Politica de Resolucion (`PaymentQrResolutionPolicy`):** Si la sucursal solicitada posee al menos un QR activo propio, retorna exclusivamente los de esa sucursal; en caso contrario hereda los QRs globales de la marca (`branchId = null`). Los QRs activos tambien se incluyen en `GET /api/tenants/current` (`paymentQrCodes`) para evitar peticiones adicionales en checkout.
+
+#### 2.11.2. Crear Codigo QR (`POST /api/v1/payment-qrs`)
+* **Autorizacion:** Roles `SuperAdmin`, `TenantAdmin`, `BranchManager` (un `BranchManager` solo puede gestionar QRs de su propia sucursal segun claim `branch_id`).
+* **Formato:** `multipart/form-data` con campos `provider`, `label`, `branchId` (opcional), `accountHolder`, `instructions`, `displayOrder`, `isActive` y `file` (PNG/JPG/WebP, max. 5 MB).
+* **Respuesta Exitosa:** `201 Created` con `PaymentQrDto`.
+
+#### 2.11.3. Actualizar Codigo QR (`PUT /api/v1/payment-qrs/{id}`)
+* **Autorizacion:** Roles `SuperAdmin`, `TenantAdmin`, `BranchManager`.
+* **Formato:** `multipart/form-data`. Permite modificar metadatos, sucursal, estado activo y opcionalmente reemplazar la imagen (eliminando fisicamente la imagen anterior del disco).
+* **Respuesta Exitosa:** `200 OK` con `PaymentQrDto`.
+
+#### 2.11.4. Eliminar Codigo QR (`DELETE /api/v1/payment-qrs/{id}`)
+* **Autorizacion:** Roles `SuperAdmin`, `TenantAdmin`, `BranchManager`.
+* **Descripcion:** Elimina el registro en base de datos y su archivo fisico en `/uploads/payment-qrs/` (si corresponde a almacenamiento local).
+* **Respuesta Exitosa:** `204 No Content`.
+
+---
+
+### 2.12. Enrutamiento Vial Open-Source (Tracking / OSRM)
+
+#### 2.12.1. Calcular Ruta Vial y ETA (`GET /api/v1/tracking/route`)
+* **Autorizacion:** Publico (habilitado en `TenantResolutionMiddleware` para seguimiento de pedidos y vista de repartidor en cualquier tenant/sucursal).
+* **Parametros Query:** `originLat`, `originLng`, `destLat`, `destLng` (`double`, validados con FluentValidation en rangos WGS 84).
+* **Descripcion:** Delega en `IRoutingProvider` (`OsrmRoutingProvider`), consultando primero cache Redis (`routing:v1:{oLat:F4},{oLng:F4}:{dLat:F4},{dLng:F4}`, TTL 30 min) y luego el motor OSRM configurado en `ROUTING_OSRM_BASE_URL`. Ante indisponibilidad o timeout (>3.5 s), aplica fallback geodesico determinista (`Haversine * 1.25`, 24 km/h) con `isEstimatedFallback: true`.
+* **Respuesta Exitosa (200 OK):**
+  ```json
+  {
+    "distanceKm": 1.42,
+    "durationMinutes": 4,
+    "coordinates": [[-78.5501, -0.3251], [-78.5520, -0.3255]],
+    "source": "osrm",
+    "isEstimatedFallback": false
+  }
+  ```
+
+---
+
 ## Navegacion de Documentacion
 * **Anterior:** [02. Maquina de Estados del Pedido](../01-arquitectura/02-maquina-estados.md)
 * **Siguiente:** [02. Especificacion de SignalR Hubs en Tiempo Real](./02-signalr-hubs.md)

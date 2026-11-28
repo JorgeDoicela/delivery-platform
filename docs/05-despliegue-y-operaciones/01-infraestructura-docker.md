@@ -18,6 +18,7 @@ flowchart TD
     COMPOSE --> BACKEND["delivery-backend<br/>.NET 8 Web API (Puerto 5005)"]
     COMPOSE --> FRONTEND["delivery-frontend<br/>Next.js 16 (Puerto 3005)"]
     COMPOSE --> NGINX["delivery-nginx<br/>Reverse Proxy TLS (Puertos 80/443)"]
+    COMPOSE -. "profile: osrm" .-> OSRM["delivery-osrm<br/>OSRM Backend Ecuador (Puerto 5000 interno)"]
 ```
 
 ### 2.1. Base de Datos Principal: `delivery-postgres`
@@ -75,7 +76,8 @@ flowchart TD
   - `SMTP_SECURE=${SMTP_SECURE:-true}`
   - `SMTP_FROM_EMAIL=${SMTP_FROM_EMAIL:-no-reply@mesafy.doicela.dev}`
   - `SMTP_FROM_NAME=${SMTP_FROM_NAME:-Mesafy Gastronomía}`
-* **Volumen Persistente:** `delivery_uploads_data:/app/uploads` (propiedad de `$APP_UID` en `backend/Dockerfile` para almacenamiento multi-tenant de avatares WebP).
+  - `ROUTING_OSRM_BASE_URL=${ROUTING_OSRM_BASE_URL:-https://router.project-osrm.org}`
+* **Volumen Persistente:** `delivery_uploads_data:/app/uploads` (propiedad de `$APP_UID` en `backend/Dockerfile` para almacenamiento multi-tenant de avatares WebP en `/app/uploads/avatars/{tenantId}/` y códigos QR de pago PNG sin pérdida en `/app/uploads/payment-qrs/{tenantId}/`).
 * **Dependencias:** `postgres` y `redis` en estado saludable (`service_healthy`).
 * **Healthcheck:**
   ```yaml
@@ -99,6 +101,7 @@ flowchart TD
   - `NEXT_PUBLIC_WS_URL=${NEXT_PUBLIC_WS_URL:-}`
   - `NEXT_PUBLIC_PLATFORM_DOMAIN=${NEXT_PUBLIC_PLATFORM_DOMAIN:-mesafy.doicela.dev}`
   - `NEXT_PUBLIC_GOOGLE_CLIENT_ID=${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}`
+  - `NEXT_PUBLIC_ENABLE_WHATSAPP_AUTH=${NEXT_PUBLIC_ENABLE_WHATSAPP_AUTH:-false}`
 * **Dependencias:** `backend` en estado saludable (`service_healthy`).
 * **Healthcheck:**
   ```yaml
@@ -125,6 +128,14 @@ flowchart TD
   retries: 3
   start_period: 10s
   ```
+
+### 2.6. Motor de Enrutamiento Vial Auto-Hospedado (Opcional): `delivery-osrm`
+* **Imagen:** `ghcr.io/project-osrm/osrm-backend:v5.27.1`
+* **Contenedor:** `delivery-osrm`
+* **Perfil Docker Compose:** `profiles: ["osrm"]` (no interfiere con el arranque estándar si no se ha preparado el mapa).
+* **Comando de Arranque:** `osrm-routed --algorithm mld /data/ecuador-latest.osrm`
+* **Volumen de Solo Lectura:** `./docker/osrm-data:/data:ro`
+* **Preparación Inicial en VPS:** Ejecutar [`scripts/deploy/prepare-osrm-ecuador.sh`](../../scripts/deploy/prepare-osrm-ecuador.sh) para descargar `ecuador-latest.osm.pbf` de Geofabrik y compilar el grafo MLD (`osrm-extract`, `osrm-partition`, `osrm-customize`), fijar `ROUTING_OSRM_BASE_URL=http://osrm:5000` en `.env` y levantar con `docker compose --profile osrm up -d`.
 
 ---
 

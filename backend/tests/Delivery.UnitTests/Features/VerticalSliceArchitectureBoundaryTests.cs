@@ -154,6 +154,7 @@ public class VerticalSliceArchitectureBoundaryTests
     [InlineData("Delivery.Features.Tenants.UpdateTenantStorefront")]
     [InlineData("Delivery.Features.Tracking.GetDriverLocation")]
     [InlineData("Delivery.Features.Tracking.IngestDriverLocation")]
+    [InlineData("Delivery.Features.Tracking.GetDeliveryRoute")]
     [InlineData("Delivery.Features.Auth.Login")]
     [InlineData("Delivery.Features.Auth.RefreshToken")]
     [InlineData("Delivery.Features.Auth.GetCurrentUser")]

@@ -69,14 +69,14 @@ export function OrderTrackingView({ orderId }: OrderTrackingViewProps) {
     if (error === 'AUTH_REQUIRED') {
       return (
         <div className="max-w-xl mx-auto my-12 p-8 bg-surface-card border border-surface-border rounded-3xl text-center shadow-lg space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-brand-primary/10 text-brand-primary mx-auto flex items-center justify-center">
+          <div className="w-12 h-12 rounded-2xl bg-surface-canvas border border-surface-border text-brand-primary mx-auto flex items-center justify-center">
             <Lock className="h-6 w-6" />
           </div>
           <h2 className="text-xl sm:text-2xl font-black uppercase tracking-wide font-display text-text-strong">
             Autenticación Requerida
           </h2>
           <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-            Este pedido pertenece a una cuenta de usuario registrada. Para consultar el seguimiento satelital y el estado en horno en tiempo real, inicia sesión con la cuenta correspondiente.
+            Este pedido pertenece a una cuenta registrada. Inicia sesión con la cuenta correspondiente para ver el seguimiento en tiempo real.
           </p>
           <div className="pt-2 flex justify-center gap-3">
             <button

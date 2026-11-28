@@ -840,6 +840,25 @@ Ciclo de vida del despacho del pedido.
 
 ---
 
+#### Tabla `TenantPaymentQrs`
+Almacena los codigos QR de pago (Deuna, bancos o billeteras digitales) aislados por `TenantId` y con asignacion opcional por sucursal (`BranchId`). Incorporada mediante la migracion `20261128195900_AddTenantPaymentQrs`.
+| Columna | Tipo de Dato | Nulo | Restriccion | Descripcion |
+| :--- | :--- | :--- | :--- | :--- |
+| `Id` | `uuid` | NO | PK | Identificador unico del codigo QR |
+| `TenantId` | `uuid` | NO | FK (`Tenants.Id`, Cascade) | Comercio propietario (protegido por Global Query Filter) |
+| `BranchId` | `integer` | SI | FK (`Branches.Id`, SetNull) | Sucursal asignada (`null` = QR global heredado por todas las sucursales) |
+| `Provider` | `varchar(80)` | NO | - | Proveedor financiero (ej. `Deuna`, `Banco Pichincha`, `PayPhone`) |
+| `Label` | `varchar(120)` | NO | - | Nombre visible en checkout y panel administrativo |
+| `AccountHolder` | `varchar(150)` | SI | - | Titular de la cuenta o billetera |
+| `Instructions` | `varchar(300)` | SI | - | Nota opcional para el cliente |
+| `ImageUrl` | `varchar(500)` | NO | - | Ruta publica de la imagen PNG sin perdida |
+| `DisplayOrder` | `integer` | NO | Default `0` | Orden de presentacion |
+| `IsActive` | `boolean` | NO | Default `true` | Control de visibilidad sin borrado |
+| `CreatedAt` | `timestamptz` | NO | UtcNow | Fecha de creacion |
+| `UpdatedAt` | `timestamptz` | NO | UtcNow | Fecha de ultima actualizacion |
+
+---
+
 ### 3.8. Dominio 8: Tablas de Sistema, Metadatos y Extension Espacial PostGIS
 
 #### Tabla `__EFMigrationsHistory`
@@ -882,6 +901,10 @@ CREATE INDEX idx_customers_phone ON "Customers" ("TenantId", "Phone");
 
 -- 7. Clave Unica de Facturacion SRI
 CREATE UNIQUE INDEX idx_invoices_access_key ON "Invoices" ("SriAccessKey");
+
+-- 8. Indices de Resolucion de Codigos QR por Tenant y Sucursal
+CREATE INDEX "IX_TenantPaymentQrs_TenantId_BranchId_IsActive" ON "TenantPaymentQrs" ("TenantId", "BranchId", "IsActive");
+CREATE INDEX "IX_TenantPaymentQrs_TenantId_DisplayOrder" ON "TenantPaymentQrs" ("TenantId", "DisplayOrder");
 ```
 
 ---

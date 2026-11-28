@@ -204,6 +204,14 @@ export interface DriverLocationResponse {
   timestamp: string;
 }
 
+export interface DeliveryRouteResponse {
+  distanceKm: number;
+  durationMinutes: number;
+  coordinates: [number, number][];
+  source: string;
+  isEstimatedFallback: boolean;
+}
+
 export interface DriverProfileResponse {
   driverId: string;
   userId: string;

@@ -99,14 +99,14 @@ El componente [`PaymentMethodSection.tsx`](../../frontend/src/features/checkout/
 * Solicita la denominacion del billete con el que cancelara el cliente (`cashAmountPaid`, ej. $20.00).
 * Calcula reactivamente el vuelto a entregar (`changeDue`). Si el monto es inferior al total a pagar, bloquea el boton de envio con validacion de error.
 
-### 5.2. Transferencia Bancaria Directa (`BankTransfer`)
-* Carga automaticamente la informacion bancaria del tenant activo:
-  - Nombre del banco (`bankName`, ej. *Banco Pichincha*).
-  - Tipo de cuenta (`bankAccountType`, ej. *Corriente*).
-  - Numero de cuenta (`bankAccountNumber`).
-  - Titular y RUC/Cedula (`bankAccountHolder`, `bankAccountTaxId`).
-* Permite al cliente adjuntar el comprobante o captura de la transferencia.
-* La orden ingresa al sistema en estado `PendingPaymentValidation` hasta que el cajero valida los fondos en cuenta bancaria y aprueba la comanda.
+### 5.2. Transferencia Bancaria y Codigos QR Multi-Sucursal (`BankTransfer`)
+* Carga automaticamente las cuentas bancarias configuradas por el tenant activo (`bankAccounts`, con soporte para multiples bancos o billeteras):
+  - Nombre del banco (`bankName`), tipo y numero de cuenta (`accountType`, `accountNumber`), titular (`accountHolder`) y boton de copiado rapido.
+  - La linea de RUC/Cedula (`taxId`) se muestra unicamente cuando el comercio tiene habilitada la facturacion con datos (`allowCustomBilling = true`).
+* **Bloque de Codigos QR ([`CheckoutPaymentQrBlock.tsx`](../../frontend/src/features/checkout/components/CheckoutPaymentQrBlock.tsx)):**
+  - Resuelve mediante [`resolvePaymentQrs.ts`](../../frontend/src/features/checkout/lib/resolvePaymentQrs.ts) los QRs activos correspondientes a la sucursal del pedido (`branchId`), priorizando QRs propios de la sucursal y heredando los QRs globales de marca (`branchId = null`) cuando no existe override.
+  - Soporta multiples QRs por sucursal/marca con selector de pestanas, contenedor blanco de alto contraste para escaneo en modo claro y oscuro, modal Lightbox (**Ampliar**) y descarga directa de imagen PNG (**Descargar**) para pagos desde el mismo dispositivo movil.
+* La orden ingresa en estado `PendingValidation` hasta que el cajero en mostrador (`KitchenTicketCard.tsx`) valida el comprobante via enlace directo de WhatsApp prellenado o confirma el pedido cuando el cliente presentara el comprobante al recibir.
 
 ---
 

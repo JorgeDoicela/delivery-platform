@@ -26,11 +26,16 @@ src/features/kitchen/
    * **En Preparacion (Horno):** Comandas que el cocinero ha tomado para produccion activa (`status === OrderStatus.InKitchen`).
    * **Listos para Despacho:** Pedidos empaquetados esperando entrega a repartidor o cliente (`status === OrderStatus.ReadyForDelivery`).
 
-3. **Semaforo Visual de Tiempos:**
-   El componente calcula en segundo plano cada 30 segundos los minutos transcurridos:
-   * **Verde (`< 15 min`):** Tiempo optimo de coccion y despacho.
-   * **Ambar (`15 - 25 min`):** Tiempo limite de tolerancia en cocina.
-   * **Rojo Intermitente (`> 25 min`):** Alerta critica por posible retraso en horno.
+3. **Semaforo Visual de Tiempos y Codigo de Pedido:**
+   * Cada tarjeta (`KitchenTicketCard.tsx`) muestra el numero secuencial legible (`OrderNumber`, ej. `#1001`) sincronizado con la vista de seguimiento del cliente y la app del repartidor, evitando depender de prefijos UUID.
+   * El cronometro se actualiza cada 30 segundos formateando automaticamente en minutos (`m`), horas (`h m`) o dias (`d h`) segun corresponda:
+     - **Verde (`< 15 min`):** Tiempo optimo de coccion y despacho.
+     - **Ambar (`15 - 25 min`):** Tiempo limite de tolerancia en cocina.
+     - **Rojo (`> 25 min`):** Alerta critica por retraso.
+
+4. **Modo Directo de Mostrador y Validacion de Transferencias:**
+   * En comercios o sucursales con `EnableKitchenWorkflow = false` (ej. `la-granjita`), el tablero opera como **Despacho de Mostrador** con dos columnas (`Pedidos Recibidos` y `Listos para Despacho`), omitiendo la etapa intermedia de horno.
+   * Las ordenes con metodo de pago `BankTransfer` llegan a la seccion **Transferencias por Validar** incluyendo `CustomerPhone` en `KitchenOrderTicketDto`, un enlace directo a **WhatsApp** con mensaje prellenado (numero de pedido y monto) para solicitar el comprobante y el boton **Confirmar** para aprobar tanto pagos ya validados como pedidos cuyo comprobante se presentara al recibir. Una vez confirmadas, las tarjetas muestran `Pago: Transferencia / Deuna`.
 
 ## 4. Alerta Sonora con Web Audio API
 

@@ -89,10 +89,23 @@ El módulo interactúa con los siguientes endpoints en `backend/src/Delivery.Fea
 
 ---
 
-## 5. Pruebas y Verificación
+## 5. Enrutamiento Vial Real (OSRM) y Recuperación de Sesión en Seguimiento
+
+### 5.1. Trazado de Ruta por Calles en `OrderMap.tsx`
+* El componente [`OrderMap.tsx`](../../frontend/src/features/tracking/components/OrderMap.tsx) consume el hook [`useDeliveryRoute.ts`](../../frontend/src/features/tracking/hooks/useDeliveryRoute.ts) contra `GET /api/v1/tracking/route`.
+* **Origen Dinámico:** Mientras el pedido aún no cuenta con telemetría GPS del motorizado, traza la ruta oficial por calles desde la sucursal de despacho hacia el cliente; al activarse la transmisión GPS del repartidor, recalcula dinámicamente desde la posición en vivo hacia el destino (con normalización de coordenadas a 4 decimales para evitar peticiones redundantes).
+* **Renderizado Multi-Tenant:** Dibuja una capa GeoJSON `LineString` con contorno blanco (`delivery-route-casing`) y trazo principal en el token dinámico `--brand-primary` del comercio (línea sólida para OSRM real; punteada si aplica fallback geodésico), mostrando distancia y ETA (`X.X km • ~Y min`).
+
+### 5.2. Resiliencia de Sesión JWT en Seguimiento (`useOrderTracking.ts`)
+* Antes de consultar `GET /api/orders/{id}`, [`useOrderTracking.ts`](../../frontend/src/features/tracking/hooks/useOrderTracking.ts) sincroniza la sesión mediante `useAuthStore.getState().checkAuth()`.
+* Ante un `401 Unauthorized`, reintenta una renovación automática del JWT antes de presentar la pantalla de autenticación requerida. Adicionalmente, `checkAuth()` en [`useAuthStore.ts`](../../frontend/src/features/auth/store/useAuthStore.ts) conserva la sesión local ante fallos transitorios de red (`ERR_CONNECTION_REFUSED` / `5xx`) y solo limpia credenciales cuando el servidor rechaza explícitamente el refresh (`401`/`403`).
+
+---
+
+## 6. Pruebas y Verificación
 
 El módulo cuenta con cobertura completa de pruebas automatizadas:
-* Backend: `Delivery.UnitTests.Features.Drivers.DriverHandlerTests` (validación de perfiles, permisos, transiciones de estado, aislamiento de sucursal y cálculo de liquidación).
+* Backend: `Delivery.UnitTests.Features.Drivers.DriverHandlerTests` y `Delivery.UnitTests.Features.OsrmRoutingProviderTests` (parseo OSRM, clave de caché Redis y fallback geodésico).
 * Frontend: `src/shared/lib/api-client.test.ts` (contratos HTTP y manejo de errores RFC 7807) y `src/features/tracking/store/useDriverStore.test.ts` (máquina de estados Zustand, reclamo de órdenes y cálculo de efectivo en mano).
 
 ---

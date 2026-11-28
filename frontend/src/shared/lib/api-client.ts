@@ -10,6 +10,7 @@ import type {
     CreateOrderResponse,
     OrderDetailResponse,
     DriverLocationResponse,
+    DeliveryRouteResponse,
     KitchenOrderTicketDto,
     PublicTenantsResponse,
     PlatformTenantsResponse,
@@ -327,6 +328,26 @@ export const apiClient = {
             }
         );
         return handleResponse<DriverLocationResponse>(res);
+    },
+
+    // 5.1 Tracking: Ruta vial real (OSRM / OpenStreetMap) con caché distribuida en Redis
+    async getDeliveryRoute(
+        originLat: number,
+        originLng: number,
+        destLat: number,
+        destLng: number
+    ): Promise<DeliveryRouteResponse> {
+        const params = new URLSearchParams({
+            originLat: originLat.toFixed(6),
+            originLng: originLng.toFixed(6),
+            destLat: destLat.toFixed(6),
+            destLng: destLng.toFixed(6),
+        });
+        const res = await fetch(`${getApiBaseUrl()}/api/v1/tracking/route?${params.toString()}`, {
+            method: "GET",
+            headers: buildHeaders(),
+        });
+        return handleResponse<DeliveryRouteResponse>(res);
     },
 
     // 6. Cocina: Comandas activas FIFO para KDS

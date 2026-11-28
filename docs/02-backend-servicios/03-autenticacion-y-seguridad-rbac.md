@@ -389,6 +389,11 @@ sequenceDiagram
 | `PATCH` | `/api/v1/auth/webauthn/credentials/{id}` | `Bearer Token` | Actualiza el nombre amigable de una llave de acceso |
 | `DELETE` | `/api/v1/auth/webauthn/credentials/{id}` | `Bearer Token` | Revoca y elimina permanentemente una llave de acceso |
 
+### 8.5. Activación Biométrica Post-Login y Feature Flags de Autenticación
+* **Modal Biométrico Post-Login ([`BiometricEnrollmentModal.tsx`](../../frontend/src/features/auth/components/BiometricEnrollmentModal.tsx)):** Montado globalmente en [`providers.tsx`](../../frontend/src/app/providers.tsx). Se dispara únicamente tras un inicio de sesión o registro no biométrico (`pendingBiometricPrompt` en `useAuthStore`, no persistido en `localStorage`). Antes de abrirse, verifica soporte WebAuthn con autenticador de plataforma (`isUserVerifyingPlatformAuthenticatorAvailable`), respeto al opt-out por usuario/dispositivo y ausencia de credenciales previas (`GET /api/v1/auth/webauthn/credentials`). Al activarse, muestra confirmación breve y se cierra automáticamente en 1.8 s.
+* **Control de Autenticación por WhatsApp (`NEXT_PUBLIC_ENABLE_WHATSAPP_AUTH`):** Bandera de compilación en [`authFeatures.ts`](../../frontend/src/features/auth/lib/authFeatures.ts) (valor por defecto `false`) que oculta los botones de inicio/registro por WhatsApp mientras el número de Meta Cloud API se encuentre en aprobación.
+* **Resiliencia ante Reinicios en `checkAuth()`:** [`useAuthStore.ts`](../../frontend/src/features/auth/store/useAuthStore.ts) limpia la sesión local únicamente ante rechazos explícitos de autenticación (`401`/`403`) y conserva el estado ante fallos transitorios de red.
+
 ---
 
 ## Navegacion de Documentacion

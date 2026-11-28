@@ -36,6 +36,9 @@ public static class DependencyInjection
         services.AddScoped<Delivery.Core.Contracts.Storage.IAvatarStorage, LocalAvatarStorage>();
         services.AddScoped<Delivery.Core.Contracts.Storage.IPaymentQrStorage, LocalPaymentQrStorage>();
 
+        // 0.1.2 Motor de Enrutamiento Vial Open-Source (OSRM + Caché Redis + Fallback Geodésico)
+        services.AddSingleton<Delivery.Core.Contracts.Routing.IRoutingProvider, Delivery.Features.Common.Routing.OsrmRoutingProvider>();
+
         // 0.2 Servicios de Chatbot WhatsApp Cloud API e IA Conversacional
         services.AddOptions<Delivery.Features.Chatbot.WhatsAppWebhook.WhatsAppChatbotOptions>()
             .Configure(options =>

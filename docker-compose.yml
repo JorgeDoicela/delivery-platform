@@ -76,6 +76,7 @@ services:
       - SMTP_SECURE=${SMTP_SECURE:-true}
       - SMTP_FROM_EMAIL=${SMTP_FROM_EMAIL:-no-reply@mesafy.doicela.dev}
       - SMTP_FROM_NAME=${SMTP_FROM_NAME:-Mesafy Gastronomía}
+      - ROUTING_OSRM_BASE_URL=${ROUTING_OSRM_BASE_URL:-https://router.project-osrm.org}
     ports:
       - "${API_BIND_IP:-127.0.0.1}:${API_PORT:-5005}:5005"
     volumes:
@@ -158,6 +159,17 @@ services:
       timeout: 3s
       retries: 3
       start_period: 10s
+    networks:
+      - delivery-network
+
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    container_name: delivery-osrm
+    profiles: ["osrm"]
+    restart: unless-stopped
+    command: ["osrm-routed", "--algorithm", "mld", "/data/ecuador-latest.osrm"]
+    volumes:
+      - ./docker/osrm-data:/data:ro
     networks:
       - delivery-network
 

@@ -1,10 +1,11 @@
 # 02. Especificacion de Redis: GEO, Cache e Idempotencia
 
 ## 1. Descripcion General
-Redis 7 opera como capa de memoria ultrarrapida en el sistema, cumpliendo tres roles criticos:
+Redis 7 opera como capa de memoria ultrarrapida en el sistema, cumpliendo cuatro roles criticos:
 1. **Telemetria de Repartidores (Redis GEO):** Almacenamiento y calculo geoespacial de conductores activos.
 2. **Control de Idempotencia en Checkout:** Prevencion de transacciones duplicadas por caidas de red o reintentos.
-3. **Cache de Menu y Disponibilidad:** Alivio de carga a la base de datos PostgreSQL durante horas pico.
+3. **Throttling de Capacidad de Cocina:** Contadores atomicos por ventanas de 20 minutos.
+4. **Cache de Enrutamiento Vial (OSRM):** Almacenamiento de polilineas GeoJSON, distancia real y ETA compartidos entre tenants y sucursales.
 
 ## 2. Telemetria GPS con Redis GEO
 
@@ -82,7 +83,20 @@ flowchart TD
 
 ---
 
-## 5. Politicas de Resiliencia y Configuracion de Conexion
+## 5. Cache de Enrutamiento Vial Open-Source (OSRM)
+
+El proveedor `OsrmRoutingProvider` (`backend/src/Delivery.Features/Common/Routing/OsrmRoutingProvider.cs`) almacena en Redis las respuestas de ruta calculadas por OSRM para reducir latencia (<2 ms en acierto de cache) y compartir rutas viales sobre la misma malla urbana entre todos los tenants y sucursales.
+
+### 5.1. Estructura de Clave y TTL
+* **Formato de Clave:** `routing:v1:{originLat:F4},{originLng:F4}:{destLat:F4},{destLng:F4}`
+  - Las coordenadas se normalizan a **4 decimales** (precision aproximada de ~11 metros), evitando re-consultas por variaciones menores de GPS.
+* **Tipo de Dato:** `STRING` (JSON serializado de `RouteResult`: `distanceKm`, `durationMinutes`, `geometryCoordinates`, `source`, `isEstimatedFallback`).
+* **TTL:** `1800` segundos (30 minutos).
+* **Politica de Fallback:** Los resultados de contingencia geodésica (`haversine-fallback`) **no** se persisten en Redis para permitir recuperacion inmediata en cuanto el motor OSRM vuelva a estar disponible.
+
+---
+
+## 6. Politicas de Resiliencia y Configuracion de Conexion
 
 * **Conexion Singleton:** Administrada mediante `IConnectionMultiplexer` inyectado en `Program.cs`.
 * **Modo de Resiliencia:** `abortConnect=false` para permitir arranques del backend en caliente sin bloquearse si Redis tarda milisegundos en inicializar.

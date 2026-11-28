@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import * as signalR from '@microsoft/signalr';
 import { apiClient, ApiClientError } from '@/shared/lib/api-client';
+import { useAuthStore } from '@/features/auth';
 import { OrderDto, OrderStatus } from '@/shared/types/api';
 
 interface UseOrderTrackingProps {
@@ -15,6 +16,29 @@ interface UseOrderTrackingReturn {
   error: string | null;
   driverLocation: { latitude: number; longitude: number; heading?: number } | null;
   refresh: () => Promise<void>;
+}
+
+async function fetchOrderWithAuthRecovery(orderId: string): Promise<OrderDto> {
+  const authStore = useAuthStore.getState();
+  const hasStoredSession =
+    typeof window !== 'undefined' && localStorage.getItem('delivery_has_session') === '1';
+
+  // Asegurar que la sesión esté rehidratada y el JWT vigente antes de consultar el pedido
+  if (authStore.isAuthenticated || authStore.accessToken || hasStoredSession) {
+    await authStore.checkAuth();
+  }
+
+  try {
+    return await apiClient.getOrderById(orderId);
+  } catch (err: unknown) {
+    if (err instanceof ApiClientError && err.status === 401) {
+      const refreshed = await useAuthStore.getState().checkAuth();
+      if (refreshed) {
+        return await apiClient.getOrderById(orderId);
+      }
+    }
+    throw err;
+  }
 }
 
 export function useOrderTracking({ orderId }: UseOrderTrackingProps): UseOrderTrackingReturn {
@@ -32,7 +56,7 @@ export function useOrderTracking({ orderId }: UseOrderTrackingProps): UseOrderTr
   const refresh = useCallback(async () => {
     if (!orderId) return;
     try {
-      const data = await apiClient.getOrderById(orderId);
+      const data = await fetchOrderWithAuthRecovery(orderId);
       setOrder(data);
       setError(null);
       if (data.status === OrderStatus.OnTheWay) {
@@ -94,7 +118,7 @@ export function useOrderTracking({ orderId }: UseOrderTrackingProps): UseOrderTr
 
     const loadInitialOrder = async () => {
       try {
-        const data = await apiClient.getOrderById(orderId);
+        const data = await fetchOrderWithAuthRecovery(orderId);
         if (isSubscribed) {
           setOrder(data);
           setError(null);

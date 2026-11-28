@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { authApi } from "../api/authApi";
 import { isJwtExpired } from "@/shared/lib/jwt";
 import {
+  ApiClientError,
   setApiClientAccessToken,
   setApiClientTenantSlug,
   isPlatformHost,
@@ -390,20 +391,31 @@ export const useAuthStore = create<AuthStore>()(
             error: null,
           });
           return true;
-        } catch {
-          setApiClientAccessToken(null);
-          if (typeof window !== "undefined") {
-            localStorage.removeItem(SESSION_STORAGE_KEY);
+        } catch (err: unknown) {
+          // Solo limpiar la sesión si el backend rechazó explícitamente el refresh (401/403).
+          // Si falló por red caída o reinicio temporal del servidor, conservar el estado para reintentar luego.
+          const isAuthRejection =
+            err instanceof ApiClientError &&
+            (err.status === 401 || err.status === 403);
+
+          if (isAuthRejection) {
+            setApiClientAccessToken(null);
+            if (typeof window !== "undefined") {
+              localStorage.removeItem(SESSION_STORAGE_KEY);
+            }
+
+            set({
+              user: null,
+              accessToken: null,
+              isAuthenticated: false,
+              status: "idle",
+              error: null,
+              pendingBiometricPrompt: false,
+            });
+          } else {
+            set({ status: "idle" });
           }
 
-          set({
-            user: null,
-            accessToken: null,
-            isAuthenticated: false,
-            status: "idle",
-            error: null,
-            pendingBiometricPrompt: false,
-          });
           return false;
         }
       },
