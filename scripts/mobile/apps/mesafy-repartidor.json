@@ -1,0 +1,10 @@
+{
+  "id": "mesafy-repartidor",
+  "appId": "com.mesafy.repartidor",
+  "appName": "Mesafy Repartidor",
+  "tenantSlug": null,
+  "role": "driver",
+  "startPath": "/repartidor",
+  "versionCode": 1,
+  "versionName": "1.0.0"
+}

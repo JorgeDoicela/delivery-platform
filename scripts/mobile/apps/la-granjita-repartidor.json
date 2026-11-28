@@ -1,0 +1,10 @@
+{
+  "id": "la-granjita-repartidor",
+  "appId": "com.mesafy.lagranjita.repartidor",
+  "appName": "La Granjita Repartidor",
+  "tenantSlug": "la-granjita",
+  "role": "driver",
+  "startPath": "/la-granjita/repartidor",
+  "versionCode": 1,
+  "versionName": "1.0.0"
+}

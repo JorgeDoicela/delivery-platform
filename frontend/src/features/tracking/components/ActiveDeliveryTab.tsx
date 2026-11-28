@@ -60,6 +60,9 @@ export function ActiveDeliveryTab({
     currentPosition,
     lastSentAt,
     isSending,
+    gpsMode,
+    gpsError,
+    canSimulate,
     useSimulation,
     setUseSimulation,
   } = useDriverTracking({
@@ -68,6 +71,7 @@ export function ActiveDeliveryTab({
     isActive: isTrackingActive && Boolean(currentOrder),
     destinationLat,
     destinationLng,
+    branchName: currentOrder?.branchName,
   });
 
   const handleComplete = async () => {
@@ -299,23 +303,41 @@ export function ActiveDeliveryTab({
             </button>
           </div>
 
-          <div className="text-[11px] font-mono text-text-muted flex items-center justify-between">
+          <div className="text-[11px] font-mono text-text-muted flex items-center justify-between gap-2">
             <span>
-              Lat: {currentPosition.latitude.toFixed(5)}, Lng: {currentPosition.longitude.toFixed(5)}
+              {currentPosition
+                ? `Lat: ${currentPosition.latitude.toFixed(5)}, Lng: ${currentPosition.longitude.toFixed(5)}`
+                : 'Esperando señal GPS...'}
             </span>
-            {isSending && <span className="text-brand-primary font-bold text-[10px]">Enviando ping...</span>}
+            {isSending && <span className="text-brand-primary font-bold text-[10px]">Enviando...</span>}
           </div>
 
+          {gpsMode === 'native-background' && (
+            <p className="text-[11px] text-status-success font-medium">
+              Segundo plano activo: puedes abrir Waze o Google Maps sin perder la señal.
+            </p>
+          )}
+
+          {gpsError && (
+            <p className="text-[11px] text-status-danger font-medium">{gpsError}</p>
+          )}
+
           <div className="flex items-center justify-between pt-1 border-t border-surface-border text-[11px]">
-            <label className="flex items-center gap-1.5 text-text-muted cursor-pointer">
-              <input
-                type="checkbox"
-                checked={useSimulation}
-                onChange={(e) => setUseSimulation(e.target.checked)}
-                className="rounded border-surface-border bg-surface-canvas text-brand-primary focus:ring-0"
-              />
-              Simular desplazamiento
-            </label>
+            {canSimulate ? (
+              <label className="flex items-center gap-1.5 text-text-muted cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={useSimulation}
+                  onChange={(e) => setUseSimulation(e.target.checked)}
+                  className="rounded border-surface-border bg-surface-canvas text-brand-primary focus:ring-0"
+                />
+                Simular desplazamiento (dev)
+              </label>
+            ) : (
+              <span className="text-text-muted">
+                {gpsMode === 'native-background' ? 'Modo APK nativo' : 'Modo navegador web'}
+              </span>
+            )}
             {lastSentAt && (
               <span className="text-text-muted text-[10px] font-mono">
                 Último: {lastSentAt.toLocaleTimeString()}

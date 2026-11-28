@@ -1,0 +1,10 @@
+{
+  "id": "la-granjita-cliente",
+  "appId": "com.mesafy.lagranjita",
+  "appName": "La Granjita",
+  "tenantSlug": "la-granjita",
+  "role": "storefront",
+  "startPath": "/la-granjita",
+  "versionCode": 1,
+  "versionName": "1.0.0"
+}
