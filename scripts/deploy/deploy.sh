@@ -78,9 +78,28 @@ for svc in backend frontend nginx; do
   fi
 done
 
+# 3.1 Reconciliación defensiva de contenedores stateless creados fuera de Compose
+# Si un contenedor con el mismo nombre fue iniciado manualmente (sin etiquetas del
+# proyecto Compose actual), Docker Compose fallará con 'Conflict'. Se limpia antes de up -d.
+reconcile_unmanaged_containers() {
+  local container_name="$1"
+  if ! docker inspect "$container_name" >/dev/null 2>&1; then
+    return 0
+  fi
+
+  local compose_workdir
+  compose_workdir="$(docker inspect --format='{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$container_name" 2>/dev/null || true)"
+
+  if [ "$compose_workdir" != "$PROJECT_ROOT" ]; then
+    log "Aviso: Contenedor '${container_name}' encontrado fuera de Docker Compose (working_dir='${compose_workdir:-none}'). Eliminando para reconciliar bajo Compose..."
+    docker rm -f "$container_name" >/dev/null 2>&1 || true
+  fi
+}
+
 # 4. Descarga inmutable y despliegue según el target
 case "$TARGET" in
   backend)
+    reconcile_unmanaged_containers "delivery-backend"
     log "Descargando imagen actualizada del servicio BACKEND..."
     if ! docker compose -f "$COMPOSE_FILE" pull backend; then
       log "Aviso: No se pudo descargar la imagen remota. Compilando localmente..."
@@ -90,6 +109,7 @@ case "$TARGET" in
     SERVICES_TO_CHECK=("delivery-backend")
     ;;
   frontend)
+    reconcile_unmanaged_containers "delivery-frontend"
     log "Descargando imagen actualizada del servicio FRONTEND..."
     if ! docker compose -f "$COMPOSE_FILE" pull frontend; then
       log "Aviso: No se pudo descargar la imagen remota. Compilando localmente..."
@@ -99,6 +119,9 @@ case "$TARGET" in
     SERVICES_TO_CHECK=("delivery-frontend")
     ;;
   all|infra)
+    for unmanaged_svc in delivery-osrm delivery-backend delivery-frontend delivery-nginx; do
+      reconcile_unmanaged_containers "$unmanaged_svc"
+    done
     log "Descargando imagenes actualizadas del stack completo..."
     if ! docker compose -f "$COMPOSE_FILE" pull; then
       log "Aviso: No se pudieron descargar imagenes remotas. Compilando localmente..."
