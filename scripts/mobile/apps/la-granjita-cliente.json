@@ -4,7 +4,8 @@
   "appName": "La Granjita",
   "tenantSlug": "la-granjita",
   "role": "storefront",
-  "startPath": "/la-granjita",
+  "serverBaseUrl": "https://asaderolagranjita.doicela.dev",
+  "startPath": "/",
   "versionCode": 1,
   "versionName": "1.0.0"
 }

@@ -4,7 +4,8 @@
   "appName": "La Granjita Repartidor",
   "tenantSlug": "la-granjita",
   "role": "driver",
-  "startPath": "/la-granjita/repartidor",
+  "serverBaseUrl": "https://asaderolagranjita.doicela.dev",
+  "startPath": "/repartidor",
   "versionCode": 1,
   "versionName": "1.0.0"
 }

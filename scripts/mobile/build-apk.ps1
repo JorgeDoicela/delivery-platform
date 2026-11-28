@@ -4,7 +4,7 @@ param(
     [string]$App = "la-granjita-repartidor",
 
     [Parameter(Mandatory = $false)]
-    [string]$ServerBaseUrl = "https://mesafy.doicela.dev",
+    [string]$ServerBaseUrl = "",
 
     [Parameter(Mandatory = $false)]
     [ValidateSet("debug", "release")]
@@ -29,7 +29,14 @@ if (-not (Test-Path $profilePath)) {
 }
 
 $profile = Get-Content -Raw -Path $profilePath | ConvertFrom-Json
-$normalizedBase = $ServerBaseUrl.TrimEnd("/")
+$resolvedBaseUrl = if (-not [string]::IsNullOrWhiteSpace($ServerBaseUrl)) {
+    $ServerBaseUrl
+} elseif ($profile.PSObject.Properties['serverBaseUrl'] -and -not [string]::IsNullOrWhiteSpace($profile.serverBaseUrl)) {
+    $profile.serverBaseUrl
+} else {
+    "https://mesafy.doicela.dev"
+}
+$normalizedBase = $resolvedBaseUrl.TrimEnd("/")
 $startPath = if ($profile.startPath) { $profile.startPath } else { "/" }
 $fullServerUrl = "$normalizedBase$startPath"
 $isHttp = $fullServerUrl.StartsWith("http://")

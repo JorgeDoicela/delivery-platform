@@ -107,12 +107,12 @@ public sealed class GetDriverOrdersHandler : IHandler<GetDriverOrdersQuery, Resu
 
         var activeOrders = activeDeliveries.Select(od => MapToDto(od.Order, od.AssignedAt, od.PickedUpAt, od.DeliveredAt)).ToList();
 
-        // 3. Pedidos listos en cocina de la sucursal disponibles para ser tomados (ReadyForDelivery)
+        // 3. Pedidos listos en cocina o despachados desde mostrador sin motorizado asignado aún
         var availableOrdersQuery = _context.Orders
             .AsNoTracking()
             .Where(o => o.DeliveryType == DeliveryType.Delivery
-                        && o.Status == OrderStatus.ReadyForDelivery
-                        && !_context.OrderDeliveries.Any(od => od.OrderId == o.Id && od.Order.Status == OrderStatus.OnTheWay));
+                        && (o.Status == OrderStatus.ReadyForDelivery || o.Status == OrderStatus.OnTheWay)
+                        && !_context.OrderDeliveries.Any(od => od.OrderId == o.Id));
 
         if (branchId.HasValue)
         {

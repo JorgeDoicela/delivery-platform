@@ -353,7 +353,47 @@ public class DriverHandlerTests
         var result = await handler.Handle(new ClaimDriverOrderCommand(order.Id, driver2.UserId));
 
         result.IsSuccess.Should().BeFalse();
-        result.Error.Code.Should().Be("Drivers.InvalidStatusForClaim");
+        result.Error.Code.Should().Be("Drivers.OrderAlreadyClaimed");
+    }
+
+    [Fact]
+    public async Task ClaimDriverOrder_WhenDispatchedOnTheWayWithoutDriver_ShouldAssignDriver()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        await using (var seedCtx = new AppDbContext(CreateInMemoryOptions(dbName)))
+        {
+            await DatabaseSeeder.SeedAsync(seedCtx);
+        }
+
+        await using var context = new AppDbContext(CreateInMemoryOptions(dbName));
+        var driver = await context.Drivers.FirstAsync();
+        var branch = await context.Branches.FirstAsync();
+
+        var order = new Order
+        {
+            TenantId = driver.TenantId,
+            BranchId = branch.Id,
+            OrderNumber = 7004,
+            CustomerName = "Cliente Despachado por Caja",
+            DeliveryType = DeliveryType.Delivery,
+            Status = OrderStatus.OnTheWay, // Despachado desde mostrador sin motorizado asignado
+            Total = 22.00m
+        };
+        await context.Orders.AddAsync(order);
+        await context.SaveChangesAsync();
+
+        var (trackingMock, kitchenMock) = CreateNotifiers();
+        var validator = new ClaimDriverOrderValidator();
+        var handler = new ClaimDriverOrderHandler(context, validator, trackingMock.Object, kitchenMock.Object);
+
+        var result = await handler.Handle(new ClaimDriverOrderCommand(order.Id, driver.UserId));
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Status.Should().Be(OrderStatus.OnTheWay);
+
+        var delivery = await context.OrderDeliveries.FirstOrDefaultAsync(od => od.OrderId == order.Id);
+        delivery.Should().NotBeNull();
+        delivery!.DriverId.Should().Be(driver.Id);
     }
 }
 

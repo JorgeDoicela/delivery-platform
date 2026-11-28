@@ -134,8 +134,10 @@ public sealed class ClaimDriverOrderHandler : IHandler<ClaimDriverOrderCommand, 
             return Result.Failure<ClaimDriverOrderResponse>(ClaimDriverOrderErrors.NotADeliveryOrder);
         }
 
-        // Validar que la orden esté lista para despacho o ya en cocina
-        if (order.Status != OrderStatus.ReadyForDelivery && order.Status != OrderStatus.InKitchen)
+        // Validar que la orden esté lista para despacho, en cocina o despachada sin motorizado asignado
+        if (order.Status != OrderStatus.ReadyForDelivery
+            && order.Status != OrderStatus.InKitchen
+            && order.Status != OrderStatus.OnTheWay)
         {
             return Result.Failure<ClaimDriverOrderResponse>(ClaimDriverOrderErrors.InvalidStatus);
         }
