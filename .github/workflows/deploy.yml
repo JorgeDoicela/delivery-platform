@@ -125,6 +125,7 @@ jobs:
             NEXT_PUBLIC_WS_URL=
             NEXT_PUBLIC_PLATFORM_DOMAIN=${{ vars.PLATFORM_DOMAIN || 'mesafy.doicela.dev' }}
             NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID || secrets.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '' }}
+            NEXT_PUBLIC_ENABLE_WHATSAPP_AUTH=${{ vars.NEXT_PUBLIC_ENABLE_WHATSAPP_AUTH || 'false' }}
           tags: |
             ${{ steps.meta.outputs.prefix }}/delivery-frontend:latest
             ${{ steps.meta.outputs.prefix }}/delivery-frontend:${{ github.sha }}

@@ -14,6 +14,7 @@ import { useCurrentTenantQuery, useTenantStore } from "@/features/tenant";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { WhatsAppSignInButton } from "./WhatsAppSignInButton";
 import { PasskeySignInButton } from "./PasskeySignInButton";
+import { isWhatsAppAuthEnabled } from "../lib/authFeatures";
 import { useTenantRoutes, resolveTenantRouting } from "@/shared/lib/tenant-routing";
 
 interface LoginFormProps {
@@ -259,7 +260,9 @@ export function LoginForm({
 
       {/* Métodos Alternativos Agrupados con Espaciado Uniforme */}
       <div className="space-y-2.5">
-        <WhatsAppSignInButton redirectUrl={redirectUrl} mode="login" />
+        {isWhatsAppAuthEnabled && (
+          <WhatsAppSignInButton redirectUrl={redirectUrl} mode="login" />
+        )}
         <GoogleSignInButton redirectUrl={redirectUrl} />
         <PasskeySignInButton redirectUrl={redirectUrl} emailHint={watchedEmail} />
       </div>

@@ -104,6 +104,7 @@ services:
         NEXT_PUBLIC_MAP_STYLE_URL: ${NEXT_PUBLIC_MAP_STYLE_URL:-https://demotiles.maplibre.org/style.json}
         NEXT_PUBLIC_PLATFORM_DOMAIN: ${NEXT_PUBLIC_PLATFORM_DOMAIN:-mesafy.doicela.dev}
         NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+        NEXT_PUBLIC_ENABLE_WHATSAPP_AUTH: ${NEXT_PUBLIC_ENABLE_WHATSAPP_AUTH:-false}
     image: ${FRONTEND_IMAGE:-${IMAGE_REGISTRY_PREFIX:-ghcr.io/jorgedoicela/delivery-platform}/delivery-frontend:latest}
     container_name: delivery-frontend
     restart: unless-stopped
@@ -117,6 +118,7 @@ services:
       - NEXT_PUBLIC_MAP_STYLE_URL=${NEXT_PUBLIC_MAP_STYLE_URL:-https://demotiles.maplibre.org/style.json}
       - NEXT_PUBLIC_PLATFORM_DOMAIN=${NEXT_PUBLIC_PLATFORM_DOMAIN:-mesafy.doicela.dev}
       - NEXT_PUBLIC_GOOGLE_CLIENT_ID=${NEXT_PUBLIC_GOOGLE_CLIENT_ID:-}
+      - NEXT_PUBLIC_ENABLE_WHATSAPP_AUTH=${NEXT_PUBLIC_ENABLE_WHATSAPP_AUTH:-false}
     ports:
       - "${FRONTEND_BIND_IP:-127.0.0.1}:${PORT:-3005}:3005"
     depends_on:

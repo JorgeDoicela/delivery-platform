@@ -10,6 +10,7 @@ import {
 import { webauthnApi, type WebAuthnCredentialItem } from "../api/webauthnApi";
 import { useAuthStore } from "../store/useAuthStore";
 import { setApiClientAccessToken } from "@/shared/lib/tenant-context";
+import { isWhatsAppAuthEnabled } from "./authFeatures";
 
 interface UsePasskeyAuthReturn {
   isSupported: boolean;
@@ -121,7 +122,9 @@ export function usePasskeyAuth(): UsePasskeyAuthReturn {
             const cause = err.cause as { name?: string };
             if (cause?.name === "NotAllowedError") {
               setError(
-                "No tienes una huella o rostro guardado en este equipo. Entra con WhatsApp, Google o tu correo y actívalo en tu perfil."
+                isWhatsAppAuthEnabled
+                  ? "No tienes una huella o rostro guardado en este equipo. Entra con WhatsApp, Google o tu correo y actívalo en tu perfil."
+                  : "No tienes una huella o rostro guardado en este equipo. Entra con Google o tu correo y actívalo en tu perfil."
               );
               return false;
             }

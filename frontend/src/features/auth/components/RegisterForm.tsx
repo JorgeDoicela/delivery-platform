@@ -13,6 +13,7 @@ import { useCurrentTenantQuery, useTenantStore } from "@/features/tenant";
 import { resolvePostLoginRedirect } from "../lib/redirectByRole";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { WhatsAppSignInButton } from "./WhatsAppSignInButton";
+import { isWhatsAppAuthEnabled } from "../lib/authFeatures";
 import { PhoneNumberInput } from "@/shared/components";
 import { useTenantRoutes, resolveTenantRouting } from "@/shared/lib/tenant-routing";
 
@@ -304,7 +305,9 @@ export function RegisterForm({
       </div>
 
       <div className="space-y-2.5">
-        <WhatsAppSignInButton redirectUrl={redirectUrl} mode="register" />
+        {isWhatsAppAuthEnabled && (
+          <WhatsAppSignInButton redirectUrl={redirectUrl} mode="register" />
+        )}
         <GoogleSignInButton redirectUrl={redirectUrl} />
       </div>
 
