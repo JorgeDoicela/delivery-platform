@@ -452,6 +452,43 @@ public class WhatsAppWebhookProcessorTests
         _aiMock.Verify(a => a.GenerateReplyAsync(It.IsAny<string>(), It.IsAny<List<ChatMessageDto>>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Fact]
+    public async Task ProcessPayloadAsync_WhenTenantHasCustomDomain_UsesCustomDomainWithoutSlugInLinks()
+    {
+        // Arrange
+        var messageId = "wamid.custom_domain_001";
+        var senderPhone = "593987654321";
+        var tenant = new Tenant
+        {
+            Id = Guid.NewGuid(),
+            Name = "Asadero La Granjita",
+            Slug = "la-granjita",
+            Settings = new TenantSetting
+            {
+                EnableWhatsAppBot = false,
+                CustomDomain = "https://asaderolagranjita.doicela.dev/"
+            }
+        };
+
+        _storeMock.Setup(s => s.IsMessageProcessedAsync(messageId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        _knowledgeMock.Setup(k => k.ResolveContextAsync(It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TenantChatContext { Tenant = tenant });
+
+        var payload = CreateSingleMessagePayload(messageId, senderPhone, "Hola");
+
+        // Act
+        await _processor.ProcessPayloadAsync(payload);
+
+        // Assert
+        _senderMock.Verify(s => s.SendTextMessageAsync(
+            senderPhone,
+            It.Is<string>(t => t.Contains("https://asaderolagranjita.doicela.dev/menu") && !t.Contains("/la-granjita/")),
+            It.IsAny<string?>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private static WhatsAppWebhookPayload CreateSingleMessagePayload(string messageId, string from, string body)
     {
         return new WhatsAppWebhookPayload

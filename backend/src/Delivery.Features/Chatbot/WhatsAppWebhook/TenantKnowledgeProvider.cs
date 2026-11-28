@@ -130,6 +130,7 @@ public partial class TenantKnowledgeProvider : ITenantKnowledgeProvider
                     .IgnoreQueryFilters()
                     .Include(o => o.Branch)
                     .Include(o => o.Tenant)
+                        .ThenInclude(t => t!.Settings)
                     .Include(o => o.Items)
                     .FirstOrDefaultAsync(o => o.TenantId == tenantId && o.OrderNumber == orderNumber, ct);
 
@@ -139,6 +140,7 @@ public partial class TenantKnowledgeProvider : ITenantKnowledgeProvider
                     .IgnoreQueryFilters()
                     .Include(o => o.Branch)
                     .Include(o => o.Tenant)
+                        .ThenInclude(t => t!.Settings)
                     .Include(o => o.Items)
                     .FirstOrDefaultAsync(o => o.OrderNumber == orderNumber, ct);
 
@@ -159,6 +161,7 @@ public partial class TenantKnowledgeProvider : ITenantKnowledgeProvider
                     .IgnoreQueryFilters()
                     .Include(o => o.Branch)
                     .Include(o => o.Tenant)
+                        .ThenInclude(t => t!.Settings)
                     .Include(o => o.Items)
                     .Where(o => o.CustomerPhone.Contains(searchDigits) && o.CreatedAt >= DateTime.UtcNow.AddHours(-24))
                     .OrderByDescending(o => o.CreatedAt)
@@ -197,9 +200,9 @@ public partial class TenantKnowledgeProvider : ITenantKnowledgeProvider
             sb.AppendFormat(CultureInfo.InvariantCulture, "- Total: ${0:F2} USD\n", order.Total);
             sb.AppendFormat(CultureInfo.InvariantCulture, "- Fecha/Hora: {0:dd/MM/yyyy HH:mm}\n", order.CreatedAt);
 
-            var tenantSlug = order.Tenant?.Slug ?? "la-granjita";
-            sb.AppendFormat(CultureInfo.InvariantCulture, "- Enlace de seguimiento en vivo: https://{0}/{1}/pedidos/{2}\n",
-                _options.PlatformDomain, tenantSlug, order.Id);
+            var trackingUrl = WhatsAppTenantUrlBuilder.BuildPathUrl(
+                order.Tenant, _options.PlatformDomain, $"/pedidos/{order.Id}", order.Tenant?.Slug ?? "la-granjita");
+            sb.AppendFormat(CultureInfo.InvariantCulture, "- Enlace de seguimiento en vivo: {0}\n", trackingUrl);
 
             return sb.ToString();
         }
@@ -224,8 +227,9 @@ public partial class TenantKnowledgeProvider : ITenantKnowledgeProvider
         sb.AppendLine("2. Cero emojis en tus respuestas.");
         sb.AppendLine("3. Brinda únicamente precios y productos que existan en la lista oficial a continuación. Si el cliente pide algo que no está en la carta, infórmale cortésmente que no está disponible.");
         sb.AppendLine("4. Los precios son exactos en dólares estadounidenses (USD).");
-        sb.AppendFormat(CultureInfo.InvariantCulture, "5. Si el cliente desea realizar su pedido formalmente o pagar en línea con tarjeta/transferencia/efectivo, invítalo a ingresar a la tienda web: https://{0}/{1}/menu\n",
-            _options.PlatformDomain, tenant.Slug);
+        var menuUrl = WhatsAppTenantUrlBuilder.BuildPathUrl(tenant, _options.PlatformDomain, "/menu");
+        sb.AppendFormat(CultureInfo.InvariantCulture, "5. Si el cliente desea realizar su pedido formalmente o pagar en línea con tarjeta/transferencia/efectivo, invítalo a ingresar a la tienda web: {0}\n",
+            menuUrl);
         sb.AppendLine("6. Mantén las respuestas concisas (máximo 2 a 3 párrafos o lista con viñetas) para que se lean cómodamente en la pantalla del celular sin saturar al usuario.");
         sb.AppendLine("7. INSTRUCCIONES MULTI-SUCURSAL: Si el cliente pregunta por sucursales, ubicaciones, retiros en local o cobertura a domicilio, asesórale con las direcciones, teléfonos y horarios de cada sucursal listada abajo para que elija la más conveniente.\n");
 

@@ -100,12 +100,14 @@ public partial class WhatsAppOrderLocationProcessor : IWhatsAppOrderLocationProc
                 .IgnoreQueryFilters()
                 .Include(o => o.Branch)
                 .Include(o => o.Tenant)
+                    .ThenInclude(t => t!.Settings)
                 .FirstOrDefaultAsync(o => o.TenantId == tenant.Id && o.OrderNumber == specifiedOrderNumber.Value, ct);
 
             order ??= await _db.Orders
                 .IgnoreQueryFilters()
                 .Include(o => o.Branch)
                 .Include(o => o.Tenant)
+                    .ThenInclude(t => t!.Settings)
                 .FirstOrDefaultAsync(o => o.OrderNumber == specifiedOrderNumber.Value, ct);
         }
 
@@ -116,6 +118,7 @@ public partial class WhatsAppOrderLocationProcessor : IWhatsAppOrderLocationProc
                 .IgnoreQueryFilters()
                 .Include(o => o.Branch)
                 .Include(o => o.Tenant)
+                    .ThenInclude(t => t!.Settings)
                 .Where(o => o.TenantId == tenant.Id &&
                             o.CustomerPhone.Contains(searchDigits) &&
                             activeStatuses.Contains(o.Status))
@@ -130,6 +133,7 @@ public partial class WhatsAppOrderLocationProcessor : IWhatsAppOrderLocationProc
                 .IgnoreQueryFilters()
                 .Include(o => o.Branch)
                 .Include(o => o.Tenant)
+                    .ThenInclude(t => t!.Settings)
                 .Where(o => o.CustomerPhone.Contains(searchDigits) &&
                             activeStatuses.Contains(o.Status))
                 .OrderByDescending(o => o.CreatedAt)
@@ -143,6 +147,7 @@ public partial class WhatsAppOrderLocationProcessor : IWhatsAppOrderLocationProc
                 .IgnoreQueryFilters()
                 .Include(o => o.Branch)
                 .Include(o => o.Tenant)
+                    .ThenInclude(t => t!.Settings)
                 .Where(o => o.CustomerPhone.Contains(searchDigits) &&
                             o.CreatedAt >= DateTime.UtcNow.AddHours(-24))
                 .OrderByDescending(o => o.CreatedAt)
@@ -161,9 +166,10 @@ public partial class WhatsAppOrderLocationProcessor : IWhatsAppOrderLocationProc
                 await SaveCustomerDefaultLocationAsync(effectiveTenant.Id, senderPhone, contactName, clientPoint, location.Address, ct);
 
                 var statusName = order.Status == OrderStatus.Delivered ? "entregado" : "cancelado";
+                var closedMenuUrl = WhatsAppTenantUrlBuilder.BuildPathUrl(effectiveTenant, _options.PlatformDomain, "/menu");
                 var closedOrderReply = $"Hola{FormatContactName(contactName)}. Tu Pedido #{order.OrderNumber} ya se encuentra {statusName}. " +
                     $"Hemos guardado tu ubicación para tu siguiente pedido a domicilio en '{effectiveTenant.Name}'.\n\n" +
-                    $"Si deseas realizar una nueva orden, visita nuestro menú oficial:\nhttps://{_options.PlatformDomain}/{effectiveTenant.Slug}/menu";
+                    $"Si deseas realizar una nueva orden, visita nuestro menú oficial:\n{closedMenuUrl}";
 
                 await _whatsAppClient.SendTextMessageAsync(senderPhone, closedOrderReply, phoneId, ct);
                 return true;
@@ -274,7 +280,7 @@ public partial class WhatsAppOrderLocationProcessor : IWhatsAppOrderLocationProc
                 ? "en tiempo real (Live Location)"
                 : "actual fija";
 
-            var trackingUrl = $"https://{_options.PlatformDomain}/{effectiveTenant.Slug}/pedidos/{order.Id}";
+            var trackingUrl = WhatsAppTenantUrlBuilder.BuildPathUrl(effectiveTenant, _options.PlatformDomain, $"/pedidos/{order.Id}");
 
             var sb = new StringBuilder();
             sb.AppendFormat(CultureInfo.InvariantCulture, "Ubicación {0} registrada exitosamente para tu Pedido #{1}.\n\n", tipoDesc, order.OrderNumber);
@@ -301,10 +307,11 @@ public partial class WhatsAppOrderLocationProcessor : IWhatsAppOrderLocationProc
         // 5. Caso B: No se encontró orden activa previa -> Guardar en el directorio de clientes
         await SaveCustomerDefaultLocationAsync(effectiveTenant.Id, senderPhone, contactName, clientPoint, location.Address, ct);
 
+        var menuUrl = WhatsAppTenantUrlBuilder.BuildPathUrl(effectiveTenant, _options.PlatformDomain, "/menu");
         var noOrderReply = $"Hola{FormatContactName(contactName)}. Hemos recibido tu ubicación ({location.Latitude:F5}, {location.Longitude:F5}) " +
             $"y ha quedado guardada en nuestro sistema para tus próximos pedidos a domicilio en '{effectiveTenant.Name}'.\n\n" +
             $"Actualmente no tienes un pedido activo en curso. Para consultar nuestro menú oficial o realizar un pedido, ingresa a:\n" +
-            $"https://{_options.PlatformDomain}/{effectiveTenant.Slug}/menu";
+            menuUrl;
 
         await _whatsAppClient.SendTextMessageAsync(senderPhone, noOrderReply, phoneId, ct);
         return true;
