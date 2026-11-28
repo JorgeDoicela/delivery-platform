@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Delivery.Core.Common;
 using Delivery.Features.Common.Security;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Delivery.Features.Auth.GoogleAuth;
@@ -12,15 +13,18 @@ public partial class GoogleTokenValidator : IGoogleTokenValidator
 {
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
+    private readonly IHostEnvironment _hostEnvironment;
     private readonly ILogger<GoogleTokenValidator> _logger;
 
     public GoogleTokenValidator(
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
+        IHostEnvironment hostEnvironment,
         ILogger<GoogleTokenValidator> logger)
     {
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
+        _hostEnvironment = hostEnvironment;
         _logger = logger;
     }
 
@@ -31,13 +35,28 @@ public partial class GoogleTokenValidator : IGoogleTokenValidator
             return Result.Failure<GoogleTokenPayload>(AuthErrors.InvalidGoogleToken);
         }
 
-        // Modo de desarrollo/pruebas: si se envía un token simulado con prefijo dev-mock-google:
+        // Modo de desarrollo/pruebas: permitido estrictamente en entorno Development
         if (idToken.StartsWith("dev-mock-google:", StringComparison.OrdinalIgnoreCase))
         {
+            if (!_hostEnvironment.IsDevelopment())
+            {
+                LogDevMockTokenRejected(_logger);
+                return Result.Failure<GoogleTokenPayload>(AuthErrors.InvalidGoogleToken);
+            }
+
             var parts = idToken.Split(':');
             var mockEmail = parts.Length > 1 && !string.IsNullOrWhiteSpace(parts[1]) ? parts[1].Trim() : "dev.google@example.com";
             var mockName = parts.Length > 2 && !string.IsNullOrWhiteSpace(parts[2]) ? parts[2].Trim() : "Usuario Google Dev";
             return Result.Success(new GoogleTokenPayload("dev-google-sub", mockEmail, mockName, null, true));
+        }
+
+        var configuredClientId = _configuration["Authentication:Google:ClientId"]
+            ?? _configuration["GOOGLE_CLIENT_ID"];
+
+        if (string.IsNullOrWhiteSpace(configuredClientId) && !_hostEnvironment.IsDevelopment())
+        {
+            LogMissingGoogleClientId(_logger);
+            return Result.Failure<GoogleTokenPayload>(AuthErrors.InvalidGoogleToken);
         }
 
         try
@@ -62,10 +81,6 @@ public partial class GoogleTokenValidator : IGoogleTokenValidator
             {
                 return Result.Failure<GoogleTokenPayload>(AuthErrors.GoogleEmailNotVerified);
             }
-
-            // Si el desarrollador o administrador configuró Authentication:Google:ClientId, validar audiencia
-            var configuredClientId = _configuration["Authentication:Google:ClientId"]
-                ?? _configuration["GOOGLE_CLIENT_ID"];
 
             if (!string.IsNullOrWhiteSpace(configuredClientId) &&
                 !string.Equals(json.Aud, configuredClientId, StringComparison.Ordinal) &&
@@ -101,6 +116,12 @@ public partial class GoogleTokenValidator : IGoogleTokenValidator
 
     [LoggerMessage(EventId = 3, Level = LogLevel.Error, Message = "Error al comunicar con los servidores de autenticación de Google.")]
     private static partial void LogGoogleCommunicationError(ILogger logger, Exception ex);
+
+    [LoggerMessage(EventId = 4, Level = LogLevel.Warning, Message = "Intento de uso de token simulado dev-mock-google rechazado fuera de entorno Development.")]
+    private static partial void LogDevMockTokenRejected(ILogger logger);
+
+    [LoggerMessage(EventId = 5, Level = LogLevel.Error, Message = "GOOGLE_CLIENT_ID no está configurado en un entorno no-Development. Validación rechazada por seguridad.")]
+    private static partial void LogMissingGoogleClientId(ILogger logger);
 
     private sealed class GoogleTokenInfoResponse
     {
