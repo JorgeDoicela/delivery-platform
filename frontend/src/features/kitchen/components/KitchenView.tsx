@@ -106,7 +106,7 @@ export function KitchenView() {
           <div>
             <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-tight font-display">
               <span className="text-text-strong">
-                {useKitchenWorkflow ? "Pantalla de Cocina (KDS)" : "Despacho de Mostrador"}
+                {useKitchenWorkflow ? "Pantalla de Cocina" : "Despacho de Mostrador"}
               </span>
               {tenant?.name && (
                 <>
@@ -115,11 +115,6 @@ export function KitchenView() {
                 </>
               )}
             </h1>
-            <p className="text-xs text-text-muted mt-0.5 font-medium">
-              {useKitchenWorkflow
-                ? "Despacho en secuencia FIFO y actualización en tiempo real por sucursal"
-                : "Flujo directo de mostrador sin pantalla intermedia de cocina (FIFO en tiempo real)"}
-            </p>
           </div>
         </div>
 
@@ -173,7 +168,7 @@ export function KitchenView() {
             <div className="flex items-center gap-2">
               <Receipt className="w-4 h-4 text-brand-accent" />
               <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-text-strong font-display">
-                Comprobantes de Transferencia por Validar
+                Transferencias por Validar
               </h2>
             </div>
             <span className="font-mono text-xs font-black tabular-nums text-brand-accent">
@@ -187,6 +182,7 @@ export function KitchenView() {
                 order={order}
                 onAdvance={advanceOrderStatus}
                 onApproveTransfer={approveTransfer}
+                tenantName={tenant?.name}
               />
             ))}
           </div>
@@ -256,7 +252,7 @@ export function KitchenView() {
         >
           <div className="flex items-center justify-between pb-2 text-xs font-black uppercase tracking-wider font-display">
             <span className="text-brand-accent">
-              {useKitchenWorkflow ? "EN ESPERA (CONFIRMADOS)" : "PEDIDOS RECIBIDOS (MOSTRADOR)"}
+              {useKitchenWorkflow ? "EN ESPERA" : "PEDIDOS RECIBIDOS"}
             </span>
             <span className="font-mono text-sm font-black tabular-nums text-text-strong">
               {confirmedOrders.length}

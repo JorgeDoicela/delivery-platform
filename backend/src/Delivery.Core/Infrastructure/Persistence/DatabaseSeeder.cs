@@ -301,6 +301,30 @@ public static partial class DatabaseSeeder
             }
         }
 
+        var hasLaGranjitaQr = await context.TenantPaymentQrs
+            .IgnoreQueryFilters()
+            .AnyAsync(q => q.TenantId == tenant.Id);
+
+        if (!hasLaGranjitaQr)
+        {
+            var now = DateTime.UtcNow;
+            await context.TenantPaymentQrs.AddAsync(new TenantPaymentQr
+            {
+                TenantId = tenant.Id,
+                BranchId = null,
+                Provider = "Deuna",
+                Label = "Deuna - La Granjita",
+                AccountHolder = "Asadero La Granjita Cia. Ltda.",
+                Instructions = "Escanea este código desde tu app Deuna o Banca Móvil Pichincha y comparte tu comprobante.",
+                ImageUrl = "/images/tenants/la-granjita/pagos/qr-rojo-la-granjita.png",
+                DisplayOrder = 0,
+                IsActive = true,
+                CreatedAt = now,
+                UpdatedAt = now
+            });
+            await context.SaveChangesAsync();
+        }
+
         // Sucursal única y Geocerca PostGIS (establecimiento SRI 001 - Guamaní)
         // Delimitación integral del Distrito Metropolitano de Quito (DMQ) que cubre
         // Norte (Calderón, Carcelén, Pomasqui, San Antonio), Centro y Valles (Cumbayá, Tumbaco, Los Chillos)

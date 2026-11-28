@@ -72,7 +72,9 @@ public sealed class GetActiveKitchenOrdersHandler : IHandler<GetActiveKitchenOrd
             o.PaymentMethod,
             o.TransferReceiptUrl,
             o.Total,
-            o.ChangeDue
+            o.ChangeDue,
+            o.CustomerPhone,
+            o.OrderNumber
         )).ToList();
 
         return Result.Success(tickets);

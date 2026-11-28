@@ -34,6 +34,7 @@ public static class DependencyInjection
 
         // 0.1.1 Almacenamiento y Optimización de Archivos/Imágenes (WebP)
         services.AddScoped<Delivery.Core.Contracts.Storage.IAvatarStorage, LocalAvatarStorage>();
+        services.AddScoped<Delivery.Core.Contracts.Storage.IPaymentQrStorage, LocalPaymentQrStorage>();
 
         // 0.2 Servicios de Chatbot WhatsApp Cloud API e IA Conversacional
         services.AddOptions<Delivery.Features.Chatbot.WhatsAppWebhook.WhatsAppChatbotOptions>()

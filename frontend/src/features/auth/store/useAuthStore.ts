@@ -72,6 +72,7 @@ function buildAuthenticatedSessionState(accessToken: string, user: AuthUser) {
     isAuthenticated: true,
     status: "success" as AuthStatus,
     error: null,
+    pendingBiometricPrompt: true,
   };
 }
 
@@ -86,6 +87,7 @@ function buildFailedAuthState(message: string) {
     isAuthenticated: false,
     status: "error" as AuthStatus,
     error: message,
+    pendingBiometricPrompt: false,
   };
 }
 
@@ -108,6 +110,7 @@ interface AuthActions {
   setUser: (user: AuthUser | null) => void;
   setHydrated: (isHydrated: boolean) => void;
   resetStatus: () => void;
+  dismissBiometricPrompt: () => void;
 }
 
 export type AuthStore = AuthState & AuthActions;
@@ -121,6 +124,7 @@ export const useAuthStore = create<AuthStore>()(
       error: null,
       isAuthenticated: false,
       isHydrated: false,
+      pendingBiometricPrompt: false,
 
       setHydrated: (isHydrated) => {
         set({ isHydrated });
@@ -140,6 +144,10 @@ export const useAuthStore = create<AuthStore>()(
 
       resetStatus: () => {
         set({ status: "idle", error: null });
+      },
+
+      dismissBiometricPrompt: () => {
+        set({ pendingBiometricPrompt: false });
       },
 
       login: async (credentials) => {
@@ -322,6 +330,7 @@ export const useAuthStore = create<AuthStore>()(
             isAuthenticated: false,
             status: "idle",
             error: null,
+            pendingBiometricPrompt: false,
           });
         }
       },
@@ -393,6 +402,7 @@ export const useAuthStore = create<AuthStore>()(
             isAuthenticated: false,
             status: "idle",
             error: null,
+            pendingBiometricPrompt: false,
           });
           return false;
         }

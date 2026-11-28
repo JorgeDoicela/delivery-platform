@@ -70,6 +70,10 @@ public class VerticalSliceArchitectureRegistrationTests
         registeredServiceTypes.Should().Contain(typeof(Delivery.Features.Account.UpdateConsentSettings.UpdateConsentSettingsHandler));
         registeredServiceTypes.Should().Contain(typeof(Delivery.Features.Auth.WhatsAppOtp.RequestWhatsAppOtpHandler));
         registeredServiceTypes.Should().Contain(typeof(Delivery.Features.Auth.WhatsAppOtp.VerifyWhatsAppOtpHandler));
+        registeredServiceTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.GetPaymentQrs.GetPaymentQrsHandler));
+        registeredServiceTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.CreatePaymentQr.CreatePaymentQrHandler));
+        registeredServiceTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.UpdatePaymentQr.UpdatePaymentQrHandler));
+        registeredServiceTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.DeletePaymentQr.DeletePaymentQrHandler));
 
         // Verificar registro de interfaces IHandler<,>
         registeredServiceTypes.Should().Contain(typeof(Delivery.Features.Common.Handlers.IHandler<CreateOrderCommand, Result<CreateOrderResponse>>));
@@ -86,9 +90,9 @@ public class VerticalSliceArchitectureRegistrationTests
         // Act
         services.AddDeliveryFeatures();
 
-        // Assert: Deben registrarse exactamente 49 endpoints autónomos
+        // Assert: Deben registrarse exactamente 53 endpoints autónomos
         var endpointDescriptors = services.Where(s => s.ServiceType == typeof(IEndpoint)).ToList();
-        endpointDescriptors.Should().HaveCount(49);
+        endpointDescriptors.Should().HaveCount(53);
 
         var endpointImplementationTypes = endpointDescriptors.Select(d => d.ImplementationType).ToHashSet();
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Auth.WhatsAppOtp.WhatsAppOtpEndpoints));
@@ -140,6 +144,10 @@ public class VerticalSliceArchitectureRegistrationTests
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Account.UpdateConsentSettings.UpdateConsentSettingsEndpoint));
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Account.UploadAvatar.UploadAvatarEndpoint));
         endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.Account.UploadAvatar.DeleteAvatarEndpoint));
+        endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.GetPaymentQrs.GetPaymentQrsEndpoint));
+        endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.CreatePaymentQr.CreatePaymentQrEndpoint));
+        endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.UpdatePaymentQr.UpdatePaymentQrEndpoint));
+        endpointImplementationTypes.Should().Contain(typeof(Delivery.Features.PaymentQrs.DeletePaymentQr.DeletePaymentQrEndpoint));
     }
 
     [Fact]

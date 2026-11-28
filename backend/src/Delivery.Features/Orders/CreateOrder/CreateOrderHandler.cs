@@ -446,7 +446,9 @@ public sealed class CreateOrderHandler : IHandler<CreateOrderCommand, Result<Cre
             order.PaymentMethod,
             order.TransferReceiptUrl,
             order.Total,
-            order.ChangeDue
+            order.ChangeDue,
+            order.CustomerPhone,
+            order.OrderNumber
         );
 
         // Notificación en tiempo real al Kitchen Display System (KDS) de la sucursal

@@ -164,5 +164,6 @@ export interface AuthState {
   error: string | null;
   isAuthenticated: boolean;
   isHydrated: boolean;
+  pendingBiometricPrompt: boolean;
 }
 

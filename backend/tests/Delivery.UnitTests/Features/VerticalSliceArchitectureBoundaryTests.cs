@@ -158,6 +158,10 @@ public class VerticalSliceArchitectureBoundaryTests
     [InlineData("Delivery.Features.Auth.RefreshToken")]
     [InlineData("Delivery.Features.Auth.GetCurrentUser")]
     [InlineData("Delivery.Features.Auth.RevokeToken")]
+    [InlineData("Delivery.Features.PaymentQrs.GetPaymentQrs")]
+    [InlineData("Delivery.Features.PaymentQrs.CreatePaymentQr")]
+    [InlineData("Delivery.Features.PaymentQrs.UpdatePaymentQr")]
+    [InlineData("Delivery.Features.PaymentQrs.DeletePaymentQr")]
     public void EachFeatureSlice_MustContainEndpointAndHandler(string sliceNamespace)
     {
         var sliceTypes = FeaturesAssembly.GetTypes()

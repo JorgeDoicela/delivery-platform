@@ -6,6 +6,8 @@ import type { CheckoutFormData } from "../schemas/checkoutSchema";
 import { Copy, Check, Banknote, ArrowLeftRight } from "lucide-react";
 import { useCurrentTenantQuery } from "@/features/tenant";
 import { useCartStore } from "@/features/cart";
+import { resolvePaymentQrsForBranch } from "../lib/resolvePaymentQrs";
+import { CheckoutPaymentQrBlock } from "./CheckoutPaymentQrBlock";
 
 interface PaymentMethodSectionProps {
   setValue: UseFormSetValue<CheckoutFormData>;
@@ -24,6 +26,7 @@ export function PaymentMethodSection({
   selectedPaymentMethod,
 }: PaymentMethodSectionProps) {
   const tenantSlug = useCartStore((s) => s.tenantSlug);
+  const branchId = useCartStore((s) => s.branchId);
   const { data: tenant } = useCurrentTenantQuery(tenantSlug);
   const bankAccounts =
     tenant?.bankAccounts && tenant.bankAccounts.length > 0
@@ -31,6 +34,8 @@ export function PaymentMethodSection({
       : tenant?.bankDetails && (tenant.bankDetails.bankName || tenant.bankDetails.accountNumber)
         ? [tenant.bankDetails]
         : [];
+  const applicableQrCodes = resolvePaymentQrsForBranch(tenant?.paymentQrCodes, branchId);
+  const allowCustomBilling = tenant?.allowCustomBilling ?? true;
   const acceptsCash = tenant?.acceptsCash ?? true;
   const acceptsBankTransfer = tenant?.acceptsBankTransfer ?? true;
 
@@ -177,21 +182,27 @@ export function PaymentMethodSection({
                   <span className="font-semibold text-text-muted">Titular:</span> {activeAccount.accountHolder}
                 </p>
               )}
-              {activeAccount.taxId && (
+              {allowCustomBilling && activeAccount.taxId && (
                 <p>
                   <span className="font-semibold text-text-muted">{getTaxIdLabel(activeAccount.taxId)}:</span>{" "}
                   {activeAccount.taxId}
                 </p>
               )}
             </div>
-          ) : (
+          ) : applicableQrCodes.length === 0 ? (
             <p className="text-[11px] text-text-muted">
               Solicita los datos bancarios directamente al comercio al confirmar tu pedido.
             </p>
-          )}
+          ) : null}
+
+          <CheckoutPaymentQrBlock
+            qrCodes={applicableQrCodes}
+            tenantName={tenant?.name}
+            existingAccountHolder={activeAccount?.accountHolder}
+          />
 
           <p className="text-[10px] text-text-muted pt-1.5 border-t border-surface-border/70">
-            * Una vez confirmado tu pedido, podrás compartir el comprobante de transferencia al repartidor o directamente por WhatsApp.
+            Comparte tu comprobante al repartidor o por WhatsApp al confirmar.
           </p>
         </div>
       )}

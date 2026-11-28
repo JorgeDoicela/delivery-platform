@@ -32,6 +32,25 @@ export interface TenantBankDetailsDto {
   taxId: string;
 }
 
+export interface PaymentQrDto {
+  id: string;
+  branchId: number | null;
+  branchName: string | null;
+  provider: string;
+  label: string;
+  accountHolder: string | null;
+  instructions: string | null;
+  imageUrl: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GetPaymentQrsResponse {
+  items: PaymentQrDto[];
+}
+
 export interface TenantBranchSummaryDto {
   id: number;
   name: string;
@@ -165,6 +184,7 @@ export interface TenantStorefrontConfigDto {
   extraDeliveryFeePerKm?: number;
   maxDeliveryFee?: number | null;
   freeDeliveryMinOrderAmount?: number | null;
+  paymentQrCodes?: PaymentQrDto[];
 }
 
 export interface UpdateTenantStorefrontCommand {

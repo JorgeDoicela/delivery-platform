@@ -14,6 +14,7 @@ import {
 } from "../hooks/useTenantQueries";
 import { StorefrontBrandingSection } from "./StorefrontBrandingSection";
 import { StorefrontOperationsSection } from "./StorefrontOperationsSection";
+import { PaymentQrCodesManager } from "./PaymentQrCodesManager";
 import { HeroSlidesEditor } from "./HeroSlidesEditor";
 import { PromoBannersEditor } from "./PromoBannersEditor";
 import { CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
@@ -114,10 +115,8 @@ function StorefrontCustomizerForm({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-6 w-full max-w-6xl mx-auto pb-12"
-    >
+    <div className="space-y-6 w-full max-w-6xl mx-auto pb-12">
+      <form onSubmit={handleSubmit} className="space-y-6">
       {/* Cabecera de Personalización */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-surface-border gap-4">
         <div>
@@ -232,6 +231,16 @@ function StorefrontCustomizerForm({
           onFieldChange={handleField}
         />
       )}
-    </form>
+      </form>
+
+      {/* Gestor independiente de Códigos QR Multi-Sucursal (fuera del form principal para evitar formularios anidados) */}
+      {activeTab === "operations" && (
+        <PaymentQrCodesManager
+          tenantSlug={tenant.slug}
+          branches={tenant.branches}
+          defaultAccountHolder={formState.businessName || formState.name}
+        />
+      )}
+    </div>
   );
 }

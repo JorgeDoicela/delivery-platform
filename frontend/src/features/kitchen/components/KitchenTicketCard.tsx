@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { KitchenOrderTicketDto, OrderStatus, DeliveryType, PaymentMethod } from '@/shared/types/api';
-import { Clock, ChefHat, CheckCircle2, Bike, Store, AlertTriangle, Receipt, ExternalLink, Check, X } from 'lucide-react';
+import { Clock, ChefHat, CheckCircle2, Bike, Store, AlertTriangle, Receipt, ExternalLink, Check, X, MessageCircle } from 'lucide-react';
 
 interface KitchenTicketCardProps {
   order: KitchenOrderTicketDto;
@@ -10,6 +10,42 @@ interface KitchenTicketCardProps {
   onApproveTransfer?: (orderId: string, isApproved: boolean, rejectionReason?: string) => Promise<void>;
   useKitchenWorkflow?: boolean;
   allowDirectCounterTakeoutDelivery?: boolean;
+  tenantName?: string;
+}
+
+function getOrderDisplayCode(order: KitchenOrderTicketDto): string {
+  return order.orderNumber && order.orderNumber > 0
+    ? String(order.orderNumber)
+    : order.orderId.slice(0, 8);
+}
+
+function formatElapsedTime(totalMinutes: number): string {
+  if (totalMinutes < 60) {
+    return `${totalMinutes}m`;
+  }
+  const hours = Math.floor(totalMinutes / 60);
+  const mins = totalMinutes % 60;
+  if (hours < 24) {
+    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+  }
+  const days = Math.floor(hours / 24);
+  const remHours = hours % 24;
+  return remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
+}
+
+function buildWhatsAppReceiptHref(order: KitchenOrderTicketDto, tenantName?: string): string | null {
+  const digits = (order.customerPhone || '').replace(/\D/g, '');
+  if (!digits) return null;
+
+  const normalized = digits.startsWith('0') && digits.length === 10
+    ? `593${digits.slice(1)}`
+    : digits;
+
+  const totalText = order.total && order.total > 0 ? ` por $${order.total.toFixed(2)}` : '';
+  const storeText = tenantName ? ` en ${tenantName}` : '';
+  const text = `Hola ${order.customerName}, recibimos tu pedido #${getOrderDisplayCode(order)}${totalText}${storeText}. ¿Nos compartes tu comprobante de transferencia/Deuna o lo presentarás al recibir?`;
+
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(text)}`;
 }
 
 export function KitchenTicketCard({
@@ -18,6 +54,7 @@ export function KitchenTicketCard({
   onApproveTransfer,
   useKitchenWorkflow = true,
   allowDirectCounterTakeoutDelivery = true,
+  tenantName,
 }: KitchenTicketCardProps) {
   const [elapsedMinutes, setElapsedMinutes] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -64,6 +101,9 @@ export function KitchenTicketCard({
 
   const isTakeout = order.deliveryType === DeliveryType.Takeout;
   const isPendingValidation = order.status === OrderStatus.PendingValidation;
+  const whatsAppReceiptHref = isPendingValidation
+    ? buildWhatsAppReceiptHref(order, tenantName)
+    : null;
 
   return (
     <div className="bg-surface-card border border-surface-border rounded-2xl shadow-sm flex flex-col justify-between overflow-hidden transition-colors duration-200">
@@ -71,7 +111,7 @@ export function KitchenTicketCard({
       <div className="p-3.5 bg-surface-canvas border-b border-surface-border flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="font-mono text-xs font-bold text-text-strong bg-surface-card px-2.5 py-0.5 rounded-full border border-surface-border">
-            #{order.orderId.slice(0, 8)}
+            #{getOrderDisplayCode(order)}
           </span>
           <span
             className={`inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${
@@ -97,7 +137,7 @@ export function KitchenTicketCard({
           className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-mono font-black tabular-nums shadow-xs ${timerBadgeColor}`}
         >
           <Clock className="h-3.5 w-3.5" />
-          <span>{elapsedMinutes}m</span>
+          <span>{formatElapsedTime(elapsedMinutes)}</span>
           {elapsedMinutes >= 25 && <AlertTriangle className="h-3.5 w-3.5" />}
         </div>
       </div>
@@ -122,26 +162,47 @@ export function KitchenTicketCard({
             Cambio a entregar: <strong className="font-mono font-black tabular-nums">${order.changeDue.toFixed(2)}</strong>
           </p>
         )}
+        {!isPendingValidation && order.paymentMethod === PaymentMethod.BankTransfer && (
+          <p className="text-[11px] text-text-muted font-medium">
+            Pago: <span className="font-semibold text-text-strong">Transferencia / Deuna</span>
+          </p>
+        )}
       </div>
 
       {/* Bloque especial de Transferencia Bancaria por Validar */}
       {isPendingValidation && (
-        <div className="px-3.5 py-2 bg-surface-canvas border-b border-surface-border text-xs">
-          <div className="flex items-center justify-between">
+        <div className="px-3.5 py-2.5 bg-surface-canvas border-b border-surface-border text-xs space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold text-brand-accent uppercase tracking-wider flex items-center gap-1 font-display">
-              <Receipt className="h-3.5 w-3.5" /> Transferencia por validar
+              <Receipt className="h-3.5 w-3.5" /> Transferencia / Deuna
             </span>
-            {order.transferReceiptUrl && (
-              <a
-                href={order.transferReceiptUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-primary hover:underline font-display uppercase tracking-wide"
-              >
-                Ver Comprobante <ExternalLink className="h-3 w-3" />
-              </a>
-            )}
+            <div className="flex items-center gap-2.5 shrink-0">
+              {order.transferReceiptUrl && (
+                <a
+                  href={order.transferReceiptUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-brand-primary hover:underline font-display uppercase tracking-wide"
+                >
+                  Comprobante <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+              {whatsAppReceiptHref && (
+                <a
+                  href={whatsAppReceiptHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-bold text-status-success hover:underline font-display uppercase tracking-wide"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  <span>WhatsApp</span>
+                </a>
+              )}
+            </div>
           </div>
+          <p className="text-[11px] text-text-muted leading-snug">
+            Valida por WhatsApp o confirma si el cliente presenta el comprobante al recibir.
+          </p>
         </div>
       )}
 
@@ -191,7 +252,7 @@ export function KitchenTicketCard({
               className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-brand-primary hover:bg-brand-primary-hover text-white text-xs font-black uppercase tracking-wider font-display rounded-full shadow-md transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
             >
               <Check className="h-3.5 w-3.5" />
-              Aprobar
+              Confirmar
             </button>
           </div>
         )}

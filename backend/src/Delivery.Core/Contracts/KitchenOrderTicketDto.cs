@@ -22,6 +22,8 @@ public sealed record KitchenOrderTicketDto(
     PaymentMethod PaymentMethod = PaymentMethod.CashOnDelivery,
     string? TransferReceiptUrl = null,
     decimal Total = 0m,
-    decimal? ChangeDue = null
+    decimal? ChangeDue = null,
+    string? CustomerPhone = null,
+    int OrderNumber = 0
 );
 

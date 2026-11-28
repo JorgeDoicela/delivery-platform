@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/shared/lib/api-client";
 import type { BranchCapacityResponse, BranchDetailDto } from "@/shared/types/api";
-import { useCurrentTenantQuery, useBranchesQuery } from "@/features/tenant";
+import { useCurrentTenantQuery, useBranchesQuery, PaymentQrCodesManager } from "@/features/tenant";
 import { getBranchOperatingStatus } from "@/shared/lib/schedule";
 import { BranchScheduleEditorModal } from "./BranchScheduleEditorModal";
 import {
@@ -230,6 +230,14 @@ export function BranchManagementView() {
                     );
                 })}
             </div>
+
+            {tenant && (
+                <PaymentQrCodesManager
+                    tenantSlug={tenant.slug}
+                    branches={branches}
+                    defaultAccountHolder={tenant.businessName || tenant.name}
+                />
+            )}
 
             <BranchScheduleEditorModal
                 branch={editingBranch}

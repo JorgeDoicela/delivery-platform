@@ -19,6 +19,7 @@ public partial class AppDbContext : DbContext
     // Núcleo Multitenant
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<TenantSetting> TenantSettings => Set<TenantSetting>();
+    public DbSet<TenantPaymentQr> TenantPaymentQrs => Set<TenantPaymentQr>();
 
     // Seguridad & RBAC
     public DbSet<User> Users => Set<User>();

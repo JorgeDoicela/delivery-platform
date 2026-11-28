@@ -192,6 +192,8 @@ export interface KitchenOrderTicketDto {
   transferReceiptUrl?: string | null;
   total?: number;
   changeDue?: number | null;
+  customerPhone?: string | null;
+  orderNumber?: number;
 }
 
 export interface DriverLocationResponse {

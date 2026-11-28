@@ -3,7 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, useEffect, type ReactNode } from "react";
 import { TenantThemeProvider } from "@/features/tenant";
-import { useAuthStore } from "@/features/auth";
+import { useAuthStore, BiometricEnrollmentModal } from "@/features/auth";
 
 function SessionSyncProvider({ children }: { children: ReactNode }) {
   const checkAuth = useAuthStore((s) => s.checkAuth);
@@ -13,7 +13,12 @@ function SessionSyncProvider({ children }: { children: ReactNode }) {
     checkAuth();
   }, [checkAuth]);
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <BiometricEnrollmentModal />
+    </>
+  );
 }
 
 export function Providers({ children }: { children: ReactNode }) {

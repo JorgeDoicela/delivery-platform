@@ -45,6 +45,7 @@ public class TenantResolutionMiddleware
             (HttpMethods.IsGet(method) && (
                 path.Equals("/api/tenants/current", StringComparison.OrdinalIgnoreCase) ||
                 path.Equals("/api/branches", StringComparison.OrdinalIgnoreCase) ||
+                (path.Equals("/api/v1/payment-qrs", StringComparison.OrdinalIgnoreCase) && !includeInactive) ||
                 (path.Equals("/api/catalog/menu", StringComparison.OrdinalIgnoreCase) && !includeInactive) ||
                 path.Equals("/api/catalog/popular", StringComparison.OrdinalIgnoreCase) ||
                 path.Equals("/api/catalog/bestsellers", StringComparison.OrdinalIgnoreCase) ||

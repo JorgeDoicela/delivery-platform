@@ -65,6 +65,34 @@ public partial class AppDbContext
             ts.HasQueryFilter(x => CurrentTenantId == null || x.TenantId == CurrentTenantId);
         });
 
+        modelBuilder.Entity<TenantPaymentQr>(qr =>
+        {
+            qr.ToTable("TenantPaymentQrs");
+            qr.HasKey(x => x.Id);
+            qr.Property(x => x.Provider).HasMaxLength(80).IsRequired();
+            qr.Property(x => x.Label).HasMaxLength(120).IsRequired();
+            qr.Property(x => x.AccountHolder).HasMaxLength(150);
+            qr.Property(x => x.Instructions).HasMaxLength(300);
+            qr.Property(x => x.ImageUrl).HasMaxLength(500).IsRequired();
+            qr.Property(x => x.DisplayOrder).HasDefaultValue(0);
+            qr.Property(x => x.IsActive).HasDefaultValue(true);
+
+            qr.HasIndex(x => new { x.TenantId, x.BranchId, x.IsActive });
+            qr.HasIndex(x => new { x.TenantId, x.DisplayOrder });
+
+            qr.HasOne(x => x.Tenant)
+                .WithMany()
+                .HasForeignKey(x => x.TenantId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            qr.HasOne(x => x.Branch)
+                .WithMany()
+                .HasForeignKey(x => x.BranchId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            qr.HasQueryFilter(x => CurrentTenantId == null || x.TenantId == CurrentTenantId);
+        });
+
         modelBuilder.Entity<CustomerConsent>(cc =>
         {
             cc.ToTable("CustomerConsents");

@@ -5,6 +5,7 @@ using Delivery.Core.Domain.Policies;
 using Delivery.Core.Domain.ValueObjects;
 using Delivery.Core.Infrastructure.Persistence;
 using Delivery.Features.Common.Handlers;
+using Delivery.Features.Common.PaymentQrs;
 using Microsoft.EntityFrameworkCore;
 
 namespace Delivery.Features.Tenants.GetCurrentTenant;
@@ -81,7 +82,8 @@ public sealed record TenantStorefrontConfigDto(
     double BaseDeliveryDistanceKm = 2.0,
     decimal ExtraDeliveryFeePerKm = 0.50m,
     decimal? MaxDeliveryFee = null,
-    decimal? FreeDeliveryMinOrderAmount = null
+    decimal? FreeDeliveryMinOrderAmount = null,
+    List<PaymentQrDto>? PaymentQrCodes = null
 );
 
 public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Result<TenantStorefrontConfigDto>>
@@ -160,6 +162,28 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
             ))
             .ToList();
 
+        var paymentQrCodes = await _context.TenantPaymentQrs
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(q => q.TenantId == tenant.Id && q.IsActive)
+            .OrderBy(q => q.DisplayOrder)
+            .ThenBy(q => q.CreatedAt)
+            .Select(q => new PaymentQrDto(
+                q.Id,
+                q.BranchId,
+                q.Branch != null ? q.Branch.Name : null,
+                q.Provider,
+                q.Label,
+                q.AccountHolder,
+                q.Instructions,
+                q.ImageUrl,
+                q.DisplayOrder,
+                q.IsActive,
+                q.CreatedAt,
+                q.UpdatedAt
+            ))
+            .ToListAsync(cancellationToken);
+
         var dto = new TenantStorefrontConfigDto(
             tenant.Id,
             tenant.Slug,
@@ -203,7 +227,8 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
             settings?.BaseDeliveryDistanceKm ?? 2.0,
             settings?.ExtraDeliveryFeePerKm ?? 0.50m,
             settings?.MaxDeliveryFee,
-            settings?.FreeDeliveryMinOrderAmount
+            settings?.FreeDeliveryMinOrderAmount,
+            paymentQrCodes
         );
 
         return Result.Success(dto);

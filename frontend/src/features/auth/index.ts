@@ -15,6 +15,7 @@ export * from "./components/GoogleSignInButton";
 export * from "./components/WhatsAppSignInButton";
 export * from "./components/WhatsAppMagicLinkView";
 export * from "./components/PasskeySignInButton";
+export * from "./components/BiometricEnrollmentModal";
 export * from "./components/AuthGuard";
 export * from "./components/UserNav";
 export * from "./api/webauthnApi";
