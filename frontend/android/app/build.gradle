@@ -5,6 +5,7 @@ def resolvedAppName = project.hasProperty('capAppName') ? project.property('capA
 def resolvedVersionCode = project.hasProperty('capVersionCode') ? project.property('capVersionCode').toInteger() : 1
 def resolvedVersionName = project.hasProperty('capVersionName') ? project.property('capVersionName') : '1.0.0'
 def resolvedCleartext = project.hasProperty('capCleartext') ? project.property('capCleartext').toString() : 'false'
+def resolvedBrandResDir = project.hasProperty('capBrandResDir') ? project.property('capBrandResDir').toString().trim() : ''
 
 android {
     namespace = "com.mesafy.repartidor"
@@ -30,6 +31,16 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+    if (resolvedBrandResDir) {
+        sourceSets {
+            debug {
+                res.srcDirs += [file(resolvedBrandResDir)]
+            }
+            release {
+                res.srcDirs += [file(resolvedBrandResDir)]
+            }
         }
     }
 }

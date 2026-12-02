@@ -369,7 +369,7 @@ public static partial class DatabaseSeeder
                     SriEstablishmentCode = "001",
                     SriEmissionPoint = "001",
                     NextInvoiceSequence = 1,
-                    OpeningTime = "10:30",
+                    OpeningTime = "11:30",
                     ClosingTime = "21:30",
                     IsActive = true
                 }
@@ -380,12 +380,20 @@ public static partial class DatabaseSeeder
         }
         else
         {
-            // Sincronización de la geocerca de Quito y radio de cobertura para sucursales de La Granjita
+            // Sincronización de la geocerca de Quito, radio de cobertura y horario oficial (11:30 - 21:30) para La Granjita
             foreach (var b in branches)
             {
                 b.CoveragePolygon = quitoDmqPolygon;
                 b.DeliveryRadiusKm = 35.0;
                 b.IsCoverageStrict = true;
+                if (string.IsNullOrWhiteSpace(b.OpeningTime) || b.OpeningTime == "10:30")
+                {
+                    b.OpeningTime = "11:30";
+                }
+                if (string.IsNullOrWhiteSpace(b.ClosingTime))
+                {
+                    b.ClosingTime = "21:30";
+                }
             }
             await context.SaveChangesAsync();
 

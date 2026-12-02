@@ -115,7 +115,7 @@ export const FALLBACK_TENANT_CONFIGS: Record<string, TenantStorefrontConfigDto> 
         name: "Guamaní",
         address: "Clodoveo Carrión, Sector Guamaní (Quito Sur)",
         phone: "0987654321",
-        openingTime: "10:30",
+        openingTime: "11:30",
         closingTime: "21:30",
         maxOrdersPerSlot: 15,
         latitude: -0.33228,

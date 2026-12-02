@@ -5,6 +5,8 @@
   "tenantSlug": null,
   "role": "driver",
   "startPath": "/repartidor",
+  "iconPath": "frontend/public/images/platform/logo.png",
+  "iconBackgroundColor": "#FFFFFF",
   "versionCode": 1,
   "versionName": "1.0.0"
 }

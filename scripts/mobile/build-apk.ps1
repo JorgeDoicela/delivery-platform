@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory = $false)]
-    [string]$App = "la-granjita-repartidor",
+    [string]$App = "mesafy-repartidor",
 
     [Parameter(Mandatory = $false)]
     [string]$ServerBaseUrl = "",
@@ -75,7 +75,8 @@ $env:CAP_APP_NAME = $profile.appName
 $env:CAP_SERVER_URL = $fullServerUrl
 $env:CAP_ALLOW_CLEARTEXT = if ($isHttp) { "true" } else { "false" }
 
-# Generar iconos adaptativos y splash screen propios del tenant si el perfil define iconPath
+# Generar iconos adaptativos y splash screen aislados en build/brand-res/<id> (nunca mutar src/main/res versionado en Git)
+$brandResDir = ""
 if ($profile.PSObject.Properties['iconPath'] -and -not [string]::IsNullOrWhiteSpace($profile.iconPath)) {
     $resolvedIconPath = Join-Path $repoRoot $profile.iconPath
     $iconBg = if ($profile.PSObject.Properties['iconBackgroundColor'] -and -not [string]::IsNullOrWhiteSpace($profile.iconBackgroundColor)) {
@@ -84,9 +85,13 @@ if ($profile.PSObject.Properties['iconPath'] -and -not [string]::IsNullOrWhiteSp
         "#FFFFFF"
     }
     $iconScript = Join-Path $PSScriptRoot "generate-android-icons.ps1"
-    $androidResDir = Join-Path $androidDir "app\src\main\res"
-    Write-Host "[Mesafy Mobile] Generando iconos y splash de marca desde $($profile.iconPath)..." -ForegroundColor Cyan
-    & $iconScript -SourceImagePath $resolvedIconPath -AndroidResDir $androidResDir -BackgroundHex $iconBg
+    $brandResDir = Join-Path $androidDir "app\build\brand-res\$($profile.id)"
+    if (Test-Path $brandResDir) {
+        Remove-Item -Path $brandResDir -Recurse -Force
+    }
+    New-Item -ItemType Directory -Force -Path $brandResDir | Out-Null
+    Write-Host "[Mesafy Mobile] Generando overlay de iconos y splash de marca en build/brand-res/$($profile.id)..." -ForegroundColor Cyan
+    & $iconScript -SourceImagePath $resolvedIconPath -AndroidResDir $brandResDir -BackgroundHex $iconBg
 }
 
 Push-Location $frontendDir
@@ -108,12 +113,18 @@ $cleartextFlag = if ($isHttp) { "true" } else { "false" }
 Push-Location $androidDir
 try {
     Write-Host "[Mesafy Mobile] Compilando APK ($gradleTask)..." -ForegroundColor Cyan
-    & .\gradlew.bat $gradleTask `
-        "-PcapAppId=$($profile.appId)" `
-        "-PcapAppName=$($profile.appName)" `
-        "-PcapVersionCode=$($profile.versionCode)" `
-        "-PcapVersionName=$($profile.versionName)" `
+    $gradleArgs = @(
+        $gradleTask,
+        "-PcapAppId=$($profile.appId)",
+        "-PcapAppName=$($profile.appName)",
+        "-PcapVersionCode=$($profile.versionCode)",
+        "-PcapVersionName=$($profile.versionName)",
         "-PcapCleartext=$cleartextFlag"
+    )
+    if (-not [string]::IsNullOrWhiteSpace($brandResDir)) {
+        $gradleArgs += "-PcapBrandResDir=$brandResDir"
+    }
+    & .\gradlew.bat @gradleArgs
     if ($LASTEXITCODE -ne 0) { throw "Gradle $gradleTask fallo con codigo $LASTEXITCODE" }
 } finally {
     Pop-Location

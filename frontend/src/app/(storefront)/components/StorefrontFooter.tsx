@@ -169,7 +169,7 @@ export function StorefrontFooter() {
               </span>
               <span className="text-text-subtle hidden sm:inline">&bull;</span>
               <span className="text-text-muted hidden sm:inline">
-                Atención diaria 10:30 – 21:30
+                Atención diaria {tenant?.branches?.[0]?.openingTime || "11:30"} – {tenant?.branches?.[0]?.closingTime || "21:30"}
               </span>
             </div>
 

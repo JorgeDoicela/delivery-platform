@@ -98,13 +98,18 @@ try {
 
     # Color de fondo adaptativo oficial
     $bgXmlPath = Join-Path $AndroidResDir "values\ic_launcher_background.xml"
+    $bgXmlDir = Split-Path -Parent $bgXmlPath
+    if (-not (Test-Path $bgXmlDir)) {
+        New-Item -ItemType Directory -Force -Path $bgXmlDir | Out-Null
+    }
     $bgXml = @"
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">$BackgroundHex</color>
 </resources>
 "@
-    Set-Content -Path $bgXmlPath -Value $bgXml -Encoding UTF8
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($bgXmlPath, $bgXml, $utf8NoBom)
 
     # Splash screens (portrait, landscape y fallback)
     $splashTargets = @(
