@@ -257,7 +257,7 @@ export function getApiClientTenantSlug(): string | null {
         return null;
       }
 
-      // 5. En dominio personalizado (ej: asaderolagranjita.doicela.dev, pedidos.cualquierrestaurante.com)
+      // 5. En dominio personalizado (ej: asaderolagranjita.com, pedidos.cualquierrestaurante.com)
       // La identidad del tenant se resuelve dinámicamente en el backend vía X-Tenant-Domain (PostgreSQL).
       // Si ya fue resuelto previamente en memoria durante la sesión, reutilizarlo:
       if (!isPlatformHost(hostname) && currentTenantSlugMemory) {

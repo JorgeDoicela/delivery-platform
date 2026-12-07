@@ -67,12 +67,14 @@ public sealed class ResendVerificationHandler : IHandler<ResendVerificationReque
             var requestedSlug = request.TenantSlug.Trim().ToLowerInvariant();
             tenant = await _context.Tenants
                 .IgnoreQueryFilters()
+                .Include(t => t.Settings)
                 .FirstOrDefaultAsync(t => t.Slug == requestedSlug, cancellationToken);
         }
         else if (_tenantContext.TenantId.HasValue)
         {
             tenant = await _context.Tenants
                 .IgnoreQueryFilters()
+                .Include(t => t.Settings)
                 .FirstOrDefaultAsync(t => t.Id == _tenantContext.TenantId.Value, cancellationToken);
         }
 
@@ -81,6 +83,7 @@ public sealed class ResendVerificationHandler : IHandler<ResendVerificationReque
         var user = await _context.Users
             .IgnoreQueryFilters()
             .Include(u => u.Tenant)
+                .ThenInclude(t => t!.Settings)
             .FirstOrDefaultAsync(u =>
                 (tenant == null || u.TenantId == tenant.Id || u.TenantId == null) &&
                 u.Email.ToLower() == emailLower,
@@ -135,14 +138,16 @@ public sealed class ResendVerificationHandler : IHandler<ResendVerificationReque
                 BrandTagline = targetTenant.Tagline,
                 PrimaryColor = targetTenant.BrandPrimaryColor ?? "#E4002B",
                 LogoUrl = targetTenant.LogoUrl,
+                StoreUrl = TenantStorefrontUrlResolver.ResolveTenantBaseUrl(targetTenant.Slug, targetTenant.Settings?.CustomDomain),
                 SupportEmail = targetTenant.ContactEmail,
                 SupportPhone = targetTenant.ContactPhone
             }
             : BrandEmailContext.DefaultPlatform;
 
-        var verificationUrl = targetTenant != null
-            ? $"https://mesafy.doicela.dev/{targetTenant.Slug}/login?tab=verify-email&token={rawToken}&email={Uri.EscapeDataString(user.Email)}"
-            : $"https://mesafy.doicela.dev/login?tab=verify-email&token={rawToken}&email={Uri.EscapeDataString(user.Email)}";
+        var verificationUrl = TenantStorefrontUrlResolver.BuildTenantUrl(
+            targetTenant?.Slug,
+            targetTenant?.Settings?.CustomDomain,
+            $"/login?tab=verify-email&token={rawToken}&email={Uri.EscapeDataString(user.Email)}");
 
         var emailModel = new EmailVerificationEmailModel
         {

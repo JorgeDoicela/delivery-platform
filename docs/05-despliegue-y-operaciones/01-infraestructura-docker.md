@@ -13,8 +13,8 @@ Toda la parametrización de puertos, contraseñas y claves criptográficas se al
 flowchart TD
     ENV[".env (ÚNICA FUENTE DE LA VERDAD)"] --> COMPOSE["docker-compose.yml (MANIFIESTO ÚNICO)"]
     
-    COMPOSE --> POSTGRES["delivery-postgres<br/>PostGIS 16-3.4 (Puerto 5432)"]
-    COMPOSE --> REDIS["delivery-redis<br/>Redis 7-alpine (Puerto 6379)"]
+    COMPOSE --> POSTGRES["delivery-postgres<br/>PostGIS 19-3.7 (Puerto 5432)"]
+    COMPOSE --> REDIS["delivery-redis<br/>Redis 8-alpine (Puerto 6379)"]
     COMPOSE --> BACKEND["delivery-backend<br/>.NET 8 Web API (Puerto 5005)"]
     COMPOSE --> FRONTEND["delivery-frontend<br/>Next.js 16 (Puerto 3005)"]
     COMPOSE --> NGINX["delivery-nginx<br/>Reverse Proxy TLS (Puertos 80/443)"]
@@ -22,14 +22,14 @@ flowchart TD
 ```
 
 ### 2.1. Base de Datos Principal: `delivery-postgres`
-* **Imagen:** `postgis/postgis:16-3.4`
+* **Imagen:** `postgis/postgis:19-3.7`
 * **Contenedor:** `delivery-postgres`
 * **Enlace y Puerto:** `${POSTGRES_BIND_IP:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432` (aislado a localhost en producción).
 * **Variables de Entorno:**
   - `POSTGRES_DB=${POSTGRES_DB:-delivery}`
   - `POSTGRES_USER=${POSTGRES_USER:-postgres}`
   - `POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD en .env}`
-* **Volumen Persistente:** `delivery_postgres_data:/var/lib/postgresql/data`
+* **Volumen Persistente:** `delivery_postgres_data:/var/lib/postgresql` (el directorio `PGDATA` en PostgreSQL 18+ apunta a `/var/lib/postgresql/19/docker`).
 * **Script de Inicialización:** `scripts/db/init-postgis.sql` montado en `/docker-entrypoint-initdb.d/01-init-postgis.sql:ro` (extensiones `postgis` y `uuid-ossp`).
 * **Healthcheck:**
   ```yaml
@@ -41,7 +41,7 @@ flowchart TD
   ```
 
 ### 2.2. Motor de Caché y GEO: `delivery-redis`
-* **Imagen:** `redis:7-alpine`
+* **Imagen:** `redis:8-alpine`
 * **Contenedor:** `delivery-redis`
 * **Enlace y Puerto:** `${REDIS_BIND_IP:-127.0.0.1}:${REDIS_PORT:-6379}:6379` (aislado a localhost en producción).
 * **Comando de Arranque:** `redis-server --requirepass ${REDIS_PASSWORD:?Definir REDIS_PASSWORD en .env} --appendonly yes`

@@ -45,7 +45,7 @@ public sealed class HtmlEmailTemplateEngine : IEmailTemplateEngine
 
     #region Layout Base y Estilos CSS Inline
 
-    public static string ResolveAbsoluteUrl(string? rawUrl)
+    public static string ResolveAbsoluteUrl(string? rawUrl, string? preferredOriginUrl = null)
     {
         if (string.IsNullOrWhiteSpace(rawUrl))
         {
@@ -64,14 +64,23 @@ public sealed class HtmlEmailTemplateEngine : IEmailTemplateEngine
             return $"https:{trimmed}";
         }
 
-        var platformDomain = Environment.GetEnvironmentVariable("NEXT_PUBLIC_PLATFORM_DOMAIN")
-            ?? Environment.GetEnvironmentVariable("PLATFORM_DOMAIN")
-            ?? "mesafy.doicela.dev";
+        string baseDomain;
+        if (!string.IsNullOrWhiteSpace(preferredOriginUrl) &&
+            Uri.TryCreate(preferredOriginUrl.Trim(), UriKind.Absolute, out var preferredUri))
+        {
+            baseDomain = preferredUri.GetLeftPart(UriPartial.Authority);
+        }
+        else
+        {
+            var platformDomain = Environment.GetEnvironmentVariable("NEXT_PUBLIC_PLATFORM_DOMAIN")
+                ?? Environment.GetEnvironmentVariable("PLATFORM_DOMAIN")
+                ?? "mesafy.doicela.dev";
 
-        var baseDomain = platformDomain.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            baseDomain = platformDomain.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
                          platformDomain.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-            ? platformDomain.TrimEnd('/')
-            : $"https://{platformDomain.TrimEnd('/')}";
+                ? platformDomain.TrimEnd('/')
+                : $"https://{platformDomain.TrimEnd('/')}";
+        }
 
         if (!trimmed.StartsWith('/'))
         {
@@ -90,7 +99,7 @@ public sealed class HtmlEmailTemplateEngine : IEmailTemplateEngine
     private static string BuildBaseHtml(BrandEmailContext brand, string title, string contentHtml)
     {
         var primaryColor = string.IsNullOrWhiteSpace(brand.PrimaryColor) ? "#E4002B" : brand.PrimaryColor;
-        var logoUrl = ResolveAbsoluteUrl(brand.LogoUrl);
+        var logoUrl = ResolveAbsoluteUrl(brand.LogoUrl, brand.StoreUrl);
         var logoHtml = !string.IsNullOrWhiteSpace(logoUrl)
             ? $"<img src=\"{WebUtility.HtmlEncode(logoUrl)}\" alt=\"{WebUtility.HtmlEncode(brand.BrandName)}\" width=\"56\" height=\"56\" border=\"0\" style=\"width:56px;height:56px;max-width:56px;max-height:56px;object-fit:contain;margin-bottom:10px;display:inline-block;border-radius:14px;background-color:#FFFFFF;padding:4px;box-shadow:0 2px 6px rgba(0,0,0,0.15);\" />"
             : string.Empty;

@@ -5,7 +5,7 @@
 
 services:
   postgres:
-    image: postgis/postgis:16-3.4
+    image: postgis/postgis:19-3.7
     container_name: delivery-postgres
     restart: unless-stopped
     environment:
@@ -15,7 +15,7 @@ services:
     ports:
       - "${POSTGRES_BIND_IP:-127.0.0.1}:${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - delivery_postgres_data:/var/lib/postgresql/data
+      - delivery_postgres_data:/var/lib/postgresql
       - ./scripts/db/init-postgis.sql:/docker-entrypoint-initdb.d/01-init-postgis.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-delivery}"]
@@ -27,7 +27,7 @@ services:
       - delivery-network
 
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     container_name: delivery-redis
     restart: unless-stopped
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?Definir REDIS_PASSWORD en .env}", "--appendonly", "yes"]

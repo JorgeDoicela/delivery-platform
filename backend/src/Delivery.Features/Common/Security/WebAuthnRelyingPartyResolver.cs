@@ -68,10 +68,19 @@ public class WebAuthnRelyingPartyResolver : IWebAuthnRelyingPartyResolver
         // 4. Si el tenant tiene un dominio personalizado explícito
         if (!string.IsNullOrWhiteSpace(tenant?.Settings?.CustomDomain))
         {
-            var customDomain = tenant.Settings.CustomDomain.Trim().ToLowerInvariant();
-            if (host.EndsWith(customDomain, StringComparison.OrdinalIgnoreCase))
+            var customDomain = GetHostFromOrigin(tenant.Settings.CustomDomain)?.Trim().ToLowerInvariant();
+            if (!string.IsNullOrWhiteSpace(customDomain))
             {
-                return customDomain;
+                if (customDomain.StartsWith("www.", StringComparison.OrdinalIgnoreCase))
+                {
+                    customDomain = customDomain[4..];
+                }
+
+                if (host.Equals(customDomain, StringComparison.OrdinalIgnoreCase) ||
+                    host.EndsWith("." + customDomain, StringComparison.OrdinalIgnoreCase))
+                {
+                    return customDomain;
+                }
             }
         }
 

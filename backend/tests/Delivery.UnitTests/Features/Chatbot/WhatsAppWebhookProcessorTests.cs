@@ -466,7 +466,7 @@ public class WhatsAppWebhookProcessorTests
             Settings = new TenantSetting
             {
                 EnableWhatsAppBot = false,
-                CustomDomain = "https://asaderolagranjita.doicela.dev/"
+                CustomDomain = "https://asaderolagranjita.com/"
             }
         };
 
@@ -484,7 +484,7 @@ public class WhatsAppWebhookProcessorTests
         // Assert
         _senderMock.Verify(s => s.SendTextMessageAsync(
             senderPhone,
-            It.Is<string>(t => t.Contains("https://asaderolagranjita.doicela.dev/menu") && !t.Contains("/la-granjita/")),
+            It.Is<string>(t => t.Contains("https://asaderolagranjita.com/menu") && !t.Contains("/la-granjita/")),
             It.IsAny<string?>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }

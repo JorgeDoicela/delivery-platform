@@ -306,4 +306,20 @@ public class EmailSystemTests
         html.Should().Contain("https://mesafy.doicela.dev/images/tenants/la-granjita/identidad/logo.png");
         html.Should().NotContain("src=\"/images");
     }
+
+    [Theory]
+    [InlineData("la-granjita", "asaderolagranjita.com", "/login?tab=verify-email&token=abc", "https://asaderolagranjita.com/login?tab=verify-email&token=abc")]
+    [InlineData("la-granjita", "https://asaderolagranjita.com/", "/login?tab=reset-password&token=xyz", "https://asaderolagranjita.com/login?tab=reset-password&token=xyz")]
+    [InlineData("brasas-del-valle", null, "/login?tab=verify-email&token=abc", "https://mesafy.doicela.dev/brasas-del-valle/login?tab=verify-email&token=abc")]
+    [InlineData(null, null, "/login?tab=reset-password&token=xyz", "https://mesafy.doicela.dev/login?tab=reset-password&token=xyz")]
+    public void TenantStorefrontUrlResolver_BuildTenantUrl_ShouldPrioritizeCustomDomain(
+        string? slug,
+        string? customDomain,
+        string path,
+        string expected)
+    {
+        var result = TenantStorefrontUrlResolver.BuildTenantUrl(slug, customDomain, path, "mesafy.doicela.dev");
+
+        result.Should().Be(expected);
+    }
 }

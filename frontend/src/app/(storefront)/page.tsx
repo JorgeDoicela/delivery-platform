@@ -4,8 +4,31 @@ import { connection } from "next/server";
 import type { Metadata } from "next";
 import { PlatformLandingView } from "@/features/platform";
 import { RestaurantStorefrontView } from "@/features/tenant/components/RestaurantStorefrontView";
-import { isPlatformHost, getTenantSubdomain } from "@/shared/lib/api-client";
+import { getApiBaseUrl, isPlatformHost, getTenantSubdomain } from "@/shared/lib/api-client";
 import { getFallbackTenantConfigByDomain } from "@/features/tenant/store/useTenantStore";
+import type { TenantStorefrontConfigDto } from "@/shared/types/api";
+
+async function fetchTenantMetadataByHost(
+  host: string,
+  subdomain: string | null
+): Promise<TenantStorefrontConfigDto | null> {
+  try {
+    const reqHeaders: Record<string, string> = subdomain
+      ? { "X-Tenant-Slug": subdomain }
+      : { "X-Tenant-Domain": host };
+
+    const res = await fetch(`${getApiBaseUrl()}/api/tenants/current`, {
+      headers: reqHeaders,
+      cache: "no-store",
+      signal: AbortSignal.timeout(1500),
+    });
+
+    if (!res.ok) return null;
+    return (await res.json()) as TenantStorefrontConfigDto;
+  } catch {
+    return null;
+  }
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
@@ -17,23 +40,28 @@ export async function generateMetadata(): Promise<Metadata> {
     "";
   const host = rawHost.toLowerCase().trim();
 
-  if (!isPlatformHost(host)) {
-    const fallback = getFallbackTenantConfigByDomain(host);
-    if (fallback) {
-      return {
-        title: `${fallback.name} | ${fallback.tagline}`,
-        description: fallback.tagline,
-      };
-    }
-  }
-
   const subdomain = getTenantSubdomain(host);
-  if (subdomain) {
-    const fallback = getFallbackTenantConfigByDomain(subdomain);
-    if (fallback) {
+  if (!isPlatformHost(host) || subdomain) {
+    const liveTenant = await fetchTenantMetadataByHost(host, subdomain);
+    const fallback = getFallbackTenantConfigByDomain(subdomain || host);
+
+    const name = liveTenant?.name || fallback?.name;
+    const tagline = liveTenant?.tagline || fallback?.tagline;
+    const logoUrl = liveTenant?.logoUrl || fallback?.logoUrl;
+
+    if (name) {
       return {
-        title: `${fallback.name} | ${fallback.tagline}`,
-        description: fallback.tagline,
+        title: tagline ? `${name} | ${tagline}` : name,
+        description: liveTenant?.description || tagline || name,
+        ...(logoUrl
+          ? {
+              icons: {
+                icon: [{ url: logoUrl, type: "image/png" }],
+                apple: logoUrl,
+                shortcut: logoUrl,
+              },
+            }
+          : {}),
       };
     }
   }
@@ -74,7 +102,7 @@ async function ServerTenantHomePage({
     return <RestaurantStorefrontView initialSlug={subdomainSlug} />;
   }
 
-  // 3. Dominio Personalizado de Negocio (ej. asaderolagranjita.doicela.dev, pedidos.lagranjita.com)
+  // 3. Dominio Personalizado de Negocio (ej. asaderolagranjita.com, pedidos.lagranjita.com)
   if (!isPlatformHost(host)) {
     const fallback = getFallbackTenantConfigByDomain(host);
     return <RestaurantStorefrontView initialSlug={fallback?.slug} />;

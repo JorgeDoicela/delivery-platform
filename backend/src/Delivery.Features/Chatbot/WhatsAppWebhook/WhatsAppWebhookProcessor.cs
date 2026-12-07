@@ -300,8 +300,19 @@ public partial class WhatsAppWebhookProcessor : IWhatsAppWebhookProcessor
             TimeSpan.FromMinutes(15),
             ct);
 
+        TenantChatContext? resolvedContext = null;
+        if (!string.IsNullOrWhiteSpace(verified.TenantSlug))
+        {
+            resolvedContext = await _knowledgeProvider.ResolveContextAsync(
+                string.Empty,
+                null,
+                verified.TenantSlug,
+                null,
+                ct);
+        }
+
         var magicUrl = WhatsAppTenantUrlBuilder.BuildPathUrl(
-            null, _options.PlatformDomain, $"/auth/wa?t={magicToken}", verified.TenantSlug);
+            resolvedContext?.Tenant, _options.PlatformDomain, $"/auth/wa?t={magicToken}", verified.TenantSlug);
         var greeting = !string.IsNullOrWhiteSpace(contactName) ? $" {contactName}" : "";
 
         var confirmMsg = $"Listo{greeting}, tu identidad fue verificada.\n\nVuelve a la pestaña del navegador (iniciará sesión automáticamente) o ingresa directo aquí:\n{magicUrl}";

@@ -88,7 +88,7 @@ export function resolveTenantRouting(
       ? firstSegment
       : undefined;
 
-  // En dominio personalizado (ej: asaderolagranjita.doicela.dev), resolver el slug del tenant
+  // En dominio personalizado (ej: asaderolagranjita.com), resolver el slug del tenant
   const customDomainSlug = isCustomDomain
     ? getFallbackTenantConfigByDomain(cleanHost).slug
     : undefined;
@@ -97,7 +97,7 @@ export function resolveTenantRouting(
   // 1. Slug explícito pasado como parámetro
   // 2. Slug detectado en la ruta /[slug]/... (solo en host de plataforma)
   // 3. Subdominio (la-granjita.mesafy.com)
-  // 4. Dominio personalizado (asaderolagranjita.doicela.dev)
+  // 4. Dominio personalizado (asaderolagranjita.com)
   // 5. Slug almacenado en el store Zustand
   // 6. Fallback por defecto
   const resolvedSlug =

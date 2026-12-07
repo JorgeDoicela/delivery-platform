@@ -43,7 +43,10 @@ export async function GET(request: NextRequest) {
   }
 
   // Fallback 2: Inspeccionar el host para subdominios multi-tenant o dominios propios
-  const host = request.headers.get("host") || "";
+  const host =
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+    request.headers.get("host") ||
+    "";
   const isStrictCustomDomain = Boolean(host && !isPlatformHost(host) && !getTenantSubdomain(host));
 
   if (!slug && host) {

@@ -4,7 +4,7 @@
   "appName": "La Granjita",
   "tenantSlug": "la-granjita",
   "role": "storefront",
-  "serverBaseUrl": "https://asaderolagranjita.doicela.dev",
+  "serverBaseUrl": "https://asaderolagranjita.com",
   "startPath": "/",
   "iconPath": "frontend/public/images/tenants/la-granjita/identidad/logo.png",
   "iconBackgroundColor": "#FFFFFF",

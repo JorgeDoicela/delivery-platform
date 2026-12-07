@@ -113,6 +113,7 @@ public class TenantResolutionMiddleware
         {
             host = host.Split(':')[0];
         }
+        var bareHost = host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? host[4..] : host;
 
         // 2. Header explícito X-Tenant-Slug (permitido para SuperAdmin y navegación de Storefront público)
         if (context.Request.Headers.TryGetValue("X-Tenant-Slug", out var headerSlugValues))
@@ -137,7 +138,7 @@ public class TenantResolutionMiddleware
                 var hasCustomDomainMatch = await dbContext.TenantSettings
                     .IgnoreQueryFilters()
                     .AsNoTracking()
-                    .AnyAsync(ts => ts.CustomDomain != null && EF.Functions.ILike(ts.CustomDomain, host) && ts.Tenant.IsActive);
+                    .AnyAsync(ts => ts.CustomDomain != null && (EF.Functions.ILike(ts.CustomDomain, host) || EF.Functions.ILike(ts.CustomDomain, bareHost)) && ts.Tenant.IsActive);
 
                 if (!hasCustomDomainMatch)
                 {
@@ -163,7 +164,7 @@ public class TenantResolutionMiddleware
                 .IgnoreQueryFilters()
                 .AsNoTracking()
                 .Include(ts => ts.Tenant)
-                .Where(ts => ts.CustomDomain != null && EF.Functions.ILike(ts.CustomDomain, host) && ts.Tenant.IsActive)
+                .Where(ts => ts.CustomDomain != null && (EF.Functions.ILike(ts.CustomDomain, host) || EF.Functions.ILike(ts.CustomDomain, bareHost)) && ts.Tenant.IsActive)
                 .Select(ts => ts.Tenant)
                 .FirstOrDefaultAsync();
 

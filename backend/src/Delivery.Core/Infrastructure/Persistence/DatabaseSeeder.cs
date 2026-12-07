@@ -196,6 +196,7 @@ public static partial class DatabaseSeeder
             settings = new TenantSetting
             {
                 TenantId = tenant.Id,
+                CustomDomain = "asaderolagranjita.com",
                 CurrencyCode = "USD",
                 SriEnvironment = "PRUEBAS",
                 BaseDeliveryFee = 1.50m,
@@ -227,9 +228,10 @@ public static partial class DatabaseSeeder
         else
         {
             var needsSave = false;
-            if (string.IsNullOrWhiteSpace(settings.CustomDomain))
+            if (string.IsNullOrWhiteSpace(settings.CustomDomain) ||
+                string.Equals(settings.CustomDomain, "asaderolagranjita.doicela.dev", StringComparison.OrdinalIgnoreCase))
             {
-                settings.CustomDomain = "asaderolagranjita.doicela.dev";
+                settings.CustomDomain = "asaderolagranjita.com";
                 needsSave = true;
             }
 

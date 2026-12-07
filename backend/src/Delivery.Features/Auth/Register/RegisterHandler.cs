@@ -46,6 +46,7 @@ public class RegisterHandler : IHandler<RegisterCommand, Result<RegisterResponse
             var requestedSlug = request.TenantSlug.Trim().ToLowerInvariant();
             tenant = await _context.Tenants
                 .IgnoreQueryFilters()
+                .Include(t => t.Settings)
                 .FirstOrDefaultAsync(t => t.Slug == requestedSlug, cancellationToken);
 
             if (tenant == null)
@@ -62,6 +63,7 @@ public class RegisterHandler : IHandler<RegisterCommand, Result<RegisterResponse
         {
             tenant = await _context.Tenants
                 .IgnoreQueryFilters()
+                .Include(t => t.Settings)
                 .FirstOrDefaultAsync(t => t.Id == _tenantContext.TenantId.Value, cancellationToken);
 
             if (tenant == null)
@@ -210,14 +212,16 @@ public class RegisterHandler : IHandler<RegisterCommand, Result<RegisterResponse
                     BrandTagline = tenant.Tagline,
                     PrimaryColor = tenant.BrandPrimaryColor ?? "#E4002B",
                     LogoUrl = tenant.LogoUrl,
+                    StoreUrl = TenantStorefrontUrlResolver.ResolveTenantBaseUrl(tenant.Slug, tenant.Settings?.CustomDomain),
                     SupportEmail = tenant.ContactEmail,
                     SupportPhone = tenant.ContactPhone
                 }
                 : BrandEmailContext.DefaultPlatform;
 
-            var verificationUrl = tenant != null
-                ? $"https://mesafy.doicela.dev/{tenant.Slug}/login?tab=verify-email&token={rawVerificationToken}&email={Uri.EscapeDataString(newUser.Email)}"
-                : $"https://mesafy.doicela.dev/login?tab=verify-email&token={rawVerificationToken}&email={Uri.EscapeDataString(newUser.Email)}";
+            var verificationUrl = TenantStorefrontUrlResolver.BuildTenantUrl(
+                tenant?.Slug,
+                tenant?.Settings?.CustomDomain,
+                $"/login?tab=verify-email&token={rawVerificationToken}&email={Uri.EscapeDataString(newUser.Email)}");
 
             var emailModel = new EmailVerificationEmailModel
             {

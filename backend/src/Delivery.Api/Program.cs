@@ -167,51 +167,9 @@ builder.Services.AddHangfireServer(options =>
 });
 
 // 7. Configuración de CORS para cliente Next.js
-var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
-    ?? ["http://localhost:3005", "http://127.0.0.1:3005", "https://pedidos.delivery.com"];
-
-var platformDomain = Environment.GetEnvironmentVariable("NEXT_PUBLIC_PLATFORM_DOMAIN")
-    ?? Environment.GetEnvironmentVariable("PLATFORM_DOMAIN")
-    ?? "mesafy.doicela.dev";
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowFrontend", policy =>
-    {
-        policy.SetIsOriginAllowed(origin =>
-        {
-            if (string.IsNullOrWhiteSpace(origin)) return false;
-            if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri)) return false;
-            var host = uri.Host;
-
-            // 1. Orígenes locales de desarrollo y pruebas
-            if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
-                host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            // 2. Orígenes explícitamente configurados en Cors:AllowedOrigins
-            if (allowedOrigins.Any(ao => string.Equals(ao, origin, StringComparison.OrdinalIgnoreCase)))
-            {
-                return true;
-            }
-
-            // 3. Orígenes de producción bajo el dominio raíz de la plataforma o sus subdominios
-            if (host.Equals(platformDomain, StringComparison.OrdinalIgnoreCase) ||
-                host.EndsWith("." + platformDomain, StringComparison.OrdinalIgnoreCase) ||
-                host.EndsWith(".doicela.dev", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-
-            return false;
-        })
-        .AllowAnyHeader()
-        .AllowAnyMethod()
-        .AllowCredentials();
-    });
-});
+builder.Services.AddMemoryCache();
+builder.Services.AddCors();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Cors.Infrastructure.ICorsPolicyProvider, DynamicTenantCorsPolicyProvider>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>

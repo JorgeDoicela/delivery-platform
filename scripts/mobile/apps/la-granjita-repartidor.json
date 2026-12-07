@@ -4,7 +4,7 @@
   "appName": "La Granjita Repartidor",
   "tenantSlug": "la-granjita",
   "role": "driver",
-  "serverBaseUrl": "https://asaderolagranjita.doicela.dev",
+  "serverBaseUrl": "https://asaderolagranjita.com",
   "startPath": "/repartidor",
   "iconPath": "frontend/public/images/tenants/la-granjita/identidad/logo.png",
   "iconBackgroundColor": "#FFFFFF",

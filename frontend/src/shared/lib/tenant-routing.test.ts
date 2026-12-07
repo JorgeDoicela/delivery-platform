@@ -113,7 +113,7 @@ describe("resolveTenantRouting", () => {
     it("resuelve /cuenta en dominio propio sin confundir 'cuenta' con el slug del tenant", () => {
       const routes = resolveTenantRouting({
         pathname: "/cuenta",
-        hostname: "asaderolagranjita.doicela.dev",
+        hostname: "asaderolagranjita.com",
       });
 
       expect(routes.isCustomDomain).toBe(true);
