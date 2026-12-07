@@ -18,7 +18,9 @@ public sealed record UpdateBranchOperatingHoursCommand(
     DriverDispatchMode? DriverDispatchModeOverride = null,
     bool? AllowDirectCounterDeliveryDispatchOverride = null,
     List<TenantSocialLink>? SocialLinksOverride = null,
-    bool ApplySocialLinksOverride = false
+    bool ApplySocialLinksOverride = false,
+    string? MetaPixelIdOverride = null,
+    bool ApplyMetaPixelOverride = false
 );
 
 public sealed record UpdateBranchOperatingHoursResponse(
@@ -39,5 +41,7 @@ public sealed record UpdateBranchOperatingHoursResponse(
     DriverDispatchMode EffectiveDriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
     bool? AllowDirectCounterDeliveryDispatchOverride = null,
     bool AllowDirectCounterDeliveryDispatch = true,
-    List<TenantSocialLink>? SocialLinks = null
+    List<TenantSocialLink>? SocialLinks = null,
+    string? MetaPixelIdOverride = null,
+    string? EffectiveMetaPixelId = null
 );

@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { MenuProductDto, MenuModifierGroupDto } from "@/shared/types/api";
 import { useCartStore, type SelectedModifier } from "@/features/cart";
 import { formatCurrency } from "@/shared/lib/utils";
+import { trackCurrentStorefrontMetaEvent } from "@/shared/lib/meta-pixel";
 import { X, Plus, Minus, Check } from "lucide-react";
 
 interface ModifierModalProps {
@@ -163,6 +164,15 @@ export function ModifierModal({ product, onClose }: ModifierModalProps) {
             imageUrl: product.imageUrl,
             quantity,
             selectedModifiers: allSelectedOptions,
+        });
+
+        trackCurrentStorefrontMetaEvent("AddToCart", {
+            value: Number(lineTotal.toFixed(2)),
+            content_name: product.name,
+            content_category: product.category,
+            content_ids: [String(product.id)],
+            content_type: "product",
+            num_items: quantity,
         });
 
         onClose();

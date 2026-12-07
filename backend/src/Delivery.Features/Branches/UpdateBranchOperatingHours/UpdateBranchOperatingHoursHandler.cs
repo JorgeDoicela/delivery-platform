@@ -138,6 +138,13 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
             }
         }
 
+        if (command.ApplyMetaPixelOverride || command.MetaPixelIdOverride is not null)
+        {
+            branch.MetaPixelIdOverride = string.IsNullOrWhiteSpace(command.MetaPixelIdOverride)
+                ? null
+                : command.MetaPixelIdOverride.Trim();
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
 
         var tenantWorkflow = branch.TenantId != Guid.Empty
@@ -151,7 +158,8 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
                     ts.AllowDirectCounterTakeoutDelivery,
                     ts.BaseDeliveryFee,
                     ts.DriverDispatchMode,
-                    ts.AllowDirectCounterDeliveryDispatch
+                    ts.AllowDirectCounterDeliveryDispatch,
+                    ts.MetaPixelId
                 })
                 .FirstOrDefaultAsync(cancellationToken)
             : null;
@@ -198,7 +206,11 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
             effectiveDispatchMode,
             branch.AllowDirectCounterDeliveryDispatchOverride,
             allowDirectDelivery,
-            branchSocialLinks
+            branchSocialLinks,
+            branch.MetaPixelIdOverride,
+            !string.IsNullOrWhiteSpace(branch.MetaPixelIdOverride)
+                ? branch.MetaPixelIdOverride
+                : tenantWorkflow?.MetaPixelId
         ));
     }
 }

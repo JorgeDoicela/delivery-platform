@@ -108,6 +108,8 @@ export interface TenantBranchSummaryDto {
   allowDirectCounterDeliveryDispatchOverride?: boolean | null;
   allowDirectCounterDeliveryDispatch?: boolean;
   socialLinks?: TenantSocialLink[] | null;
+  metaPixelIdOverride?: string | null;
+  effectiveMetaPixelId?: string | null;
 }
 
 export interface BranchDetailDto {
@@ -239,6 +241,7 @@ export interface TenantStorefrontConfigDto {
   driverDispatchMode?: DriverDispatchMode;
   allowDirectCounterDeliveryDispatch?: boolean;
   socialLinks?: TenantSocialLink[] | null;
+  metaPixelId?: string | null;
 }
 
 export interface UpdateTenantStorefrontCommand {
@@ -282,6 +285,8 @@ export interface UpdateTenantStorefrontCommand {
   driverDispatchMode?: DriverDispatchMode;
   allowDirectCounterDeliveryDispatch?: boolean;
   socialLinks?: TenantSocialLink[] | null;
+  metaPixelId?: string | null;
+  applyMetaPixelId?: boolean;
 }
 
 export interface PlatformTenantItemDto {

@@ -18,5 +18,6 @@ export * from "./components/FloatingWhatsAppButton";
 export * from "./components/FloatingPwaInstallButton";
 export * from "./components/FloatingStorefrontActions";
 export * from "./components/DynamicPwaManifest";
+export * from "./components/MetaPixelTracker";
 export * from "./hooks/usePwaInstall";
 export * from "./landings";

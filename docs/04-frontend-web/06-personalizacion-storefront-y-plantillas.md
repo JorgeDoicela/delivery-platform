@@ -173,6 +173,32 @@ Además de las tres plantillas configurables desde base de datos (`asadero-clasi
 
 ---
 
+## 8. Analítica y Meta Pixel Multi-Tenant y Multi-Sucursal
+
+La plataforma soporta seguimiento de conversiones con **Meta Pixel (Facebook / Instagram Ads)** de forma nativa y aislada por comercio y sucursal, sin identificadores hardcodeados en la plantilla global.
+
+### 8.1. Modelo de Datos y Prioridad de Resolución
+* **Nivel Marca (`TenantSetting.MetaPixelId`):** identificador numérico del píxel principal del comercio (validado en backend y frontend con `^\d{10,20}$`). Editable desde `/admin/personalizacion` (`PUT /api/tenants/current/storefront`).
+* **Nivel Sucursal (`Branch.MetaPixelIdOverride`):** override opcional para franquicias con cuentas publicitarias independientes por sede (`PUT /api/branches/{id}/schedule`).
+* **Regla de Resolución Efectiva (`resolveActiveMetaPixelId`):**
+  1. `activeBranch.metaPixelIdOverride` (si existe y es válido).
+  2. `tenant.metaPixelId` (herencia por defecto de la marca).
+  3. `null` (si ninguno está configurado, no se inyecta `fbevents.js`).
+
+### 8.2. Aislamiento SPA y Embudo de Eventos
+* **Carga Perezosa e Idempotente (`frontend/src/shared/lib/meta-pixel.ts`):** `MetaPixelTracker` (montado en `(storefront)/layout.tsx`) omite la carga en la portada global de plataforma (`isPlatformRoot`) y para roles internos (`SuperAdmin`, `TenantAdmin`, `BranchManager`, `KitchenStaff`, `Cashier`, `Driver`).
+* **Aislamiento entre Comercios (`trackSingle`):** todos los eventos se despachan con `fbq('trackSingle', pixelId, eventName, params, options)` en lugar de `fbq('track', ...)` para impedir contaminación cruzada si un visitante navega entre distintos establecimientos en la misma sesión.
+
+| Evento Meta | Disparador en Frontend | Parámetros Enviados |
+| :--- | :--- | :--- |
+| `PageView` | Carga inicial y cada cambio de ruta (`MetaPixelTracker`) | N/A |
+| `AddToCart` | Agregado directo 1-tap (`ProductCard`) o desde modal (`ModifierModal`) | `value`, `currency`, `content_name`, `content_category`, `content_ids`, `content_type`, `num_items` |
+| `InitiateCheckout` | Botón continuar / ir a pagar (`CartDrawerSummary`) | `value`, `currency`, `content_ids`, `content_type`, `num_items` |
+| `Purchase` | Orden confirmada en backend (`CheckoutForm`) | `value` (total real), `currency`, `content_ids`, `content_type`, `num_items`, `eventID` (`orderId`) |
+| `Contact` | Clic en acceso flotante de WhatsApp (`FloatingWhatsAppButton`) | N/A |
+
+---
+
 ## Navegacion de Documentacion
 * **Anterior:** [05. Flujo de Checkout y Resolucion de Cobertura](./05-flujo-checkout-y-cobertura.md)
 * **Siguiente:** [01. Infraestructura Local con Docker Compose](../05-despliegue-y-operaciones/01-infraestructura-docker.md)

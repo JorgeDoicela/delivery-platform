@@ -3,6 +3,8 @@
 import React, { useMemo } from "react";
 import { usePathname } from "next/navigation";
 import { useCurrentTenantQuery } from "../hooks/useTenantQueries";
+import { useCartStore } from "@/features/cart";
+import { trackActiveTenantMetaEvent } from "@/shared/lib/meta-pixel";
 import { WhatsAppIcon } from "@/shared/components/WhatsAppIcon";
 
 export function formatWhatsAppBrandName(
@@ -47,6 +49,7 @@ interface FloatingWhatsAppButtonProps {
 export function FloatingWhatsAppButton({ isEmbedded = false }: FloatingWhatsAppButtonProps = {}) {
   const pathname = usePathname() || "";
   const { data: tenant } = useCurrentTenantQuery();
+  const branchId = useCartStore((s) => s.branchId);
 
   const isAuthRoute = /(?:^|\/)(login|registro|register|auth)(?:\/|$)/i.test(pathname);
 
@@ -65,6 +68,7 @@ export function FloatingWhatsAppButton({ isEmbedded = false }: FloatingWhatsAppB
       href={whatsappHref}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => trackActiveTenantMetaEvent(tenant, branchId, "Contact")}
       aria-label={`Chatear por WhatsApp con ${displayName}`}
       title={`Chatear por WhatsApp con ${displayName}`}
       className="group flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-full shadow-lg hover:shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 focus:outline-hidden focus:ring-4 focus:ring-[#25D366]/40 cursor-pointer shrink-0"

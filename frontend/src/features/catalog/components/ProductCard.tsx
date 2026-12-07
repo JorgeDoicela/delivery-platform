@@ -6,6 +6,7 @@ import type { MenuProductDto } from "@/shared/types/api";
 import { useCartStore } from "@/features/cart";
 import { useIsMounted } from "@/shared/hooks/useIsMounted";
 import { formatCurrency } from "@/shared/lib/utils";
+import { trackCurrentStorefrontMetaEvent } from "@/shared/lib/meta-pixel";
 import { ModifierModal } from "./ModifierModal";
 import { Minus, Plus, Trash2 } from "lucide-react";
 
@@ -74,6 +75,15 @@ export const ProductCard = React.memo(function ProductCard({
       imageUrl: product.imageUrl,
       quantity: 1,
       selectedModifiers: [],
+    });
+
+    trackCurrentStorefrontMetaEvent("AddToCart", {
+      value: Number(product.basePrice.toFixed(2)),
+      content_name: product.name,
+      content_category: product.category,
+      content_ids: [String(product.id)],
+      content_type: "product",
+      num_items: 1,
     });
   };
 

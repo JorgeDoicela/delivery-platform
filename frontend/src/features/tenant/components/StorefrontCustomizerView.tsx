@@ -83,6 +83,8 @@ function StorefrontCustomizerForm({
     freeDeliveryMinOrderAmount: tenant.freeDeliveryMinOrderAmount ?? null,
     landingLayoutTemplate: tenant.landingLayoutTemplate ?? "asadero-clasico",
     customDomain: tenant.customDomain ?? null,
+    metaPixelId: tenant.metaPixelId ?? null,
+    applyMetaPixelId: true,
     bankDetails: { ...tenant.bankDetails },
     bankAccounts:
       tenant.bankAccounts && tenant.bankAccounts.length > 0

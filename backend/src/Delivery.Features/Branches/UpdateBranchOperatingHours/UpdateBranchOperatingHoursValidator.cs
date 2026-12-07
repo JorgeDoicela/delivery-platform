@@ -39,6 +39,11 @@ public sealed class UpdateBranchOperatingHoursValidator : AbstractValidator<Upda
             .When(x => x.BaseDeliveryFeeOverride.HasValue)
             .WithMessage("La tarifa de envío por sucursal debe estar entre $0.00 y $100.00 USD.");
 
+        RuleFor(x => x.MetaPixelIdOverride)
+            .Matches(@"^\d{10,20}$")
+            .When(x => !string.IsNullOrWhiteSpace(x.MetaPixelIdOverride))
+            .WithMessage("El ID de Meta Pixel por sucursal debe contener únicamente entre 10 y 20 dígitos numéricos.");
+
         RuleForEach(x => x.SocialLinksOverride!)
             .ChildRules(link =>
             {

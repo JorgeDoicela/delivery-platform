@@ -14,6 +14,7 @@ import { useAuthStore } from "@/features/auth";
 import { useAccountStore } from "@/features/account";
 import { useCurrentTenantQuery } from "@/features/tenant";
 import { apiClient } from "@/shared/lib/api-client";
+import { trackActiveTenantMetaEvent } from "@/shared/lib/meta-pixel";
 import { formatCurrency } from "@/shared/lib/utils";
 import { scrollToFormField } from "@/shared/lib/scroll-to-field";
 import { useTenantRoutes } from "@/shared/lib/tenant-routing";
@@ -200,6 +201,24 @@ export function CheckoutForm() {
           })),
         },
         idempotencyKey
+      );
+
+      const orderTotal = getTotal();
+      const totalItemsCount = items.reduce((acc, item) => acc + item.quantity, 0);
+      const productContentIds = items.map((item) => String(item.productId));
+
+      trackActiveTenantMetaEvent(
+        tenant,
+        targetBranchId,
+        "Purchase",
+        {
+          value: Number(orderTotal.toFixed(2)),
+          currency: tenant?.currencyCode || "USD",
+          content_ids: productContentIds,
+          content_type: "product",
+          num_items: totalItemsCount,
+        },
+        response.orderId
       );
 
       // Limpiar carrito y redirigir al seguimiento del pedido

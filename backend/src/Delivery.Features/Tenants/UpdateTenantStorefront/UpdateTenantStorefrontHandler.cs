@@ -41,7 +41,9 @@ public sealed record UpdatedTenantBranchSummaryDto(
     DriverDispatchMode EffectiveDriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
     bool? AllowDirectCounterDeliveryDispatchOverride = null,
     bool AllowDirectCounterDeliveryDispatch = true,
-    List<TenantSocialLink>? SocialLinks = null
+    List<TenantSocialLink>? SocialLinks = null,
+    string? MetaPixelIdOverride = null,
+    string? EffectiveMetaPixelId = null
 );
 
 public sealed record UpdatedTenantStorefrontDto(
@@ -88,7 +90,8 @@ public sealed record UpdatedTenantStorefrontDto(
     decimal? FreeDeliveryMinOrderAmount = null,
     DriverDispatchMode DriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
     bool AllowDirectCounterDeliveryDispatch = true,
-    List<TenantSocialLink>? SocialLinks = null
+    List<TenantSocialLink>? SocialLinks = null,
+    string? MetaPixelId = null
 );
 
 public sealed record UpdateTenantStorefrontCommand(
@@ -131,7 +134,9 @@ public sealed record UpdateTenantStorefrontCommand(
     decimal? FreeDeliveryMinOrderAmount = null,
     DriverDispatchMode? DriverDispatchMode = null,
     bool? AllowDirectCounterDeliveryDispatch = null,
-    List<TenantSocialLink>? SocialLinks = null
+    List<TenantSocialLink>? SocialLinks = null,
+    string? MetaPixelId = null,
+    bool ApplyMetaPixelId = false
 );
 
 public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefrontCommand, Result<UpdatedTenantStorefrontDto>>
@@ -306,6 +311,13 @@ public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefr
         settings.TermsAndConditionsMarkdown = command.TermsAndConditionsMarkdown;
         settings.PrivacyPolicyMarkdown = command.PrivacyPolicyMarkdown;
 
+        if (command.ApplyMetaPixelId || command.MetaPixelId is not null)
+        {
+            settings.MetaPixelId = string.IsNullOrWhiteSpace(command.MetaPixelId)
+                ? null
+                : command.MetaPixelId.Trim();
+        }
+
         var rawAccounts = command.BankAccounts is not null
             ? command.BankAccounts
             : new List<UpdateTenantBankDetailsDto> { command.BankDetails };
@@ -394,7 +406,11 @@ public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefr
                     ? (JsonSerializer.Deserialize<List<TenantSocialLink>>(b.SocialLinksOverrideJson, JsonOptions) ?? new List<TenantSocialLink>())
                         .Where(s => s.IsActive && !string.IsNullOrWhiteSpace(s.Url))
                         .ToList()
-                    : null
+                    : null,
+                b.MetaPixelIdOverride,
+                !string.IsNullOrWhiteSpace(b.MetaPixelIdOverride)
+                    ? b.MetaPixelIdOverride
+                    : settings.MetaPixelId
             ))
             .ToList();
 
@@ -442,7 +458,8 @@ public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefr
             settings.FreeDeliveryMinOrderAmount,
             settings.DriverDispatchMode,
             settings.AllowDirectCounterDeliveryDispatch,
-            socialLinks.Where(s => s.IsActive && !string.IsNullOrWhiteSpace(s.Url)).ToList()
+            socialLinks.Where(s => s.IsActive && !string.IsNullOrWhiteSpace(s.Url)).ToList(),
+            settings.MetaPixelId
         );
 
         return Result.Success(dto);

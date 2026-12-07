@@ -4,7 +4,7 @@ import { StorefrontHeader } from "./components/StorefrontHeader";
 import { StorefrontFooter } from "./components/StorefrontFooter";
 import { MobileBottomNav } from "./components/MobileBottomNav";
 import { CartDrawer, FloatingCartBar } from "@/features/cart";
-import { FloatingStorefrontActions } from "@/features/tenant";
+import { FloatingStorefrontActions, MetaPixelTracker } from "@/features/tenant";
 import { TenantHostProvider } from "@/shared/lib/tenant-host-context";
 
 async function ServerTenantHostWrapper({
@@ -56,6 +56,7 @@ export default function StorefrontLayout({
       <Suspense fallback={null}>
         <ServerTenantHostWrapper>
           <FloatingStorefrontActions />
+          <MetaPixelTracker />
         </ServerTenantHostWrapper>
       </Suspense>
     </div>

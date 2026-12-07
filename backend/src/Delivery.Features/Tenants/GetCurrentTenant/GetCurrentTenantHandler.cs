@@ -44,7 +44,9 @@ public sealed record TenantBranchSummaryDto(
     DriverDispatchMode EffectiveDriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
     bool? AllowDirectCounterDeliveryDispatchOverride = null,
     bool AllowDirectCounterDeliveryDispatch = true,
-    List<TenantSocialLink>? SocialLinks = null
+    List<TenantSocialLink>? SocialLinks = null,
+    string? MetaPixelIdOverride = null,
+    string? EffectiveMetaPixelId = null
 );
 
 public sealed record TenantStorefrontConfigDto(
@@ -92,7 +94,8 @@ public sealed record TenantStorefrontConfigDto(
     List<PaymentQrDto>? PaymentQrCodes = null,
     DriverDispatchMode DriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
     bool AllowDirectCounterDeliveryDispatch = true,
-    List<TenantSocialLink>? SocialLinks = null
+    List<TenantSocialLink>? SocialLinks = null,
+    string? MetaPixelId = null
 );
 
 public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Result<TenantStorefrontConfigDto>>
@@ -178,7 +181,11 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
                     ? DeserializeList<TenantSocialLink>(b.SocialLinksOverrideJson)
                         .Where(s => s.IsActive && !string.IsNullOrWhiteSpace(s.Url))
                         .ToList()
-                    : null
+                    : null,
+                b.MetaPixelIdOverride,
+                !string.IsNullOrWhiteSpace(b.MetaPixelIdOverride)
+                    ? b.MetaPixelIdOverride
+                    : settings?.MetaPixelId
             ))
             .ToList();
 
@@ -255,7 +262,8 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
             paymentQrCodes,
             tenantDriverDispatchMode,
             tenantAllowDirectDelivery,
-            tenantSocialLinks
+            tenantSocialLinks,
+            settings?.MetaPixelId
         );
 
         return Result.Success(dto);

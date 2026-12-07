@@ -62,6 +62,11 @@ public sealed class UpdateTenantStorefrontValidator : AbstractValidator<UpdateTe
             .When(x => !string.IsNullOrWhiteSpace(x.CustomDomain))
             .WithMessage("El formato del dominio personalizado no es válido (ej. pedidos.elrestaurante.com).");
 
+        RuleFor(x => x.MetaPixelId)
+            .Matches(@"^\d{10,20}$")
+            .When(x => !string.IsNullOrWhiteSpace(x.MetaPixelId))
+            .WithMessage("El ID de Meta Pixel debe contener únicamente entre 10 y 20 dígitos numéricos.");
+
         RuleForEach(x => x.SocialLinks!)
             .ChildRules(link =>
             {

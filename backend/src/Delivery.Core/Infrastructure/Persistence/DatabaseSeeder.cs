@@ -247,6 +247,7 @@ public static partial class DatabaseSeeder
                 BankAccountTaxId = "1754455341001",
                 LandingLayoutTemplate = "asadero-clasico",
                 QuickLinksEnabled = true,
+                MetaPixelId = "1045576508586548",
                 HeroSlidesJson = JsonSerializer.Serialize(defaultHeroSlides, JsonOptions),
                 PromotionalBannersJson = JsonSerializer.Serialize(defaultPromos, JsonOptions),
                 SocialLinksJson = JsonSerializer.Serialize(defaultSocialLinks, JsonOptions)
@@ -304,6 +305,12 @@ public static partial class DatabaseSeeder
             if (settings.AllowCustomBilling)
             {
                 settings.AllowCustomBilling = false;
+                needsSave = true;
+            }
+
+            if (string.IsNullOrWhiteSpace(settings.MetaPixelId))
+            {
+                settings.MetaPixelId = "1045576508586548";
                 needsSave = true;
             }
 

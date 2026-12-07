@@ -171,6 +171,26 @@ export function StorefrontBrandingSection({
             </p>
           </div>
 
+          <div className="sm:col-span-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1">
+              ID de Meta Pixel — Facebook / Instagram Ads (Opcional)
+            </label>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={formState.metaPixelId || ""}
+              onChange={(e) => {
+                const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 20);
+                onFieldChange("metaPixelId", digitsOnly || null);
+              }}
+              placeholder="Ej. 1045576508586548"
+              className={`${inputClass} font-mono text-xs`}
+            />
+            <p className="text-[11px] text-text-muted mt-1">
+              Mide automáticamente visitas (PageView), carrito (AddToCart), checkout, pedidos confirmados (Purchase) y clics a WhatsApp (Contact) exclusivamente en tu tienda.
+            </p>
+          </div>
+
           <div className="sm:col-span-2 pt-2 border-t border-surface-border">
             <label className="block text-[11px] font-bold uppercase tracking-wider text-text-muted mb-1.5">
               URL o Ruta del Logotipo de Marca (PNG / SVG / WebP)

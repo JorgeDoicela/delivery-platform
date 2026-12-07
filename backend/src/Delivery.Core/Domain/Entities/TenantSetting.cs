@@ -98,5 +98,10 @@ public class TenantSetting : IMustHaveTenant
     /// Enlace personalizado de la política de privacidad. Si es nulo, usa https://{PlatformDomain}/{slug}/privacidad.
     /// </summary>
     public string? CustomPrivacyPolicyUrl { get; set; }
+
+    /// <summary>
+    /// Identificador numérico del píxel de Meta (Facebook / Instagram Ads) a nivel de marca (10-20 dígitos).
+    /// </summary>
+    public string? MetaPixelId { get; set; }
 }
 

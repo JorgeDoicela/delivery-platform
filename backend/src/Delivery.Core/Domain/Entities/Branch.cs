@@ -76,6 +76,12 @@ public class Branch : IMustHaveTenant
     public string? SocialLinksOverrideJson { get; set; }
 
     /// <summary>
+    /// Override por sucursal del identificador numérico del píxel de Meta (10-20 dígitos).
+    /// null = heredar el píxel configurado a nivel de marca (TenantSetting.MetaPixelId).
+    /// </summary>
+    public string? MetaPixelIdOverride { get; set; }
+
+    /// <summary>
     /// Capacidad operativa máxima de pedidos admitidos por ventana de 20 minutos (throttling).
     /// </summary>
     public int MaxOrdersPerSlot { get; set; } = 15;

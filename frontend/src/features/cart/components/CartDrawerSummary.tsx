@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { useCartStore } from "../store/useCartStore";
 import { useTenantRoutes } from "@/shared/lib/tenant-routing";
+import { trackCurrentStorefrontMetaEvent } from "@/shared/lib/meta-pixel";
 
 interface CartDrawerSummaryProps {
   enableDelivery?: boolean;
@@ -22,6 +23,7 @@ export function CartDrawerSummary({
 
   const getSubtotal = useCartStore((s) => s.getSubtotal);
   const getDeliveryFee = useCartStore((s) => s.getDeliveryFee);
+  const items = useCartStore((s) => s.items);
   const discountAmount = useCartStore((s) => s.discountAmount);
   const deliveryType = useCartStore((s) => s.deliveryType);
   const closeCart = useCartStore((s) => s.closeCart);
@@ -47,6 +49,12 @@ export function CartDrawerSummary({
   const displayTotal = productsTotal + effectiveDeliveryFee;
 
   const handleCheckout = () => {
+    trackCurrentStorefrontMetaEvent("InitiateCheckout", {
+      value: Number(displayTotal.toFixed(2)),
+      content_ids: items.map((i) => String(i.productId)),
+      content_type: "product",
+      num_items: items.reduce((acc, i) => acc + i.quantity, 0),
+    });
     closeCart();
     router.push(routes.getCheckoutHref());
   };
