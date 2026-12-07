@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Download, Maximize2, X, QrCode } from "lucide-react";
+import { Maximize2, X, QrCode } from "lucide-react";
 import type { PaymentQrDto } from "@/shared/types/api";
 import { resolvePaymentQrImageUrl } from "@/features/tenant";
+import { DownloadButton } from "@/shared/components";
 
 interface CheckoutPaymentQrBlockProps {
   qrCodes: PaymentQrDto[];
@@ -45,29 +46,7 @@ export function CheckoutPaymentQrBlock({
   }
 
   const imageUrl = resolvePaymentQrImageUrl(activeQr.imageUrl);
-
-  const handleDownloadQr = async () => {
-    const safeFileName = `qr-${(activeQr.label || activeQr.provider || "pago")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")}.png`;
-
-    try {
-      const response = await fetch(imageUrl);
-      if (!response.ok) throw new Error("download-failed");
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = objectUrl;
-      link.download = safeFileName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(objectUrl);
-    } catch {
-      window.open(imageUrl, "_blank", "noopener,noreferrer");
-    }
-  };
+  const qrFileName = `qr-${activeQr.label || activeQr.provider || "pago"}`;
 
   const showHolder =
     Boolean(activeQr.accountHolder) &&
@@ -150,14 +129,13 @@ export function CheckoutPaymentQrBlock({
                 <span>Ampliar</span>
               </button>
 
-              <button
-                type="button"
-                onClick={handleDownloadQr}
-                className="inline-flex items-center gap-1.5 min-h-[34px] px-3.5 py-1 rounded-full bg-surface-card hover:bg-surface-card-hover border border-surface-border text-[11px] font-bold text-text-strong transition-colors cursor-pointer"
-              >
-                <Download className="w-3.5 h-3.5 text-brand-primary" />
-                <span>Descargar</span>
-              </button>
+              <DownloadButton
+                url={imageUrl}
+                fileName={qrFileName}
+                label="Descargar"
+                variant="secondary"
+                size="sm"
+              />
             </div>
           </div>
         </div>
@@ -216,14 +194,14 @@ export function CheckoutPaymentQrBlock({
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={handleDownloadQr}
-              className="w-full min-h-[46px] px-5 py-2.5 rounded-full bg-brand-primary hover:bg-brand-primary-hover active:scale-95 text-white font-display font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
-            >
-              <Download className="w-4 h-4" />
-              <span>Descargar QR</span>
-            </button>
+            <DownloadButton
+              url={imageUrl}
+              fileName={qrFileName}
+              label="Descargar QR"
+              variant="primary"
+              size="md"
+              fullWidth
+            />
           </div>
         </div>
       )}

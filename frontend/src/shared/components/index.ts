@@ -51,3 +51,10 @@ export {
   parsePhoneNumber,
   formatToE164,
 } from "../lib/phone-countries";
+
+export {
+  DownloadButton,
+  type DownloadButtonProps,
+  type DownloadButtonVariant,
+  type DownloadButtonSize,
+} from "./DownloadButton";
