@@ -45,6 +45,7 @@ describe("FloatingPwaInstallButton", () => {
       isSupported: true,
       isInstalled: false,
       isIos: false,
+      isAndroid: false,
       hasPrompt: true,
       triggerInstall: vi.fn().mockResolvedValue(true),
     });
@@ -63,6 +64,7 @@ describe("FloatingPwaInstallButton", () => {
       isSupported: true,
       isInstalled: true,
       isIos: false,
+      isAndroid: false,
       hasPrompt: false,
       triggerInstall: vi.fn(),
     });
@@ -81,6 +83,7 @@ describe("FloatingPwaInstallButton", () => {
       isSupported: true,
       isInstalled: false,
       isIos: false,
+      isAndroid: false,
       hasPrompt: true,
       triggerInstall: triggerInstallMock,
     });
@@ -95,5 +98,86 @@ describe("FloatingPwaInstallButton", () => {
     });
 
     expect(triggerInstallMock).toHaveBeenCalled();
+  });
+
+  it("abre el modal en document.body (fuera de pointer-events-none) y permite cerrarlo con X, Entendido, backdrop y Escape", async () => {
+    vi.spyOn(pwaHook, "usePwaInstall").mockReturnValue({
+      isSupported: true,
+      isInstalled: false,
+      isIos: true,
+      isAndroid: false,
+      hasPrompt: false,
+      triggerInstall: vi.fn(),
+    });
+
+    await act(async () => {
+      root.render(
+        <div className="pointer-events-none">
+          <FloatingPwaInstallButton />
+        </div>
+      );
+    });
+
+    const triggerBtn = container.querySelector("button");
+    await act(async () => {
+      triggerBtn?.click();
+    });
+
+    let dialog = document.body.querySelector('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    expect(dialog?.className).toContain("pointer-events-auto");
+    expect(dialog?.textContent).toContain("Compartir");
+
+    // Cerrar con botón X
+    const closeBtn = dialog?.querySelector('button[aria-label="Cerrar instrucciones"]') as HTMLButtonElement;
+    await act(async () => {
+      closeBtn?.click();
+    });
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+
+    // Reabrir y cerrar con backdrop
+    await act(async () => {
+      triggerBtn?.click();
+    });
+    dialog = document.body.querySelector('[role="dialog"]');
+    expect(dialog).not.toBeNull();
+    await act(async () => {
+      (dialog as HTMLElement)?.click();
+    });
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+
+    // Reabrir y cerrar con Escape
+    await act(async () => {
+      triggerBtn?.click();
+    });
+    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+    });
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it("muestra instrucciones específicas para Android cuando isAndroid es verdadero", async () => {
+    vi.spyOn(pwaHook, "usePwaInstall").mockReturnValue({
+      isSupported: true,
+      isInstalled: false,
+      isIos: false,
+      isAndroid: true,
+      hasPrompt: false,
+      triggerInstall: vi.fn(),
+    });
+
+    await act(async () => {
+      root.render(<FloatingPwaInstallButton />);
+    });
+
+    const triggerBtn = container.querySelector("button");
+    await act(async () => {
+      triggerBtn?.click();
+    });
+
+    const dialog = document.body.querySelector('[role="dialog"]');
+    expect(dialog?.textContent).toContain("Abre el menú del navegador");
   });
 });

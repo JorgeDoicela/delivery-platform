@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 export interface BeforeInstallPromptEvent extends Event {
   readonly platforms: string[];
@@ -15,23 +15,56 @@ export interface UsePwaInstallReturn {
   isSupported: boolean;
   isInstalled: boolean;
   isIos: boolean;
+  isAndroid: boolean;
   hasPrompt: boolean;
   triggerInstall: () => Promise<boolean>;
 }
 
 let hasAppInstalledEvent = false;
+let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
+let globalListenersAttached = false;
 const listeners = new Set<() => void>();
 
 function notifyListeners() {
   listeners.forEach((listener) => listener());
 }
 
-export function resetPwaInstallState() {
-  hasAppInstalledEvent = false;
+function handleGlobalBeforeInstallPrompt(e: Event) {
+  e.preventDefault();
+  globalDeferredPrompt = e as BeforeInstallPromptEvent;
   notifyListeners();
 }
 
-function subscribeToStandalone(callback: () => void): () => void {
+function handleGlobalAppInstalled() {
+  hasAppInstalledEvent = true;
+  globalDeferredPrompt = null;
+  try {
+    localStorage.setItem("mesafy_pwa_installed", "1");
+  } catch {
+    // Ignorar restricciones en navegacion privada
+  }
+  notifyListeners();
+}
+
+function ensureGlobalPwaListeners() {
+  if (typeof window === "undefined" || globalListenersAttached) return;
+  globalListenersAttached = true;
+  window.addEventListener("beforeinstallprompt", handleGlobalBeforeInstallPrompt);
+  window.addEventListener("appinstalled", handleGlobalAppInstalled);
+}
+
+if (typeof window !== "undefined") {
+  ensureGlobalPwaListeners();
+}
+
+export function resetPwaInstallState() {
+  hasAppInstalledEvent = false;
+  globalDeferredPrompt = null;
+  notifyListeners();
+}
+
+function subscribeToPwaState(callback: () => void): () => void {
+  ensureGlobalPwaListeners();
   listeners.add(callback);
   if (typeof window === "undefined") {
     return () => {
@@ -44,27 +77,15 @@ function subscribeToStandalone(callback: () => void): () => void {
   const fullscreenQuery = mm ? mm("(display-mode: fullscreen)") : null;
   const minimalUiQuery = mm ? mm("(display-mode: minimal-ui)") : null;
 
-  const handleInstalled = () => {
-    hasAppInstalledEvent = true;
-    try {
-      localStorage.setItem("mesafy_pwa_installed", "1");
-    } catch {
-      // Ignorar restricciones en navegacion privada
-    }
-    notifyListeners();
-  };
-
   standaloneQuery?.addEventListener?.("change", callback);
   fullscreenQuery?.addEventListener?.("change", callback);
   minimalUiQuery?.addEventListener?.("change", callback);
-  window.addEventListener("appinstalled", handleInstalled);
 
   return () => {
     listeners.delete(callback);
     standaloneQuery?.removeEventListener?.("change", callback);
     fullscreenQuery?.removeEventListener?.("change", callback);
     minimalUiQuery?.removeEventListener?.("change", callback);
-    window.removeEventListener("appinstalled", handleInstalled);
   };
 }
 
@@ -95,18 +116,40 @@ function getStandaloneSnapshot(): boolean {
   return Boolean(isDisplayModeStandalone || isIosStandalone || isAndroidApp || isUrlPwa);
 }
 
+function getPromptSnapshot(): boolean {
+  return globalDeferredPrompt !== null;
+}
+
 function getServerSnapshot(): boolean {
   return false;
 }
 
+function detectIsIos(): boolean {
+  if (typeof window === "undefined") return false;
+  const ua = window.navigator.userAgent?.toLowerCase() || "";
+  const isTouchMac =
+    /macintosh/.test(ua) && (window.navigator.maxTouchPoints ?? 0) > 1;
+  return /iphone|ipad|ipod/.test(ua) || isTouchMac;
+}
+
+function detectIsAndroid(): boolean {
+  if (typeof window === "undefined") return false;
+  const ua = window.navigator.userAgent?.toLowerCase() || "";
+  return /android/.test(ua);
+}
+
 export function usePwaInstall(): UsePwaInstallReturn {
   const isInstalled = useSyncExternalStore(
-    subscribeToStandalone,
+    subscribeToPwaState,
     getStandaloneSnapshot,
     getServerSnapshot
   );
 
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const hasPrompt = useSyncExternalStore(
+    subscribeToPwaState,
+    getPromptSnapshot,
+    getServerSnapshot
+  );
 
   const isSupported = useSyncExternalStore(
     () => () => {},
@@ -116,56 +159,51 @@ export function usePwaInstall(): UsePwaInstallReturn {
 
   const isIos = useSyncExternalStore(
     () => () => {},
-    () => /iphone|ipad|ipod/.test(window.navigator.userAgent?.toLowerCase() || ""),
-    () => false
+    detectIsIos,
+    getServerSnapshot
   );
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-
-    const handleAppInstalled = () => {
-      setDeferredPrompt(null);
-    };
-
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-    window.addEventListener("appinstalled", handleAppInstalled);
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-      window.removeEventListener("appinstalled", handleAppInstalled);
-    };
-  }, []);
+  const isAndroid = useSyncExternalStore(
+    () => () => {},
+    detectIsAndroid,
+    getServerSnapshot
+  );
 
   const triggerInstall = useCallback(async (): Promise<boolean> => {
-    if (!deferredPrompt) {
+    const promptEvent = globalDeferredPrompt;
+    if (!promptEvent) {
       return false;
     }
 
     try {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      globalDeferredPrompt = null;
       if (choice.outcome === "accepted") {
         hasAppInstalledEvent = true;
+        try {
+          localStorage.setItem("mesafy_pwa_installed", "1");
+        } catch {
+          // Ignorar restricciones en navegacion privada
+        }
         notifyListeners();
-        setDeferredPrompt(null);
         return true;
       }
+      notifyListeners();
       return false;
     } catch {
+      globalDeferredPrompt = null;
+      notifyListeners();
       return false;
     }
-  }, [deferredPrompt]);
+  }, []);
 
   return {
     isSupported,
     isInstalled,
     isIos,
-    hasPrompt: deferredPrompt !== null,
+    isAndroid,
+    hasPrompt,
     triggerInstall,
   };
 }
