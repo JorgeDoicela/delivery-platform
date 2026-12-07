@@ -9,8 +9,8 @@ import { useTenantStore } from "@/features/tenant/store/useTenantStore";
 import { PlatformAffiliationSection } from "./PlatformAffiliationSection";
 
 const TENANT_COVER_IMAGES: Record<string, string> = {
-  "la-granjita": "/images/tenants/la-granjita/banners/hero-combo-familiar.jpg",
-  "brasas-del-valle": "/images/tenants/brasas-del-valle/banners/promo-hecho-a-la-brasa.jpg",
+  "la-granjita": "/images/tenants/la-granjita/banners/hero-combo-familiar.webp",
+  "brasas-del-valle": "/images/tenants/brasas-del-valle/banners/promo-hecho-a-la-brasa.webp",
 };
 
 export function PlatformLandingView() {
@@ -24,7 +24,7 @@ export function PlatformLandingView() {
       <section className="relative overflow-hidden w-full min-h-[440px] sm:min-h-[520px] md:min-h-[580px] bg-neutral-950 text-white shadow-xl flex items-center py-10 sm:py-18 px-4 sm:px-12 md:px-16 lg:px-20">
         <div className="absolute inset-0 z-0">
           <Image
-            src="/images/platform/hero-platform.jpg"
+            src="/images/platform/hero-platform.webp"
             alt="Restaurantes, Salón y Pedidos en Línea"
             fill
             priority
@@ -238,7 +238,7 @@ export function PlatformLandingView() {
             <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 flex flex-col justify-between text-white shadow-lg min-h-[280px] sm:min-h-[320px] group bg-neutral-950 border border-white/20">
               <div className="absolute inset-0 z-0">
                 <Image
-                  src="/images/tenants/la-granjita/banners/promo-receta-tradicional.jpg"
+                  src="/images/tenants/la-granjita/banners/promo-receta-tradicional.webp"
                   alt="Personalización Multi-Tenant"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
@@ -271,7 +271,7 @@ export function PlatformLandingView() {
             <div className="relative overflow-hidden rounded-3xl p-6 sm:p-8 flex flex-col justify-between text-white shadow-lg min-h-[280px] sm:min-h-[320px] group bg-neutral-950 border border-white/20">
               <div className="absolute inset-0 z-0">
                 <Image
-                  src="/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.jpg"
+                  src="/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.webp"
                   alt="Cocina KDS y Geocercas PostGIS"
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"

@@ -30,7 +30,7 @@ export function FastCasualUrbanLandingLayout({
   const primarySlide = slides[0];
   const brandName = tenant?.name ?? "Restaurante Urbano";
   const heroImage =
-    primarySlide?.imageUrl || "/images/tenants/la-granjita/banners/hero-combo-familiar.jpg";
+    primarySlide?.imageUrl || "/images/tenants/la-granjita/banners/hero-combo-familiar.webp";
 
   return (
     <div className="w-full pb-4 sm:pb-12 space-y-8 sm:space-y-14 bg-surface-canvas text-text-strong">

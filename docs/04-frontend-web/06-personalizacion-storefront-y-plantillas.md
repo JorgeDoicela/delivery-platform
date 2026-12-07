@@ -82,7 +82,7 @@ La carpeta `frontend/public/images/` implementa una separación estricta en tres
 frontend/public/images/
 ├── platform/               # Identidad y banners de la plataforma global SaaS
 │   ├── logo.png
-│   └── hero-platform.jpg
+│   └── hero-platform.webp
 ├── shared/                 # Recursos compartidos y fallbacks genéricos
 │   └── placeholders/
 │       ├── logo-default.png

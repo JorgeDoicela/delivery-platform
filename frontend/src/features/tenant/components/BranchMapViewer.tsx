@@ -43,7 +43,7 @@ export function BranchMapViewer({
   branchName,
   latitude,
   longitude,
-  imageUrl = "/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.jpg",
+  imageUrl = "/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.webp",
   googleMapsUrl,
 }: BranchMapViewerProps) {
   const mapContainerRef = useRef<HTMLDivElement>(null);

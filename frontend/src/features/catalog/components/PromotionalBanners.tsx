@@ -36,7 +36,7 @@ export function PromotionalBanners({
                 <Image
                   src={
                     banner.imageUrl ||
-                    "/images/tenants/la-granjita/banners/promo-receta-tradicional.jpg"
+                    "/images/tenants/la-granjita/banners/promo-receta-tradicional.webp"
                   }
                   alt={banner.title}
                   fill

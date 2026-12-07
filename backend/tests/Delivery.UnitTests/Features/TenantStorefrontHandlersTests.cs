@@ -136,7 +136,7 @@ public class TenantStorefrontHandlersTests
                     Subtitle = "Doble porción de bife con papas rústicas.",
                     CtaText = "PEDIR AHORA",
                     CtaHref = "/catalogo",
-                    ImageUrl = "/images/tenants/brasas-del-valle/banners/hero-combo-personal.jpg",
+                    ImageUrl = "/images/tenants/brasas-del-valle/banners/hero-combo-personal.webp",
                     DisplayOrder = 1,
                     IsActive = true
                 }

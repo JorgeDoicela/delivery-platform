@@ -7,28 +7,28 @@ import { Select, type SelectOption } from "@/shared/components/Select";
 
 const HERO_GALLERY_OPTIONS: SelectOption[] = [
   {
-    value: "/images/tenants/la-granjita/banners/hero-pollo-brasa.jpg",
-    label: "Brasa & Asador (/images/tenants/la-granjita/banners/hero-pollo-brasa.jpg)",
+    value: "/images/tenants/la-granjita/banners/hero-pollo-brasa.webp",
+    label: "Brasa & Asador (/images/tenants/la-granjita/banners/hero-pollo-brasa.webp)",
   },
   {
-    value: "/images/tenants/la-granjita/banners/hero-combo-familiar.jpg",
-    label: "Banquete Familiar (/images/tenants/la-granjita/banners/hero-combo-familiar.jpg)",
+    value: "/images/tenants/la-granjita/banners/hero-combo-familiar.webp",
+    label: "Banquete Familiar (/images/tenants/la-granjita/banners/hero-combo-familiar.webp)",
   },
   {
-    value: "/images/tenants/la-granjita/banners/hero-combo-personal.jpg",
-    label: "Especial Personal (/images/tenants/la-granjita/banners/hero-combo-personal.jpg)",
+    value: "/images/tenants/la-granjita/banners/hero-combo-personal.webp",
+    label: "Especial Personal (/images/tenants/la-granjita/banners/hero-combo-personal.webp)",
   },
   {
-    value: "/images/tenants/brasas-del-valle/banners/promo-hecho-a-la-brasa.jpg",
-    label: "Horno & Fuego (/images/tenants/brasas-del-valle/banners/promo-hecho-a-la-brasa.jpg)",
+    value: "/images/tenants/brasas-del-valle/banners/promo-hecho-a-la-brasa.webp",
+    label: "Horno & Fuego (/images/tenants/brasas-del-valle/banners/promo-hecho-a-la-brasa.webp)",
   },
   {
-    value: "/images/tenants/brasas-del-valle/banners/promo-receta-tradicional.jpg",
-    label: "Mesa Familiar (/images/tenants/brasas-del-valle/banners/promo-receta-tradicional.jpg)",
+    value: "/images/tenants/brasas-del-valle/banners/promo-receta-tradicional.webp",
+    label: "Mesa Familiar (/images/tenants/brasas-del-valle/banners/promo-receta-tradicional.webp)",
   },
   {
-    value: "/images/platform/hero-platform.jpg",
-    label: "Portada Plataforma (/images/platform/hero-platform.jpg)",
+    value: "/images/platform/hero-platform.webp",
+    label: "Portada Plataforma (/images/platform/hero-platform.webp)",
   },
   {
     value: "custom",
@@ -51,7 +51,7 @@ export function HeroSlidesEditor({ slides, onChange }: HeroSlidesEditorProps) {
       subtitle: "Describe aquí los ingredientes, acompañantes y beneficios de la promoción.",
       ctaText: "ORDENA AQUÍ",
       ctaHref: "/catalogo",
-      imageUrl: "/images/tenants/la-granjita/banners/hero-pollo-brasa.jpg",
+      imageUrl: "/images/tenants/la-granjita/banners/hero-pollo-brasa.webp",
       displayOrder: nextOrder,
       isActive: true,
     };
@@ -235,7 +235,7 @@ export function HeroSlidesEditor({ slides, onChange }: HeroSlidesEditorProps) {
                     <div className="w-28 h-16 rounded-xl overflow-hidden bg-surface-canvas border border-surface-border shrink-0">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={slide.imageUrl || "/images/tenants/la-granjita/banners/hero-pollo-brasa.jpg"}
+                        src={slide.imageUrl || "/images/tenants/la-granjita/banners/hero-pollo-brasa.webp"}
                         alt={slide.title}
                         className="w-full h-full object-cover"
                       />

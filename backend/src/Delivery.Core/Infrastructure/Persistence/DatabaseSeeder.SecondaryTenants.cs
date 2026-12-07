@@ -40,7 +40,7 @@ public static partial class DatabaseSeeder
                     Subtitle = "Bife de chorizo, lomo fino, chuleta ahumada, chorizo argentino, morcilla y papas al romero para 4 personas.",
                     CtaText = "PEDIR PARRILLADA",
                     CtaHref = "/catalogo",
-                    ImageUrl = "/images/tenants/brasas-del-valle/banners/hero-combo-familiar.jpg",
+                    ImageUrl = "/images/tenants/brasas-del-valle/banners/hero-combo-familiar.webp",
                     DisplayOrder = 1,
                     IsActive = true
                 },
@@ -52,7 +52,7 @@ public static partial class DatabaseSeeder
                     Subtitle = "Sellado a fuego vivo con sal en escamas, mantequilla de ajo asado, ensalada tibia y papas rústicas.",
                     CtaText = "VER CORTES",
                     CtaHref = "/catalogo",
-                    ImageUrl = "/images/tenants/brasas-del-valle/banners/hero-pollo-brasa.jpg",
+                    ImageUrl = "/images/tenants/brasas-del-valle/banners/hero-pollo-brasa.webp",
                     DisplayOrder = 2,
                     IsActive = true
                 }
@@ -66,7 +66,7 @@ public static partial class DatabaseSeeder
                     Subtitle = "Controlamos humedad y temperatura durante 28 días para lograr terneza superior y sabor concentrado en cada corte.",
                     CtaText = "Explorar Carta",
                     CtaHref = "/catalogo",
-                    ImageUrl = "/images/tenants/brasas-del-valle/banners/promo-hecho-a-la-brasa.jpg",
+                    ImageUrl = "/images/tenants/brasas-del-valle/banners/promo-hecho-a-la-brasa.webp",
                     ThemeVariant = "dark",
                     DisplayOrder = 1,
                     IsActive = true
@@ -78,7 +78,7 @@ public static partial class DatabaseSeeder
                     Subtitle = "Elaboradas diariamente con perejil fresco de huerto, orégano andino, ajo confitado y aceite de oliva extra virgen.",
                     CtaText = "Ordenar Ahora",
                     CtaHref = "/catalogo",
-                    ImageUrl = "/images/tenants/brasas-del-valle/banners/promo-receta-tradicional.jpg",
+                    ImageUrl = "/images/tenants/brasas-del-valle/banners/promo-receta-tradicional.webp",
                     ThemeVariant = "slate",
                     DisplayOrder = 2,
                     IsActive = true

@@ -79,7 +79,7 @@ describe("Dynamic Multi-Tenant PWA Manifest Handler", () => {
     expect(manifest.theme_color).toBe("#047857");
     expect(manifest.screenshots).toHaveLength(2);
     expect(manifest.screenshots[0].src).toBe("/images/tenants/brasas-del-valle/identidad/pwa-preview-mobile.png");
-    expect(manifest.screenshots[1].src).toBe("/images/tenants/brasas-del-valle/banners/hero-combo-familiar.jpg");
+    expect(manifest.screenshots[1].src).toBe("/images/tenants/brasas-del-valle/banners/hero-combo-familiar.webp");
   });
 
   it("soporta subdominios multi-tenant ajustando scope y start_url a la raiz", async () => {

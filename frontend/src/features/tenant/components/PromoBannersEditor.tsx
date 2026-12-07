@@ -7,19 +7,19 @@ import { Select, type SelectOption } from "@/shared/components/Select";
 
 const PROMO_GALLERY_OPTIONS: SelectOption[] = [
   {
-    value: "/images/tenants/la-granjita/banners/promo-receta-tradicional.jpg",
+    value: "/images/tenants/la-granjita/banners/promo-receta-tradicional.webp",
     label: "Receta Tradicional",
   },
   {
-    value: "/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.jpg",
+    value: "/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.webp",
     label: "Fuego y Brasa",
   },
   {
-    value: "/images/tenants/la-granjita/banners/hero-pollo-brasa.jpg",
+    value: "/images/tenants/la-granjita/banners/hero-pollo-brasa.webp",
     label: "Especialidad al Carbón",
   },
   {
-    value: "/images/tenants/la-granjita/banners/hero-combo-familiar.jpg",
+    value: "/images/tenants/la-granjita/banners/hero-combo-familiar.webp",
     label: "Combo Familiar",
   },
   {
@@ -45,7 +45,7 @@ export function PromoBannersEditor({
       subtitle: "Destaca la preparación artesanal, ingredientes o combos exclusivos de tu negocio.",
       ctaText: "Ver Especialidad",
       ctaHref: "/catalogo",
-      imageUrl: "/images/tenants/la-granjita/banners/promo-receta-tradicional.jpg",
+      imageUrl: "/images/tenants/la-granjita/banners/promo-receta-tradicional.webp",
       themeVariant: "dark",
       displayOrder: nextOrder,
       isActive: true,
@@ -204,7 +204,7 @@ export function PromoBannersEditor({
                     <div className="w-20 h-12 rounded-xl overflow-hidden bg-surface-canvas border border-surface-border shrink-0">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={banner.imageUrl || "/images/tenants/la-granjita/banners/promo-receta-tradicional.jpg"}
+                        src={banner.imageUrl || "/images/tenants/la-granjita/banners/promo-receta-tradicional.webp"}
                         alt={banner.title}
                         className="w-full h-full object-cover"
                       />

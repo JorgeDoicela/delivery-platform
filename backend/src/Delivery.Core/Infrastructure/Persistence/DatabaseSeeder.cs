@@ -84,7 +84,7 @@ public static partial class DatabaseSeeder
                 Subtitle = "Pollo entero asado lentamente al carbón vegetal con guarniciones calientes, ensalada fresca y ají artesanal.",
                 CtaText = "ORDENA AQUÍ",
                 CtaHref = "#catalogo",
-                ImageUrl = "/images/tenants/la-granjita/banners/hero-pollo-brasa.jpg",
+                ImageUrl = "/images/tenants/la-granjita/banners/hero-pollo-brasa.webp",
                 DisplayOrder = 1,
                 IsActive = true
             },
@@ -96,7 +96,7 @@ public static partial class DatabaseSeeder
                 Subtitle = "Rinde para 5 a 6 personas. Incluye porción doble de papas fritas rústicas, ensalada grande y gaseosa familiar.",
                 CtaText = "ORDENA AQUÍ",
                 CtaHref = "#catalogo",
-                ImageUrl = "/images/tenants/la-granjita/banners/hero-combo-familiar.jpg",
+                ImageUrl = "/images/tenants/la-granjita/banners/hero-combo-familiar.webp",
                 DisplayOrder = 2,
                 IsActive = true
             },
@@ -108,7 +108,7 @@ public static partial class DatabaseSeeder
                 Subtitle = "Presa dorada y jugosa con papas fritas rústicas artesanales, ensalada fresca, ají criollo y bebida personal.",
                 CtaText = "ORDENA AQUÍ",
                 CtaHref = "#catalogo",
-                ImageUrl = "/images/tenants/la-granjita/banners/hero-combo-personal.jpg",
+                ImageUrl = "/images/tenants/la-granjita/banners/hero-combo-personal.webp",
                 DisplayOrder = 3,
                 IsActive = true
             }
@@ -123,7 +123,7 @@ public static partial class DatabaseSeeder
                 Subtitle = "Nuestra receta tradicional combina especias frescas, ajo asado y limón con cocción lenta sobre leña y carbón vegetal.",
                 CtaText = "Conoce Más",
                 CtaHref = "#catalogo",
-                ImageUrl = "/images/tenants/la-granjita/banners/promo-receta-tradicional.jpg",
+                ImageUrl = "/images/tenants/la-granjita/banners/promo-receta-tradicional.webp",
                 ThemeVariant = "slate",
                 DisplayOrder = 1,
                 IsActive = true
@@ -135,7 +135,7 @@ public static partial class DatabaseSeeder
                 Subtitle = "Cada pollo se asa al momento en nuestros hornos ecológicos de alta temperatura para garantizar piel crujiente y carne jugosa.",
                 CtaText = "Ver Combos",
                 CtaHref = "#catalogo",
-                ImageUrl = "/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.jpg",
+                ImageUrl = "/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.webp",
                 ThemeVariant = "dark",
                 DisplayOrder = 2,
                 IsActive = true
@@ -161,7 +161,7 @@ public static partial class DatabaseSeeder
                 BrandPrimaryColor = "#E4002B",
                 BrandPrimaryHoverColor = "#C40024",
                 BrandAccentColor = "#F59E0B",
-                ContactPhone = "0987654321",
+                ContactPhone = "+593999773825",
                 ContactEmail = "pedidos@lagranjita.com",
                 LogoUrl = "/images/tenants/la-granjita/identidad/logo.png",
                 IsActive = true,
@@ -180,7 +180,8 @@ public static partial class DatabaseSeeder
                 tenant.HeroSubtitle = "Personaliza tu orden con guarniciones calientes, ensalada fresca y ají artesanal";
             if (string.IsNullOrWhiteSpace(tenant.BrandPrimaryHoverColor)) tenant.BrandPrimaryHoverColor = "#C40024";
             if (string.IsNullOrWhiteSpace(tenant.BrandAccentColor)) tenant.BrandAccentColor = "#F59E0B";
-            if (string.IsNullOrWhiteSpace(tenant.ContactPhone)) tenant.ContactPhone = "0987654321";
+            if (string.IsNullOrWhiteSpace(tenant.ContactPhone) || tenant.ContactPhone == "0987654321")
+                tenant.ContactPhone = "+593999773825";
             if (string.IsNullOrWhiteSpace(tenant.ContactEmail)) tenant.ContactEmail = "pedidos@lagranjita.com";
             if (string.IsNullOrWhiteSpace(tenant.LogoUrl) || tenant.LogoUrl.StartsWith("/images/identidad/", StringComparison.OrdinalIgnoreCase))
                 tenant.LogoUrl = "/images/tenants/la-granjita/identidad/logo.png";
@@ -362,7 +363,7 @@ public static partial class DatabaseSeeder
                     TenantId = tenant.Id,
                     Name = "Guamaní",
                     Address = "Clodoveo Carrión, Sector Guamaní (Quito Sur)",
-                    Phone = "0987654321",
+                    Phone = "+593999773825",
                     LocationPoint = branch1Location,
                     CoveragePolygon = quitoDmqPolygon,
                     DeliveryRadiusKm = 35.0,
@@ -391,6 +392,10 @@ public static partial class DatabaseSeeder
                 if (string.IsNullOrWhiteSpace(b.OpeningTime) || b.OpeningTime == "10:30")
                 {
                     b.OpeningTime = "11:30";
+                }
+                if (string.IsNullOrWhiteSpace(b.Phone) || b.Phone == "0987654321")
+                {
+                    b.Phone = "+593999773825";
                 }
                 if (string.IsNullOrWhiteSpace(b.ClosingTime))
                 {

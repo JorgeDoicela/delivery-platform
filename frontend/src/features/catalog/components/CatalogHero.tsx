@@ -123,7 +123,7 @@ export function CatalogHero({ tenant: tenantProp }: CatalogHeroProps = {}) {
               }`}
             >
               <Image
-                src={s.imageUrl || "/images/tenants/la-granjita/banners/hero-pollo-brasa.jpg"}
+                src={s.imageUrl || "/images/tenants/la-granjita/banners/hero-pollo-brasa.webp"}
                 alt={s.title}
                 fill
                 loading={idx === 0 ? "eager" : "lazy"}

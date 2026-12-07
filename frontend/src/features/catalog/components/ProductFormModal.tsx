@@ -37,8 +37,8 @@ const PRESET_PRODUCT_IMAGES = [
     value: "/images/tenants/brasas-del-valle/menu/combo-familiar.webp",
   },
   {
-    label: "Especialidad Brasa (/images/tenants/la-granjita/banners/hero-pollo-brasa.jpg)",
-    value: "/images/tenants/la-granjita/banners/hero-pollo-brasa.jpg",
+    label: "Especialidad Brasa (/images/tenants/la-granjita/banners/hero-pollo-brasa.webp)",
+    value: "/images/tenants/la-granjita/banners/hero-pollo-brasa.webp",
   },
 ];
 

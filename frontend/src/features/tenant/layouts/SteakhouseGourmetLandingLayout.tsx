@@ -36,7 +36,7 @@ export function SteakhouseGourmetLandingLayout({
       <section className="relative w-full min-h-[580px] lg:min-h-[640px] flex items-center overflow-hidden border-b border-white/10">
         <div className="absolute inset-0 z-0">
           <Image
-            src={primarySlide?.imageUrl || "/images/tenants/brasas-del-valle/banners/hero-pollo-brasa.jpg"}
+            src={primarySlide?.imageUrl || "/images/tenants/brasas-del-valle/banners/hero-pollo-brasa.webp"}
             alt={primarySlide?.title || "Cortes Angus Madurados"}
             fill
             loading="eager"

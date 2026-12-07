@@ -287,7 +287,7 @@ export async function GET(request: NextRequest) {
         label: "Mesafy - Plataforma Gastronómica Multi-Restaurante",
       },
       {
-        src: "/images/platform/hero-platform.jpg",
+        src: "/images/platform/hero-platform.webp",
         sizes: "1376x768",
         type: "image/jpeg",
         form_factor: "wide",

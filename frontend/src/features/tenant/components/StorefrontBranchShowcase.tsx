@@ -218,7 +218,7 @@ export function StorefrontBranchShowcase({ tenant }: StorefrontBranchShowcasePro
             address={activeBranch.address}
             latitude={lat}
             longitude={lng}
-            imageUrl="/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.jpg"
+            imageUrl="/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.webp"
             googleMapsUrl={shortLinkUrl || googleMapsUrl}
           />
         </div>
