@@ -31,10 +31,15 @@ public class CorpusCatalogSeedingTests
 
         corpus.Should().NotBeNull();
         corpus!.TenantSlug.Should().Be("la-granjita");
-        corpus.Categories.Should().Contain(c => c.Name == "Combos");
-        corpus.Categories.Should().Contain(c => c.Name == "Porciones");
+        corpus.Categories.Should().HaveCount(7);
+        corpus.Categories.Should().Contain(c => c.Name == "Combos Broaster");
+        corpus.Categories.Should().Contain(c => c.Name == "Pollos");
+        corpus.Categories.Should().Contain(c => c.Name == "Medios");
+        corpus.Categories.Should().Contain(c => c.Name == "Extras");
+        corpus.Categories.Should().Contain(c => c.Name == "Bebidas");
+        corpus.Products.Should().HaveCount(49);
         corpus.Products.Should().Contain(p => p.Sku == "CMB-FAM-01" && p.BasePrice == 22.00m);
-        corpus.ModifierGroups.Should().Contain(mg => mg.Name == "Elección de Guarnición");
+        corpus.ModifierGroups.Should().BeEmpty();
     }
 
     [Fact]
@@ -101,10 +106,10 @@ public class CorpusCatalogSeedingTests
         var initialBranchProducts = await context.BranchProducts.IgnoreQueryFilters().Where(bp => bp.TenantId == tenantId).ToListAsync();
         var initialModifierGroups = await context.ModifierGroups.IgnoreQueryFilters().Where(mg => mg.TenantId == tenantId).ToListAsync();
 
-        initialCategories.Should().NotBeEmpty();
-        initialProducts.Should().NotBeEmpty();
+        initialCategories.Should().HaveCount(7);
+        initialProducts.Should().HaveCount(49);
         initialBranchProducts.Count.Should().Be(initialProducts.Count);
-        initialModifierGroups.Should().NotBeEmpty();
+        initialModifierGroups.Should().BeEmpty();
 
         // 2. Segunda ejecución: no debe duplicar ni lanzar excepciones (idempotencia estricta)
         var secondResult = await DatabaseSeeder.SeedCatalogFromCorpusAsync(context, tenantId, "la-granjita", branches);

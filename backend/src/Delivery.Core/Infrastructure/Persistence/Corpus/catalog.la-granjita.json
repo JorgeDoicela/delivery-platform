@@ -2,155 +2,54 @@
   "tenantSlug": "la-granjita",
   "categories": [
     {
-      "name": "Combos",
+      "name": "Combos Broaster",
       "displayOrder": 1,
       "isActive": true
     },
     {
-      "name": "Pollos y Medios",
+      "name": "Pollos",
       "displayOrder": 2,
       "isActive": true
     },
     {
-      "name": "Personales",
+      "name": "Medios",
       "displayOrder": 3,
       "isActive": true
     },
     {
-      "name": "Porciones",
+      "name": "Personales Mesa",
       "displayOrder": 4,
       "isActive": true
     },
     {
-      "name": "Extras",
+      "name": "Personales Para Llevar",
       "displayOrder": 5,
       "isActive": true
     },
     {
-      "name": "Bebidas",
+      "name": "Extras",
       "displayOrder": 6,
+      "isActive": true
+    },
+    {
+      "name": "Bebidas",
+      "displayOrder": 7,
       "isActive": true
     }
   ],
-  "modifierGroups": [
-    {
-      "name": "Elección de Guarnición",
-      "minSelectable": 0,
-      "maxSelectable": 99,
-      "isRequired": false,
-      "options": [
-        {
-          "name": "Papas Fritas Artesanales",
-          "additionalPrice": 0,
-          "isAvailable": true
-        },
-        {
-          "name": "Menestra de Fréjol",
-          "additionalPrice": 0,
-          "isAvailable": true
-        },
-        {
-          "name": "Menestra de Lenteja",
-          "additionalPrice": 0,
-          "isAvailable": true
-        },
-        {
-          "name": "Arroz Blanco Caliente",
-          "additionalPrice": 0,
-          "isAvailable": true
-        },
-        {
-          "name": "Yuca Frita Crujiente",
-          "additionalPrice": 0.5,
-          "isAvailable": true
-        }
-      ]
-    },
-    {
-      "name": "Tipo de Ají",
-      "minSelectable": 0,
-      "maxSelectable": 99,
-      "isRequired": false,
-      "options": [
-        {
-          "name": "Ají Casero de la Casa (Picante medio)",
-          "additionalPrice": 0,
-          "isAvailable": true
-        },
-        {
-          "name": "Ají Tomate de Árbol (Picante suave)",
-          "additionalPrice": 0,
-          "isAvailable": true
-        }
-      ]
-    },
-    {
-      "name": "Bebidas Opcionales",
-      "minSelectable": 0,
-      "maxSelectable": 99,
-      "isRequired": false,
-      "options": [
-        {
-          "name": "Gaseosa Familiar 2L",
-          "additionalPrice": 1.5,
-          "isAvailable": true
-        },
-        {
-          "name": "Coca-Cola 1L",
-          "additionalPrice": 1.75,
-          "isAvailable": true
-        },
-        {
-          "name": "Sprite 1L",
-          "additionalPrice": 1.75,
-          "isAvailable": true
-        },
-        {
-          "name": "Agua Purificada Sin Gas",
-          "additionalPrice": 0.5,
-          "isAvailable": true
-        }
-      ]
-    }
-  ],
+  "modifierGroups": [],
   "products": [
     {
-      "sku": "CMB-FAM-01",
-      "name": "Combo Familiar 8 (2 Pollos y Medio)",
-      "description": "20 presas de pollo asado al carbón con piel dorada crujiente, papas fritas familiares, menestra casera y ensalada fresca.",
-      "category": "Combos",
-      "basePrice": 22,
-      "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/promo-2x1-2pollos-mas-papas.webp",
-      "isKitchen": true,
-      "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
-      "recipes": [
-        {
-          "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 20
-        }
-      ]
-    },
-    {
       "sku": "CMB-BRO-01",
-      "name": "Combo 1 (Pollo y Medio + Cola 2L)",
-      "description": "12 presas de pollo asado o broaster acompañadas de papas fritas, menestra de la casa y gaseosa familiar de 2 Litros.",
-      "category": "Combos",
+      "name": "Combo 1 Broaster (12 Presas + Cola 2L)",
+      "description": "12 presas de pollo broaster crujiente acompañadas de papas fritas y cola familiar de 2 litros.",
+      "category": "Combos Broaster",
       "basePrice": 15,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-mas-medio-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -164,19 +63,15 @@
     },
     {
       "sku": "CMB-BRO-02",
-      "name": "Combo 2 (10 Presas + Cola 2L)",
-      "description": "10 presas de pollo crocante o asado servidas con doble porción de papas fritas y gaseosa familiar de 2 Litros.",
-      "category": "Combos",
+      "name": "Combo 2 Broaster (10 Presas + Cola 2L)",
+      "description": "10 presas de pollo broaster crocante servidas con papas fritas y cola familiar de 2 litros.",
+      "category": "Combos Broaster",
       "basePrice": 13,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-mas-medio-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -190,19 +85,15 @@
     },
     {
       "sku": "CMB-BRO-03",
-      "name": "Combo 3 (1 Pollo Completo + Cola 2L)",
-      "description": "8 presas de pollo asado al jugo tradicional con papas fritas, menestra casera y gaseosa familiar de 2 Litros.",
-      "category": "Combos",
+      "name": "Combo 3 Broaster (8 Presas + Cola 2L)",
+      "description": "8 presas de pollo broaster con papas fritas y cola familiar de 2 litros.",
+      "category": "Combos Broaster",
       "basePrice": 11,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -216,18 +107,15 @@
     },
     {
       "sku": "CMB-BRO-04",
-      "name": "Combo 4 (6 Presas + Cola 1L)",
-      "description": "Medio pollo más un cuarto (6 presas) acompañado de papas fritas doradas, menestra y gaseosa de 1 Litro.",
-      "category": "Combos",
+      "name": "Combo 4 Broaster (6 Presas + Cola 1L)",
+      "description": "6 presas de pollo broaster acompañadas de papas fritas y cola de 1 litro.",
+      "category": "Combos Broaster",
       "basePrice": 8,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/medio-mas-cuarto-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -241,18 +129,15 @@
     },
     {
       "sku": "CMB-BRO-05",
-      "name": "Combo 5 (Medio Pollo + Cola 1L)",
-      "description": "4 presas de pollo asado al carbón con papas fritas, menestra casera y gaseosa de 1 Litro.",
-      "category": "Combos",
+      "name": "Combo 5 Broaster (4 Presas + Cola 1L)",
+      "description": "4 presas de pollo broaster con papas fritas y cola de 1 litro.",
+      "category": "Combos Broaster",
       "basePrice": 6,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/medio-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -266,18 +151,15 @@
     },
     {
       "sku": "CMB-BRO-06",
-      "name": "Combo 6 (Cuarto de Pollo + Bebida)",
-      "description": "2 presas de pollo asado o broaster servidas con papas fritas crocantes y cola personal.",
-      "category": "Combos",
+      "name": "Combo 6 Broaster (2 Presas + Cola Personal)",
+      "description": "2 presas de pollo broaster servidas con papas fritas y cola personal plástica.",
+      "category": "Combos Broaster",
       "basePrice": 3,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/1-4-de-pollo-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -291,18 +173,15 @@
     },
     {
       "sku": "CMB-BRO-07",
-      "name": "Combo 7 (Octavo de Pollo + Bebida)",
-      "description": "1 presa de pollo dorado con papas fritas y bebida personal, ideal para un almuerzo rápido.",
-      "category": "Combos",
+      "name": "Combo 7 Broaster (1 Presa + Cola Personal)",
+      "description": "1 presa de pollo broaster con papas fritas y cola personal plástica.",
+      "category": "Combos Broaster",
       "basePrice": 2,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/papipollo-cola.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -315,42 +194,34 @@
       ]
     },
     {
-      "sku": "POL-PROMO-2X1",
-      "name": "Promoción 2x1 (2 Pollos Enteros + Papas)",
-      "description": "Super promo familiar de 2 pollos asados enteros (16 presas) servidos con abundante porción de papas fritas artesanales.",
-      "category": "Combos",
-      "basePrice": 20.5,
+      "sku": "CMB-FAM-01",
+      "name": "Combo 8 Broaster (20 Presas)",
+      "description": "20 presas de pollo broaster crujiente para compartir en familia.",
+      "category": "Combos Broaster",
+      "basePrice": 22,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/promo-2x1-2pollos-mas-papas.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 16
+          "quantityUsed": 20
         }
       ]
     },
     {
-      "sku": "POL-COMP-01",
-      "name": "Pollo Completo Tradicional",
-      "description": "Pollo entero asado a la brasa con el adobo secreto de La Granjita, acompañado de papas fritas, menestra de fréjol o lenteja y ensalada.",
-      "category": "Pollos y Medios",
-      "basePrice": 13,
+      "sku": "POL-COMP-VAC",
+      "name": "Pollo Vacío",
+      "description": "Pollo entero asado a la brasa (8 presas) sin acompañamientos.",
+      "category": "Pollos",
+      "basePrice": 10.5,
       "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-completo.webp",
+      "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-vacio.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -359,20 +230,88 @@
       ]
     },
     {
+      "sku": "POL-CON-PAPAS",
+      "name": "Pollo + Papas",
+      "description": "Pollo entero asado al carbón (8 presas) acompañado de porción de papas fritas.",
+      "category": "Pollos",
+      "basePrice": 11.5,
+      "taxRate": 0,
+      "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-mas-papas.webp",
+      "isKitchen": true,
+      "isActive": true,
+      "modifierGroups": [],
+      "recipes": [
+        {
+          "inventorySku": "INS-POLLO-OCT",
+          "quantityUsed": 8
+        }
+      ]
+    },
+    {
+      "sku": "POL-COMP-01",
+      "name": "Pollo Completo",
+      "description": "Pollo entero asado a la brasa (8 presas) acompañado de papas fritas, arroz, menestra y ensalada.",
+      "category": "Pollos",
+      "basePrice": 13,
+      "taxRate": 0,
+      "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-completo.webp",
+      "isKitchen": true,
+      "isActive": true,
+      "modifierGroups": [],
+      "recipes": [
+        {
+          "inventorySku": "INS-POLLO-OCT",
+          "quantityUsed": 8
+        }
+      ]
+    },
+    {
+      "sku": "POL-PROMO-2X1",
+      "name": "2x1 — 2 Pollos + Papas",
+      "description": "Promoción de 2 pollos asados enteros (16 presas) acompañados de papas fritas.",
+      "category": "Pollos",
+      "basePrice": 20.5,
+      "taxRate": 0,
+      "imageUrl": "/images/tenants/la-granjita/catalogo/promo-2x1-2pollos-mas-papas.webp",
+      "isKitchen": true,
+      "isActive": true,
+      "modifierGroups": [],
+      "recipes": [
+        {
+          "inventorySku": "INS-POLLO-OCT",
+          "quantityUsed": 16
+        }
+      ]
+    },
+    {
       "sku": "POL-SES-COMP",
-      "name": "Pollo y Medio Completo",
-      "description": "12 presas de pollo asado jugoso servido con abundante porción de papas fritas, menestra casera, arroz y ensalada.",
-      "category": "Pollos y Medios",
+      "name": "Pollo + 1/2 Completo",
+      "description": "12 presas de pollo asado servidas con papas fritas, arroz, menestra y ensalada.",
+      "category": "Pollos",
       "basePrice": 17.5,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-mas-medio-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
+      "recipes": [
+        {
+          "inventorySku": "INS-POLLO-OCT",
+          "quantityUsed": 12
+        }
+      ]
+    },
+    {
+      "sku": "POL-SES-PAPAS",
+      "name": "Pollo + 1/2 + Papas",
+      "description": "12 presas de pollo asado acompañadas de porción de papas fritas.",
+      "category": "Pollos",
+      "basePrice": 16,
+      "taxRate": 0,
+      "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-mas-medio-mas-papas.webp",
+      "isKitchen": true,
+      "isActive": true,
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -382,17 +321,15 @@
     },
     {
       "sku": "POL-SES-VAC",
-      "name": "Pollo y Medio Vacío (Solo Presas)",
-      "description": "12 presas de pollo asado tierno y sazonado al carbón, servidas solas sin guarniciones.",
-      "category": "Pollos y Medios",
+      "name": "Pollo + 1/2 Vacío",
+      "description": "12 presas de pollo asado al carbón sin acompañamientos.",
+      "category": "Pollos",
       "basePrice": 15.5,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-mas-medio-vacio.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -401,82 +338,52 @@
       ]
     },
     {
-      "sku": "POL-CON-PAPAS",
-      "name": "Pollo Entero con Papas Fritas",
-      "description": "Pollo completo asado al carbón (8 presas) servido exclusivamente con generosa porción de papas fritas artesanales.",
-      "category": "Pollos y Medios",
-      "basePrice": 11.5,
+      "sku": "MED-VAC-01",
+      "name": "Medio Vacío",
+      "description": "4 presas de pollo asado al carbón sin acompañamientos.",
+      "category": "Medios",
+      "basePrice": 5.5,
       "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-mas-papas.webp",
+      "imageUrl": "/images/tenants/la-granjita/catalogo/medio-vacio.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 8
+          "quantityUsed": 4
         }
       ]
     },
     {
-      "sku": "POL-SES-PAPAS",
-      "name": "Pollo y Medio con Papas Fritas",
-      "description": "12 presas de pollo asado acompañadas de gran porción de papas fritas crujientes.",
-      "category": "Pollos y Medios",
-      "basePrice": 16,
+      "sku": "MED-CON-PAPAS",
+      "name": "Medio + Papas",
+      "description": "4 presas de pollo asado servidas con porción de papas fritas.",
+      "category": "Medios",
+      "basePrice": 6.5,
       "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-mas-medio-mas-papas.webp",
+      "imageUrl": "/images/tenants/la-granjita/catalogo/medio-mas-papas.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 12
-        }
-      ]
-    },
-    {
-      "sku": "POL-COMP-VAC",
-      "name": "Pollo Completo Vacío (Solo Pollo)",
-      "description": "Pollo entero asado a la brasa (8 presas) sin guarniciones, puro sabor tradicional.",
-      "category": "Pollos y Medios",
-      "basePrice": 10.5,
-      "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/pollo-vacio.webp",
-      "isKitchen": true,
-      "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
-      "recipes": [
-        {
-          "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 8
+          "quantityUsed": 4
         }
       ]
     },
     {
       "sku": "MED-COMP-01",
-      "name": "Medio Pollo Completo",
-      "description": "4 presas de pollo asado al punto con papas fritas, menestra de fréjol casera, arroz y ensalada fresca.",
-      "category": "Pollos y Medios",
+      "name": "Medio Completo",
+      "description": "4 presas de pollo asado con papas fritas, arroz, menestra y ensalada.",
+      "category": "Medios",
       "basePrice": 7.5,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/medio-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -486,19 +393,33 @@
     },
     {
       "sku": "MED-CUAR-COMP",
-      "name": "Medio Pollo + Un Cuarto Completo",
-      "description": "6 presas de pollo asado acompañadas de papas fritas doradas, menestra tradicional, arroz caliente y ensalada.",
-      "category": "Pollos y Medios",
+      "name": "Medio + 1/4 Completo",
+      "description": "6 presas de pollo asado acompañadas de papas fritas, arroz, menestra y ensalada.",
+      "category": "Medios",
       "basePrice": 10,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/medio-mas-cuarto-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají",
-        "Bebidas Opcionales"
-      ],
+      "modifierGroups": [],
+      "recipes": [
+        {
+          "inventorySku": "INS-POLLO-OCT",
+          "quantityUsed": 6
+        }
+      ]
+    },
+    {
+      "sku": "MED-CUAR-PAPAS",
+      "name": "Medio + 1/4 + Papas",
+      "description": "6 presas de pollo asado acompañadas de porción de papas fritas.",
+      "category": "Medios",
+      "basePrice": 9,
+      "taxRate": 0,
+      "imageUrl": "/images/tenants/la-granjita/catalogo/medio-mas-cuarto-completo.webp",
+      "isKitchen": true,
+      "isActive": true,
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -508,152 +429,33 @@
     },
     {
       "sku": "MED-CUAR-VAC",
-      "name": "Medio Pollo + Un Cuarto Vacío",
-      "description": "6 presas de pollo asado al carbón servidas solas sin guarniciones.",
-      "category": "Pollos y Medios",
+      "name": "Medio + 1/4 Vacío",
+      "description": "6 presas de pollo asado al carbón sin acompañamientos.",
+      "category": "Medios",
       "basePrice": 7.5,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/medio-mas-cuarto-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
           "quantityUsed": 6
-        }
-      ]
-    },
-    {
-      "sku": "MED-CON-PAPAS",
-      "name": "Medio Pollo con Papas Fritas",
-      "description": "4 presas de pollo asado servidas con una crujiente porción de papas fritas.",
-      "category": "Pollos y Medios",
-      "basePrice": 6.5,
-      "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/medio-mas-papas.webp",
-      "isKitchen": true,
-      "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
-      "recipes": [
-        {
-          "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 4
-        }
-      ]
-    },
-    {
-      "sku": "MED-VAC-01",
-      "name": "Medio Pollo Vacío (Solo Pollo)",
-      "description": "4 presas de pollo asado tradicional sin acompañamientos.",
-      "category": "Pollos y Medios",
-      "basePrice": 5.5,
-      "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/medio-vacio.webp",
-      "isKitchen": true,
-      "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
-      "recipes": [
-        {
-          "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 4
-        }
-      ]
-    },
-    {
-      "sku": "MED-CUAR-PAPAS",
-      "name": "Medio Pollo + Un Cuarto con Papas",
-      "description": "6 presas de pollo asado acompañadas de porción generosa de papas fritas.",
-      "category": "Pollos y Medios",
-      "basePrice": 9,
-      "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/medio-mas-cuarto-completo.webp",
-      "isKitchen": true,
-      "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
-      "recipes": [
-        {
-          "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 6
-        }
-      ]
-    },
-    {
-      "sku": "IND-CUAR-COMP",
-      "name": "Cuarto de Pollo Completo (Mesa)",
-      "description": "2 presas de pollo asado con papas fritas artesanales, menestra de fréjol, arroz blanco, ensalada fresca y cola personal en botella de vidrio.",
-      "category": "Personales",
-      "basePrice": 3.75,
-      "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/1-4-de-pollo-completo.webp",
-      "isKitchen": true,
-      "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají"
-      ],
-      "recipes": [
-        {
-          "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 2
-        },
-        {
-          "inventorySku": "INS-BEB-COLA-PERS-VID",
-          "quantityUsed": 1
-        }
-      ]
-    },
-    {
-      "sku": "IND-CUAR-LLEVAR",
-      "name": "Cuarto de Pollo Completo Para Llevar",
-      "description": "2 presas de pollo asado en empaque térmico seguro con papas fritas, menestra, arroz, ají y cola personal PET.",
-      "category": "Personales",
-      "basePrice": 4,
-      "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/cuarto-pollo-llevar-completo.webp",
-      "isKitchen": true,
-      "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají"
-      ],
-      "recipes": [
-        {
-          "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 2
-        },
-        {
-          "inventorySku": "INS-CONT-TERM",
-          "quantityUsed": 1
-        },
-        {
-          "inventorySku": "INS-BEB-COLA-PERS-PET",
-          "quantityUsed": 1
         }
       ]
     },
     {
       "sku": "IND-OCT-COMP",
-      "name": "Octavo de Pollo Personal (Mesa)",
-      "description": "1 presa de pollo asado al jugo con papas fritas, menestra, arroz y cola personal en botella de vidrio.",
-      "category": "Personales",
+      "name": "1/8 Personal (Mesa)",
+      "description": "1 presa de pollo asado con papas fritas, arroz, menestra y cola personal en botella de vidrio.",
+      "category": "Personales Mesa",
       "basePrice": 2.5,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/1-8-personal.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -666,47 +468,38 @@
       ]
     },
     {
-      "sku": "IND-OCT-LLEVAR",
-      "name": "Octavo de Pollo Personal Para Llevar",
-      "description": "1 presa de pollo asado en empaque térmico con papas fritas, menestra, arroz y cola personal PET.",
-      "category": "Personales",
-      "basePrice": 2.75,
+      "sku": "IND-CUAR-COMP",
+      "name": "1/4 de Pollo Completo (Mesa)",
+      "description": "2 presas de pollo asado con papas fritas, arroz, menestra, ensalada y cola personal en botella de vidrio.",
+      "category": "Personales Mesa",
+      "basePrice": 3.75,
       "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/octavo-personal-llevar-completo.webp",
+      "imageUrl": "/images/tenants/la-granjita/catalogo/1-4-de-pollo-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Elección de Guarnición",
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
-          "quantityUsed": 1
+          "quantityUsed": 2
         },
         {
-          "inventorySku": "INS-CONT-TERM",
-          "quantityUsed": 1
-        },
-        {
-          "inventorySku": "INS-BEB-COLA-PERS-PET",
+          "inventorySku": "INS-BEB-COLA-PERS-VID",
           "quantityUsed": 1
         }
       ]
     },
     {
       "sku": "IND-PAP-COLA",
-      "name": "Papipollo Tradicional + Cola",
-      "description": "Presa de pollo asado servida sobre cama de papas fritas crujientes con salsa de tomate, mayonesa y cola personal de vidrio.",
-      "category": "Personales",
+      "name": "Papipollo + Cola",
+      "description": "1 presa de pollo asado con papas fritas y cola personal en botella de vidrio.",
+      "category": "Personales Mesa",
       "basePrice": 2.25,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/papipollo-cola.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -720,17 +513,15 @@
     },
     {
       "sku": "IND-PAP-SIN",
-      "name": "Papipollo Tradicional Sin Cola",
-      "description": "Presa de pollo asado sobre crujientes papas fritas recién preparadas con salsas caseras.",
-      "category": "Personales",
+      "name": "Papipollo Sin Cola",
+      "description": "1 presa de pollo asado sobre papas fritas.",
+      "category": "Personales Mesa",
       "basePrice": 2,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/papipollo-sin-cola.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -739,18 +530,56 @@
       ]
     },
     {
-      "sku": "IND-PAP-LLEVAR",
-      "name": "Papipollo Para Llevar + Cola PET",
-      "description": "Presa de pollo con papas fritas en contenedor térmico para llevar, salsas y cola personal PET.",
-      "category": "Personales",
-      "basePrice": 2.5,
+      "sku": "IND-SAL-COLA",
+      "name": "Salchipapa + Cola",
+      "description": "Papas fritas con salchicha y cola personal en botella de vidrio.",
+      "category": "Personales Mesa",
+      "basePrice": 1.75,
       "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/papipollo-llevar.webp",
+      "imageUrl": "/images/tenants/la-granjita/catalogo/salchipapa-cola.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
+      "recipes": [
+        {
+          "inventorySku": "INS-SALCHICHA",
+          "quantityUsed": 1
+        },
+        {
+          "inventorySku": "INS-BEB-COLA-PERS-VID",
+          "quantityUsed": 1
+        }
+      ]
+    },
+    {
+      "sku": "IND-SAL-SIN",
+      "name": "Salchipapa Sin Cola",
+      "description": "Papas fritas con salchicha.",
+      "category": "Personales Mesa",
+      "basePrice": 1.25,
+      "taxRate": 0,
+      "imageUrl": "/images/tenants/la-granjita/catalogo/salchipapa-sin-cola.webp",
+      "isKitchen": true,
+      "isActive": true,
+      "modifierGroups": [],
+      "recipes": [
+        {
+          "inventorySku": "INS-SALCHICHA",
+          "quantityUsed": 1
+        }
+      ]
+    },
+    {
+      "sku": "IND-OCT-LLEVAR",
+      "name": "1/8 Personal Llevar Completo",
+      "description": "1 presa de pollo asado en contenedor para llevar con papas fritas, arroz, menestra y cola personal plástica.",
+      "category": "Personales Para Llevar",
+      "basePrice": 2.75,
+      "taxRate": 0,
+      "imageUrl": "/images/tenants/la-granjita/catalogo/octavo-personal-llevar-completo.webp",
+      "isKitchen": true,
+      "isActive": true,
+      "modifierGroups": [],
       "recipes": [
         {
           "inventorySku": "INS-POLLO-OCT",
@@ -767,54 +596,62 @@
       ]
     },
     {
-      "sku": "IND-SAL-COLA",
-      "name": "Salchipapa Clásica + Cola",
-      "description": "Abundantes papas fritas con salchicha dorada cortada en rodajas, aderezos de la casa y cola personal de vidrio.",
-      "category": "Personales",
-      "basePrice": 1.75,
+      "sku": "IND-CUAR-LLEVAR",
+      "name": "1/4 Pollo Llevar Completo",
+      "description": "2 presas de pollo asado en contenedor para llevar con papas fritas, arroz, menestra y cola personal plástica.",
+      "category": "Personales Para Llevar",
+      "basePrice": 4,
       "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/salchipapa-cola.webp",
+      "imageUrl": "/images/tenants/la-granjita/catalogo/cuarto-pollo-llevar-completo.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
-          "inventorySku": "INS-SALCHICHA",
+          "inventorySku": "INS-POLLO-OCT",
+          "quantityUsed": 2
+        },
+        {
+          "inventorySku": "INS-CONT-TERM",
           "quantityUsed": 1
         },
         {
-          "inventorySku": "INS-BEB-COLA-PERS-VID",
+          "inventorySku": "INS-BEB-COLA-PERS-PET",
           "quantityUsed": 1
         }
       ]
     },
     {
-      "sku": "IND-SAL-SIN",
-      "name": "Salchipapa Clásica Sin Cola",
-      "description": "Papas fritas con salchicha frita en rodajas, mayonesa y salsa de tomate artesanal.",
-      "category": "Personales",
-      "basePrice": 1.25,
+      "sku": "IND-PAP-LLEVAR",
+      "name": "Papipollo Llevar",
+      "description": "1 presa de pollo con papas fritas en contenedor para llevar y cola personal plástica.",
+      "category": "Personales Para Llevar",
+      "basePrice": 2.5,
       "taxRate": 0,
-      "imageUrl": "/images/tenants/la-granjita/catalogo/salchipapa-sin-cola.webp",
+      "imageUrl": "/images/tenants/la-granjita/catalogo/papipollo-llevar.webp",
       "isKitchen": true,
       "isActive": true,
-      "modifierGroups": [
-        "Tipo de Ají"
-      ],
+      "modifierGroups": [],
       "recipes": [
         {
-          "inventorySku": "INS-SALCHICHA",
+          "inventorySku": "INS-POLLO-OCT",
+          "quantityUsed": 1
+        },
+        {
+          "inventorySku": "INS-CONT-TERM",
+          "quantityUsed": 1
+        },
+        {
+          "inventorySku": "INS-BEB-COLA-PERS-PET",
           "quantityUsed": 1
         }
       ]
     },
     {
       "sku": "POR-PAPA-REG",
-      "name": "Porción de Papas Fritas",
-      "description": "Papas seleccionadas cortadas y fritas al momento, sazonadas con sal marina.",
-      "category": "Porciones",
+      "name": "Papa Porción",
+      "description": "Porción de papas fritas recién preparadas.",
+      "category": "Extras",
       "basePrice": 1.5,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/papa-porcion.webp",
@@ -825,9 +662,9 @@
     },
     {
       "sku": "POR-PAPA-ECO",
-      "name": "Porción Económica de Papas Fritas",
-      "description": "Porción personal ligera de papas fritas recién salidas de sartén.",
-      "category": "Porciones",
+      "name": "Papas $1",
+      "description": "Porción económica de papas fritas.",
+      "category": "Extras",
       "basePrice": 1,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/papa-porcion.webp",
@@ -838,9 +675,9 @@
     },
     {
       "sku": "POR-ARROZ-REG",
-      "name": "Porción de Arroz Blanco",
-      "description": "Arroz blanco cocido en su punto, fresco y caliente.",
-      "category": "Porciones",
+      "name": "Arroz Porción",
+      "description": "Porción de arroz blanco caliente.",
+      "category": "Extras",
       "basePrice": 1.25,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/arroz-porcion.webp",
@@ -851,9 +688,9 @@
     },
     {
       "sku": "POR-ARROZ-ECO",
-      "name": "Porción Económica de Arroz Blanco",
-      "description": "Porción individual de arroz blanco.",
-      "category": "Porciones",
+      "name": "Arroz $1",
+      "description": "Porción económica de arroz blanco.",
+      "category": "Extras",
       "basePrice": 1,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/arroz-porcion.webp",
@@ -864,9 +701,9 @@
     },
     {
       "sku": "POR-MENEST-P",
-      "name": "Porción de Menestra Casera",
-      "description": "Menestra tradicional de fréjol o lenteja con refrito criollo.",
-      "category": "Porciones",
+      "name": "Menestra Porción",
+      "description": "Porción de menestra casera.",
+      "category": "Extras",
       "basePrice": 1.25,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/menestra-porcion-p.webp",
@@ -877,9 +714,9 @@
     },
     {
       "sku": "POR-MENEST-GRD",
-      "name": "Menestra Grande en Tarrina",
-      "description": "Tarrina grande de menestra de fréjol o lenteja, ideal para compartir en familia.",
-      "category": "Porciones",
+      "name": "Menestra Grande",
+      "description": "Porción grande de menestra casera en tarrina grande.",
+      "category": "Extras",
       "basePrice": 2.5,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/menestra-porcion-p.webp",
@@ -895,9 +732,9 @@
     },
     {
       "sku": "POR-CONSOME-MESA",
-      "name": "Consomé de Pollo Especial (Mesa)",
-      "description": "Caldo sustancioso de pollo con menudencias, especias finas y cilantro fresco servido caliente en plato sopero.",
-      "category": "Porciones",
+      "name": "Consomé Extra Mesa",
+      "description": "Consomé de pollo caliente servido en mesa.",
+      "category": "Extras",
       "basePrice": 1,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/consome-extra-mesa.webp",
@@ -908,9 +745,9 @@
     },
     {
       "sku": "POR-CONSOME-LLEVAR",
-      "name": "Consomé de Pollo Para Llevar",
-      "description": "Consomé de pollo caliente en tarrina hermética sellada para transporte seguro.",
-      "category": "Porciones",
+      "name": "Consomé Extra Llevar",
+      "description": "Consomé de pollo caliente en tarrina para llevar.",
+      "category": "Extras",
       "basePrice": 1.25,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/consome-extra-llevar.webp",
@@ -921,9 +758,9 @@
     },
     {
       "sku": "POR-ENSALADA",
-      "name": "Porción de Ensalada Fresca",
-      "description": "Ensalada criolla de lechuga, tomate riñón y cebolla con aderezo de limón y sal.",
-      "category": "Porciones",
+      "name": "Ensalada Extra",
+      "description": "Porción adicional de ensalada fresca.",
+      "category": "Extras",
       "basePrice": 1,
       "taxRate": 0,
       "imageUrl": "/images/tenants/la-granjita/catalogo/presa-vacia.webp",
@@ -934,8 +771,8 @@
     },
     {
       "sku": "EXT-PRESA-VAC",
-      "name": "Presa de Pollo Adicional",
-      "description": "1 presa suelta de pollo asado al carbón.",
+      "name": "Presa Vacía",
+      "description": "1 presa suelta de pollo asado sin acompañamientos.",
       "category": "Extras",
       "basePrice": 1.5,
       "taxRate": 0,
@@ -952,7 +789,7 @@
     },
     {
       "sku": "EXT-CUARTO-VAC",
-      "name": "Cuarto de Pollo Adicional (2 Presas)",
+      "name": "Cuarto Vacío",
       "description": "2 presas de pollo asado sin acompañamientos.",
       "category": "Extras",
       "basePrice": 2.75,
@@ -970,8 +807,8 @@
     },
     {
       "sku": "EXT-SALCHICHA",
-      "name": "Porción Extra de Salchicha Frita",
-      "description": "Salchicha frita en rodajas para complementar tu plato.",
+      "name": "Salchicha Extra",
+      "description": "Porción adicional de salchicha frita.",
       "category": "Extras",
       "basePrice": 0.25,
       "taxRate": 0,
@@ -988,8 +825,8 @@
     },
     {
       "sku": "EXT-HUEVO-FRITO",
-      "name": "Huevo Frito a la Minuta",
-      "description": "Huevo frito con yema tierna preparado al instante.",
+      "name": "Huevo",
+      "description": "Huevo frito adicional.",
       "category": "Extras",
       "basePrice": 0.25,
       "taxRate": 0,
@@ -1006,8 +843,8 @@
     },
     {
       "sku": "EXT-CONT-TERM",
-      "name": "Contenedor Térmico Adicional",
-      "description": "Envase térmico de grado alimenticio para transportar comida.",
+      "name": "Contenedor",
+      "description": "Contenedor plástico térmico adicional para llevar.",
       "category": "Extras",
       "basePrice": 0.25,
       "taxRate": 0,
@@ -1019,8 +856,8 @@
     },
     {
       "sku": "BEB-COLA-PERS",
-      "name": "Gaseosa Personal (300ml - 400ml)",
-      "description": "Bebida gaseosa helada (Coca-Cola, Fanta, Sprite o Fioravanti).",
+      "name": "Cola Personal",
+      "description": "Bebida gaseosa personal bien fría.",
       "category": "Bebidas",
       "basePrice": 0.5,
       "taxRate": 0,
@@ -1030,6 +867,10 @@
       "modifierGroups": [],
       "recipes": [
         {
+          "inventorySku": "INS-BEB-COLA-PERS-VID",
+          "quantityUsed": 1
+        },
+        {
           "inventorySku": "INS-BEB-COLA-PERS-PET",
           "quantityUsed": 1
         }
@@ -1037,8 +878,8 @@
     },
     {
       "sku": "BEB-COLA-MED",
-      "name": "Gaseosa Mediana (500ml)",
-      "description": "Bebida gaseosa mediana servida bien fría.",
+      "name": "Cola Mediana",
+      "description": "Bebida gaseosa mediana bien fría.",
       "category": "Bebidas",
       "basePrice": 0.75,
       "taxRate": 0,
@@ -1055,8 +896,8 @@
     },
     {
       "sku": "BEB-COLA-GRD",
-      "name": "Gaseosa Grande Familiar (2 Litros)",
-      "description": "Bebida gaseosa familiar de 2 Litros bien helada para toda la mesa.",
+      "name": "Cola Grande",
+      "description": "Bebida gaseosa grande bien fría.",
       "category": "Bebidas",
       "basePrice": 1.5,
       "taxRate": 0,
@@ -1066,15 +907,19 @@
       "modifierGroups": [],
       "recipes": [
         {
-          "inventorySku": "INS-BEB-COLA-2L",
+          "inventorySku": "INS-BEB-COLA-1L",
+          "quantityUsed": 1
+        },
+        {
+          "inventorySku": "INS-BEB-COLA-MED",
           "quantityUsed": 1
         }
       ]
     },
     {
       "sku": "BEB-COCA-1L",
-      "name": "Coca-Cola Original 1 Litro",
-      "description": "Botella de Coca-Cola Original de 1 Litro bien fría.",
+      "name": "Coca Litro",
+      "description": "Botella de Coca-Cola de 1 litro bien fría.",
       "category": "Bebidas",
       "basePrice": 1.75,
       "taxRate": 0,
@@ -1091,8 +936,8 @@
     },
     {
       "sku": "BEB-AGUA-SIN",
-      "name": "Agua Purificada Sin Gas (500ml)",
-      "description": "Agua purificada y fresca de vertiente natural.",
+      "name": "Agua",
+      "description": "Botella de agua purificada sin gas.",
       "category": "Bebidas",
       "basePrice": 0.5,
       "taxRate": 0,

@@ -40,7 +40,9 @@ public static partial class DatabaseSeeder
             ("INS-HUEVO", "Huevo Fresco de Granja", "UNIDAD", 360m, 60m, 0.125m),
             ("INS-AGUA", "Agua Purificada Personal", "UNIDAD", 150m, 30m, 0.25m),
             ("INS-TARRINA-GRANDE", "Tarrina Grande Térmica (TG)", "UNIDAD", 500m, 100m, 0.05m),
-            ("INS-PAPA-5KG", "Papas Seleccionadas (Bolsa 5kg)", "BOLSA", 50m, 10m, 3.50m)
+            ("INS-TARRINA-PEQ", "Tarrina Pequeña Térmica (TP)", "UNIDAD", 500m, 100m, 0.055m),
+            ("INS-BEB-COCAS", "Cocas (Insumo)", "UNIDAD", 14m, 6m, 1.14m),
+            ("INS-TE", "Té (Insumo)", "UNIDAD", 24m, 6m, 0.33m)
         };
 
         foreach (var branch in branches)
@@ -122,6 +124,10 @@ public static partial class DatabaseSeeder
 
         var categoriesByName = existingCategories.ToDictionary(c => c.Name, StringComparer.OrdinalIgnoreCase);
 
+        var corpusCategoryNames = new HashSet<string>(
+            corpus.Categories.Select(c => c.Name),
+            StringComparer.OrdinalIgnoreCase);
+
         foreach (var catSpec in corpus.Categories)
         {
             if (!categoriesByName.TryGetValue(catSpec.Name, out var existingCategory))
@@ -140,6 +146,15 @@ public static partial class DatabaseSeeder
             {
                 existingCategory.DisplayOrder = catSpec.DisplayOrder;
                 existingCategory.IsActive = catSpec.IsActive;
+            }
+        }
+
+        // Desactivar categorías obsoletas que ya no existen en el corpus
+        foreach (var existingCat in existingCategories)
+        {
+            if (!corpusCategoryNames.Contains(existingCat.Name) && existingCat.IsActive)
+            {
+                existingCat.IsActive = false;
             }
         }
         await context.SaveChangesAsync();
@@ -292,14 +307,14 @@ public static partial class DatabaseSeeder
             }
         }
 
-        // 5. Enlaces de Modificadores (ProductModifierGroup)
+        // 5. Enlaces de Modificadores (ProductModifierGroup) — sincronización y limpieza de enlaces obsoletos
         var productIds = productsBySku.Values.Select(p => p.Id).ToList();
         var existingModifierLinks = await context.ProductModifierGroups
             .Where(pmg => productIds.Contains(pmg.ProductId))
-            .Select(pmg => $"{pmg.ProductId}_{pmg.ModifierGroupId}")
             .ToListAsync();
 
-        var linkSet = new HashSet<string>(existingModifierLinks);
+        var existingLinksByKey = existingModifierLinks.ToDictionary(pmg => $"{pmg.ProductId}_{pmg.ModifierGroupId}");
+        var desiredLinkKeys = new HashSet<string>();
         var newModifierLinks = new List<ProductModifierGroup>();
 
         foreach (var prodSpec in corpus.Products)
@@ -311,23 +326,38 @@ public static partial class DatabaseSeeder
                     if (groupsByName.TryGetValue(groupName, out var modGroup))
                     {
                         var key = $"{product.Id}_{modGroup.Id}";
-                        if (!linkSet.Contains(key))
+                        desiredLinkKeys.Add(key);
+                        if (!existingLinksByKey.ContainsKey(key))
                         {
-                            newModifierLinks.Add(new ProductModifierGroup
+                            var newLink = new ProductModifierGroup
                             {
                                 ProductId = product.Id,
                                 ModifierGroupId = modGroup.Id
-                            });
-                            linkSet.Add(key);
+                            };
+                            newModifierLinks.Add(newLink);
+                            existingLinksByKey[key] = newLink;
                         }
                     }
                 }
             }
         }
 
+        var obsoleteModifierLinks = existingModifierLinks
+            .Where(pmg => !desiredLinkKeys.Contains($"{pmg.ProductId}_{pmg.ModifierGroupId}"))
+            .ToList();
+
+        if (obsoleteModifierLinks.Count > 0)
+        {
+            context.ProductModifierGroups.RemoveRange(obsoleteModifierLinks);
+        }
+
         if (newModifierLinks.Count > 0)
         {
             await context.ProductModifierGroups.AddRangeAsync(newModifierLinks);
+        }
+
+        if (obsoleteModifierLinks.Count > 0 || newModifierLinks.Count > 0)
+        {
             await context.SaveChangesAsync();
         }
 
@@ -347,6 +377,7 @@ public static partial class DatabaseSeeder
                 .ToListAsync();
 
             var recipeMap = existingRecipes.ToDictionary(pr => $"{pr.ProductId}_{pr.InventoryItemId}");
+            var desiredRecipeKeys = new HashSet<string>();
             var newRecipes = new List<ProductRecipe>();
 
             foreach (var prodSpec in corpus.Products)
@@ -358,6 +389,7 @@ public static partial class DatabaseSeeder
                         if (inventoryBySku.TryGetValue(recipeSpec.InventorySku, out var item))
                         {
                             var key = $"{product.Id}_{item.Id}";
+                            desiredRecipeKeys.Add(key);
                             if (recipeMap.TryGetValue(key, out var existingRec))
                             {
                                 existingRec.QuantityUsed = recipeSpec.QuantityUsed;
@@ -376,6 +408,15 @@ public static partial class DatabaseSeeder
                         }
                     }
                 }
+            }
+
+            var obsoleteRecipes = existingRecipes
+                .Where(pr => !desiredRecipeKeys.Contains($"{pr.ProductId}_{pr.InventoryItemId}"))
+                .ToList();
+
+            if (obsoleteRecipes.Count > 0)
+            {
+                context.ProductRecipes.RemoveRange(obsoleteRecipes);
             }
 
             if (newRecipes.Count > 0)
