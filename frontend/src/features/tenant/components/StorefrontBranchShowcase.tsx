@@ -6,6 +6,7 @@ import type { TenantStorefrontConfigDto, TenantBranchSummaryDto } from "@/shared
 import { useBranchesQuery } from "../hooks/useTenantQueries";
 import { getBranchOperatingStatus } from "@/shared/lib/schedule";
 import { useTenantRoutes } from "@/shared/lib/tenant-routing";
+import { useIsMounted } from "@/shared/hooks/useIsMounted";
 import { BranchMapViewer } from "./BranchMapViewer";
 
 interface StorefrontBranchShowcaseProps {
@@ -31,8 +32,9 @@ export function StorefrontBranchShowcase({ tenant }: StorefrontBranchShowcasePro
       : (tenant?.branches ?? []);
 
   const routes = useTenantRoutes(tenant?.slug);
+  const isMounted = useIsMounted();
   const [selectedBranchId, setSelectedBranchId] = useState<number | null>(null);
-  const [currentTime, setCurrentTime] = useState(() => new Date());
+  const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
 
   useEffect(() => {
     // Actualización regular cada 60 segundos para vigilar en vivo la apertura y cierre
@@ -53,12 +55,14 @@ export function StorefrontBranchShowcase({ tenant }: StorefrontBranchShowcasePro
   const branchDisplayName =
     activeBranch.name.replace(/^Matriz\s*/i, "").trim() || activeBranch.name;
 
-  // Evaluación dinámica del estado operativo
-  const opStatus = getBranchOperatingStatus(
-    activeBranch.openingTime,
-    activeBranch.closingTime,
-    currentTime
-  );
+  // Evaluación dinámica del estado operativo (solo tras hidratación en cliente)
+  const opStatus = isMounted
+    ? getBranchOperatingStatus(
+        activeBranch.openingTime,
+        activeBranch.closingTime,
+        currentTime
+      )
+    : null;
 
   // Coordenadas con fallback a Guamaní
   const lat = activeBranch.latitude || -0.33228;
@@ -121,6 +125,10 @@ export function StorefrontBranchShowcase({ tenant }: StorefrontBranchShowcasePro
                 <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-text-muted font-display shrink-0 mt-1">
                   Pausada Temporalmente
                 </span>
+              ) : !opStatus ? (
+                <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-text-muted font-display shrink-0 mt-1">
+                  Horario Regular
+                </span>
               ) : opStatus.isOpen ? (
                 opStatus.isClosingSoon ? (
                   <span className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 font-display shrink-0 mt-1">
@@ -163,7 +171,11 @@ export function StorefrontBranchShowcase({ tenant }: StorefrontBranchShowcasePro
                     {activeBranch.openingTime} - {activeBranch.closingTime}
                   </p>
                   <p className="text-[10px] sm:text-[11px] text-text-muted mt-0.5">
-                    {opStatus.isOpen ? "Lunes a domingo • En servicio" : opStatus.detailLabel}
+                    {!opStatus
+                      ? "Lunes a domingo"
+                      : opStatus.isOpen
+                        ? "Lunes a domingo • En servicio"
+                        : opStatus.detailLabel}
                   </p>
                 </div>
 
@@ -184,7 +196,11 @@ export function StorefrontBranchShowcase({ tenant }: StorefrontBranchShowcasePro
                     </p>
                   )}
                   <p className="text-[10px] sm:text-[11px] text-text-muted mt-0.5">
-                    {opStatus.isOpen ? "Línea activa" : "Recepción diferida"}
+                    {!opStatus
+                      ? "Atención en línea"
+                      : opStatus.isOpen
+                        ? "Línea activa"
+                        : "Recepción diferida"}
                   </p>
                 </div>
               </div>
@@ -206,7 +222,7 @@ export function StorefrontBranchShowcase({ tenant }: StorefrontBranchShowcasePro
               href={menuUrl}
               className="w-full sm:w-auto inline-flex items-center justify-center bg-surface-canvas hover:bg-surface-card-hover text-text-strong text-[11px] sm:text-xs font-bold font-display uppercase tracking-wider px-4 sm:px-6 py-2.5 sm:py-3.5 rounded-full shadow-2xs hover:shadow-xs transition-all active:scale-95 text-center"
             >
-              {opStatus.isOpen ? "Ver Menú & Ordenar" : "Ver Menú"}
+              {opStatus?.isOpen ? "Ver Menú & Ordenar" : "Ver Menú"}
             </Link>
           </div>
         </div>

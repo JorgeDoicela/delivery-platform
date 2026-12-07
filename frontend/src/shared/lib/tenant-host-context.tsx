@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext } from "react";
+import { useIsMounted } from "@/shared/hooks/useIsMounted";
 
 const TenantHostContext = createContext<string>("localhost");
 
@@ -16,7 +17,8 @@ export function TenantHostProvider({
 
 export function useTenantHost(): string {
   const serverHost = useContext(TenantHostContext);
-  if (typeof window !== "undefined") {
+  const isMounted = useIsMounted();
+  if (isMounted && typeof window !== "undefined") {
     return window.location.hostname;
   }
   return serverHost || "localhost";

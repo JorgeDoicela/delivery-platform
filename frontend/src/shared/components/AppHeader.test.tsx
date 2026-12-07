@@ -55,18 +55,20 @@ describe('AppHeader Component', () => {
     expect(html).toContain('Perfil de Usuario');
   });
 
-  it('applies visibility and scroll backdrop-blur classes based on props', () => {
+  it('applies visibility and solid scroll elevation classes based on props', () => {
     const visibleHtml = renderToString(
       <AppHeader isVisible={true} isScrolled={false} pinOnDesktop={false} />
     );
     expect(visibleHtml).toContain('translate-y-0');
-    expect(visibleHtml).not.toContain('backdrop-blur-md');
+    expect(visibleHtml).toContain('shadow-xs');
+    expect(visibleHtml).not.toContain('backdrop-blur');
 
     const scrolledHiddenHtml = renderToString(
       <AppHeader isVisible={false} isScrolled={true} pinOnDesktop={false} />
     );
     expect(scrolledHiddenHtml).toContain('-translate-y-full');
-    expect(scrolledHiddenHtml).toContain('backdrop-blur-md');
+    expect(scrolledHiddenHtml).toContain('shadow-sm');
+    expect(scrolledHiddenHtml).not.toContain('backdrop-blur');
 
     const desktopPinnedHtml = renderToString(
       <AppHeader isVisible={false} isScrolled={false} pinOnDesktop={true} />

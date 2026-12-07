@@ -175,7 +175,7 @@ export function StorefrontFooter() {
 
             {/* 3. Contacto directo a la derecha */}
             <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-4 sm:gap-x-5 gap-y-1 text-[11px] sm:text-xs text-text-muted shrink-0">
-              {tenant?.contactPhone && (
+              {isMounted && tenant?.contactPhone && (
                 <a
                   href={`tel:${tenant.contactPhone}`}
                   className="flex items-center gap-1.5 hover:text-brand-primary transition-colors"
@@ -187,7 +187,7 @@ export function StorefrontFooter() {
                   </span>
                 </a>
               )}
-              {tenant?.contactEmail && (
+              {isMounted && tenant?.contactEmail && (
                 <a
                   href={`mailto:${tenant.contactEmail}`}
                   className="flex items-center gap-1.5 hover:text-brand-primary transition-colors"

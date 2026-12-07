@@ -1,5 +1,6 @@
 export { CartButtonBadge } from "./components/CartButtonBadge";
 export { CartDrawer } from "./components/CartDrawer";
+export { FloatingCartBar } from "./components/FloatingCartBar";
 export { CartDrawerItem } from "./components/CartDrawerItem";
 export { CartDrawerSummary } from "./components/CartDrawerSummary";
 export { CartDrawerUtensils } from "./components/CartDrawerUtensils";

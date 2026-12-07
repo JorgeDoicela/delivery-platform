@@ -6,6 +6,7 @@ import { ChevronDown, MapPin, Check, Clock } from "lucide-react";
 import { useCartStore } from "@/features/cart";
 import type { TenantStorefrontConfigDto } from "@/shared/types/api";
 import { useTenantRoutes } from "@/shared/lib/tenant-routing";
+import { useIsMounted } from "@/shared/hooks/useIsMounted";
 
 interface TenantBranchSelectorProps {
   tenant?: TenantStorefrontConfigDto | null;
@@ -16,12 +17,14 @@ export function TenantBranchSelector({ tenant }: TenantBranchSelectorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const routes = useTenantRoutes(tenant?.slug);
 
+  const isMounted = useIsMounted();
   const cartBranchId = useCartStore((s) => s.branchId);
   const setBranch = useCartStore((s) => s.setBranch);
 
   const branches = tenant?.branches ?? [];
+  const effectiveBranchId = isMounted ? cartBranchId : null;
   const currentBranch =
-    branches.find((b) => b.id === cartBranchId) || branches[0];
+    branches.find((b) => b.id === effectiveBranchId) || branches[0];
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {

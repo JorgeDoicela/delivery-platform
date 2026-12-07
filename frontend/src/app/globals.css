@@ -379,3 +379,28 @@ select:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--text-strong);
   caret-color: var(--text-strong);
 }
+
+/* Efecto cinematográfico Ken Burns (acercamiento y alejamiento automático en Hero) */
+@keyframes hero-kenburns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.2%, -0.6%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-kenburns {
+  animation: hero-kenburns 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-kenburns {
+    animation: none;
+    transform: none;
+  }
+}

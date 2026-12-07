@@ -45,6 +45,7 @@ export function CatalogHero({ tenant: tenantProp }: CatalogHeroProps = {}) {
   const handlePointerDown = (e: React.PointerEvent) => {
     if (slides.length <= 1) return;
     if (e.button !== 0) return; // Solo clic principal o touch
+    setIsPaused(true);
     pointerStartX.current = e.clientX;
     pointerStartY.current = e.clientY;
     isDragging.current = false;
@@ -74,6 +75,7 @@ export function CatalogHero({ tenant: tenantProp }: CatalogHeroProps = {}) {
 
     pointerStartX.current = null;
     pointerStartY.current = null;
+    setIsPaused(false);
     setTimeout(() => {
       isDragging.current = false;
     }, 50);
@@ -83,6 +85,7 @@ export function CatalogHero({ tenant: tenantProp }: CatalogHeroProps = {}) {
     pointerStartX.current = null;
     pointerStartY.current = null;
     isDragging.current = false;
+    setIsPaused(false);
   };
 
   const handleSelectSlide = (idx: number) => {
@@ -93,15 +96,13 @@ export function CatalogHero({ tenant: tenantProp }: CatalogHeroProps = {}) {
     if (isPaused || slides.length <= 1) return;
     const timer = setInterval(() => {
       handleNext();
-    }, 6500);
+    }, 4500);
 
     return () => clearInterval(timer);
   }, [isPaused, handleNext, slides.length]);
 
   return (
     <section
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

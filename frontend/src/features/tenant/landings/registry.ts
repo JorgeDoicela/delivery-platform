@@ -44,10 +44,12 @@ export const TEMPLATE_LANDINGS: Readonly<Record<string, TenantLandingComponent>>
 
 /**
  * Landings 100% a medida por código asociadas al slug de un comercio.
- * Ejemplo:
- *   "la-granjita": createLazyLanding(() => import("./custom/la-granjita/LaGranjitaLanding")),
  */
-export const CUSTOM_TENANT_LANDINGS: Readonly<Record<string, TenantLandingComponent>> = {};
+export const CUSTOM_TENANT_LANDINGS: Readonly<Record<string, TenantLandingComponent>> = {
+  "la-granjita": createLazyLanding(
+    () => import("./custom/la-granjita/LaGranjitaLanding")
+  ),
+};
 
 /**
  * Landings 100% a medida por código asociadas a una sucursal específica de un comercio.

@@ -5,11 +5,14 @@ import { ArrowDownToLine, Share, PlusSquare, X, Smartphone, CheckCircle2 } from 
 import { usePwaInstall } from "../hooks/usePwaInstall";
 import { useCurrentTenantQuery } from "../hooks/useTenantQueries";
 import { useCartStore } from "@/features/cart";
+import { useIsMounted } from "@/shared/hooks/useIsMounted";
 
 export function FloatingPwaInstallButton() {
+  const isMounted = useIsMounted();
   const { isInstalled, isIos, hasPrompt, triggerInstall } = usePwaInstall();
   const { data: tenant } = useCurrentTenantQuery();
-  const selectedBranchId = useCartStore((s) => s.branchId);
+  const rawSelectedBranchId = useCartStore((s) => s.branchId);
+  const selectedBranchId = isMounted ? rawSelectedBranchId : null;
   const [showIosModal, setShowIosModal] = useState(false);
   const [isSuccessFeedback, setIsSuccessFeedback] = useState(false);
 

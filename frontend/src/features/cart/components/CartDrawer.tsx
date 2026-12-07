@@ -9,22 +9,25 @@ import { ScrollArea } from "@/shared/components";
 import { CartEmptyState } from "./CartEmptyState";
 import { CartDrawerItem } from "./CartDrawerItem";
 import { CartDrawerCoupon } from "./CartDrawerCoupon";
-import { CartDrawerUtensils } from "./CartDrawerUtensils";
 import { CartDrawerSummary } from "./CartDrawerSummary";
 
 export function CartDrawer() {
   const isCartOpen = useCartStore((s) => s.isCartOpen);
   const closeCart = useCartStore((s) => s.closeCart);
   const items = useCartStore((s) => s.items);
+  const branchId = useCartStore((s) => s.branchId);
   const branchName = useCartStore((s) => s.branchName);
   const tenantSlug = useCartStore((s) => s.tenantSlug);
 
   const { data: tenant } = useCurrentTenantQuery(tenantSlug);
 
-  // Obtener sucursal activa y sus horarios reales
-  const activeBranch = tenant?.branches?.find(
-    (b) => b.name.toLowerCase() === branchName?.toLowerCase()
-  ) || tenant?.branches?.[0];
+  // Obtener sucursal activa priorizando branchId (clave estable en comercios multi-sucursal)
+  const activeBranch =
+    tenant?.branches?.find((b) => branchId !== null && b.id === branchId) ||
+    tenant?.branches?.find(
+      (b) => b.name.toLowerCase() === branchName?.toLowerCase()
+    ) ||
+    tenant?.branches?.[0];
 
   const openingTime = activeBranch?.openingTime || "10:30";
   const closingTime = activeBranch?.closingTime || "21:30";
@@ -167,11 +170,6 @@ export function CartDrawer() {
                     <CartDrawerItem key={item.cartItemId} item={item} />
                   ))}
                 </div>
-
-                {/* Sección de Utensilios y Cortesía */}
-                <div className="pt-2">
-                  <CartDrawerUtensils />
-                </div>
               </ScrollArea>
 
               {/* 3. Resumen y Botón de Checkout Sticky */}
@@ -179,7 +177,11 @@ export function CartDrawer() {
                 className="px-5 sm:px-8 pb-6 pt-2 border-t border-surface-border bg-surface-canvas shrink-0"
                 style={{ paddingBottom: "max(1.5rem, env(safe-area-inset-bottom))" }}
               >
-                <CartDrawerSummary />
+                <CartDrawerSummary
+                  enableDelivery={tenant?.enableDelivery ?? true}
+                  enableTakeout={tenant?.enableTakeout ?? true}
+                  branchDeliveryFee={activeBranch?.baseDeliveryFeeOverride ?? tenant?.baseDeliveryFee}
+                />
               </div>
             </div>
           )}

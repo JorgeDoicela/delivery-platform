@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { StorefrontHeader } from "./components/StorefrontHeader";
 import { StorefrontFooter } from "./components/StorefrontFooter";
 import { MobileBottomNav } from "./components/MobileBottomNav";
-import { CartDrawer } from "@/features/cart";
+import { CartDrawer, FloatingCartBar } from "@/features/cart";
 import { FloatingStorefrontActions } from "@/features/tenant";
 import { TenantHostProvider } from "@/shared/lib/tenant-host-context";
 
@@ -46,10 +46,17 @@ export default function StorefrontLayout({
         </ServerTenantHostWrapper>
       </Suspense>
       <Suspense fallback={null}>
-        <CartDrawer />
+        <ServerTenantHostWrapper>
+          <CartDrawer />
+        </ServerTenantHostWrapper>
       </Suspense>
       <Suspense fallback={null}>
-        <FloatingStorefrontActions />
+        <FloatingCartBar />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ServerTenantHostWrapper>
+          <FloatingStorefrontActions />
+        </ServerTenantHostWrapper>
       </Suspense>
     </div>
   );

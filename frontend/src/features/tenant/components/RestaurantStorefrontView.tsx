@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useCurrentTenantQuery } from "@/features/tenant";
 import { useTenantStore } from "@/features/tenant/store/useTenantStore";
 import { useCartStore } from "@/features/cart";
+import { useIsMounted } from "@/shared/hooks/useIsMounted";
 import {
   normalizeBranchKey,
   resolveTenantLanding,
@@ -65,7 +66,9 @@ export function RestaurantStorefrontView({
 }: RestaurantStorefrontViewProps) {
   const setTenantSlug = useTenantStore((s) => s.setTenantSlug);
   const currentSlug = useTenantStore((s) => s.tenantSlug);
-  const selectedBranchId = useCartStore((s) => s.branchId);
+  const isMounted = useIsMounted();
+  const rawSelectedBranchId = useCartStore((s) => s.branchId);
+  const selectedBranchId = isMounted ? rawSelectedBranchId : null;
 
   useEffect(() => {
     if (initialSlug && initialSlug !== currentSlug) {

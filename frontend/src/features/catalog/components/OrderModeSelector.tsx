@@ -4,9 +4,12 @@ import React from "react";
 import { Motorbike, Building2, ArrowRight } from "lucide-react";
 import { useCartStore } from "@/features/cart";
 import { useCurrentTenantQuery } from "@/features/tenant";
+import { useIsMounted } from "@/shared/hooks/useIsMounted";
 
 export function OrderModeSelector() {
-  const deliveryType = useCartStore((s) => s.deliveryType);
+  const isMounted = useIsMounted();
+  const rawDeliveryType = useCartStore((s) => s.deliveryType);
+  const deliveryType = isMounted ? rawDeliveryType : "delivery";
   const setDeliveryType = useCartStore((s) => s.setDeliveryType);
   const { data: tenant } = useCurrentTenantQuery();
 

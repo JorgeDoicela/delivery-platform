@@ -151,7 +151,7 @@ export interface AppHeaderProps {
   children?: React.ReactNode;
   /** Visibilidad manual o gobernada por useSmartScrollHeader */
   isVisible?: boolean;
-  /** Si la página tiene scroll acumulado para activar efecto vidrio esmerilado */
+  /** Si la página tiene scroll acumulado para reforzar la sombra de elevación */
   isScrolled?: boolean;
   /** Si en pantallas de escritorio (md+) debe permanecer siempre fija aunque en móvil se oculte al scrollear */
   pinOnDesktop?: boolean;
@@ -185,7 +185,7 @@ export function AppHeader({
       ? '-translate-y-full opacity-0 pointer-events-none md:translate-y-0 md:opacity-100 md:pointer-events-auto'
       : '-translate-y-full opacity-0 pointer-events-none';
 
-  const blurClass = isScrolled ? 'bg-surface-card/95 backdrop-blur-md' : '';
+  const scrollElevationClass = isScrolled ? 'shadow-sm' : 'shadow-xs';
 
   const maxWidthClass =
     maxWidth === 'full'
@@ -199,7 +199,7 @@ export function AppHeader({
   return (
     <header
       onFocus={onFocus}
-      className={`sticky top-0 z-40 bg-surface-card border-b border-surface-border shrink-0 shadow-xs transition-all duration-300 ease-in-out will-change-transform ${visibilityClass} ${blurClass} ${className}`}
+      className={`sticky top-0 z-40 bg-surface-card border-b border-surface-border shrink-0 transition-all duration-300 ease-in-out will-change-transform ${visibilityClass} ${scrollElevationClass} ${className}`}
     >
       <div
         className={`${maxWidthClass} px-2.5 sm:px-6 lg:px-8 h-14 sm:h-[70px] flex items-center justify-between gap-2 sm:gap-6 ${innerClassName}`}

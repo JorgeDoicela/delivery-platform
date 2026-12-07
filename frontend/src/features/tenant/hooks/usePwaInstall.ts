@@ -107,11 +107,18 @@ export function usePwaInstall(): UsePwaInstallReturn {
   );
 
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isIos] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    const ua = window.navigator.userAgent?.toLowerCase() || "";
-    return /iphone|ipad|ipod/.test(ua);
-  });
+
+  const isSupported = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
+  const isIos = useSyncExternalStore(
+    () => () => {},
+    () => /iphone|ipad|ipod/.test(window.navigator.userAgent?.toLowerCase() || ""),
+    () => false
+  );
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -155,7 +162,7 @@ export function usePwaInstall(): UsePwaInstallReturn {
   }, [deferredPrompt]);
 
   return {
-    isSupported: typeof window !== "undefined",
+    isSupported,
     isInstalled,
     isIos,
     hasPrompt: deferredPrompt !== null,
