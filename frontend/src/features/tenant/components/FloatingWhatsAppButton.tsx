@@ -5,9 +5,27 @@ import { usePathname } from "next/navigation";
 import { useCurrentTenantQuery } from "../hooks/useTenantQueries";
 import { WhatsAppIcon } from "@/shared/components/WhatsAppIcon";
 
+export function formatWhatsAppBrandName(
+  name?: string | null,
+  tagline?: string | null
+): string {
+  const cleanName = name?.trim() || "Restaurante";
+  const cleanTagline = tagline?.trim();
+  if (
+    cleanTagline &&
+    !/[&,|]/.test(cleanTagline) &&
+    cleanTagline.split(/\s+/).length <= 2 &&
+    !cleanName.toLowerCase().includes(cleanTagline.toLowerCase())
+  ) {
+    return `${cleanTagline} ${cleanName}`;
+  }
+  return cleanName;
+}
+
 export function buildWhatsAppUrl(
   phone?: string | null,
-  brandName?: string | null
+  brandName?: string | null,
+  tagline?: string | null
 ): string | null {
   if (!phone) return null;
   let digits = phone.replace(/\D/g, "");
@@ -17,7 +35,8 @@ export function buildWhatsAppUrl(
   } else if (!digits.startsWith("593") && digits.length === 9) {
     digits = "593" + digits;
   }
-  const text = `¡Hola ${brandName || "Restaurante"}! Deseo consultar el menú y realizar un pedido.`;
+  const displayName = formatWhatsAppBrandName(brandName, tagline);
+  const text = `¡Hola ${displayName}! Vengo desde su página web y tengo una consulta sobre un pedido.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
@@ -32,11 +51,11 @@ export function FloatingWhatsAppButton({ isEmbedded = false }: FloatingWhatsAppB
   const isAuthRoute = /(?:^|\/)(login|registro|register|auth)(?:\/|$)/i.test(pathname);
 
   const phone = tenant?.contactPhone || tenant?.branches?.[0]?.phone;
-  const brandName = tenant?.name || "el restaurante";
+  const displayName = formatWhatsAppBrandName(tenant?.name, tenant?.tagline);
 
   const whatsappHref = useMemo(
-    () => buildWhatsAppUrl(phone, brandName),
-    [phone, brandName]
+    () => buildWhatsAppUrl(phone, tenant?.name, tenant?.tagline),
+    [phone, tenant?.name, tenant?.tagline]
   );
 
   if (!whatsappHref || isAuthRoute) return null;
@@ -46,8 +65,8 @@ export function FloatingWhatsAppButton({ isEmbedded = false }: FloatingWhatsAppB
       href={whatsappHref}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`Chatear por WhatsApp con ${brandName}`}
-      title={`Chatear por WhatsApp con ${brandName}`}
+      aria-label={`Chatear por WhatsApp con ${displayName}`}
+      title={`Chatear por WhatsApp con ${displayName}`}
       className="group flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-full shadow-lg hover:shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 focus:outline-hidden focus:ring-4 focus:ring-[#25D366]/40 cursor-pointer shrink-0"
     >
       <WhatsAppIcon className="w-6 h-6 sm:w-7 sm:h-7" />
