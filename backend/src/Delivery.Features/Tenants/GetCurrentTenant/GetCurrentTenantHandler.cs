@@ -43,7 +43,8 @@ public sealed record TenantBranchSummaryDto(
     DriverDispatchMode? DriverDispatchModeOverride = null,
     DriverDispatchMode EffectiveDriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
     bool? AllowDirectCounterDeliveryDispatchOverride = null,
-    bool AllowDirectCounterDeliveryDispatch = true
+    bool AllowDirectCounterDeliveryDispatch = true,
+    List<TenantSocialLink>? SocialLinks = null
 );
 
 public sealed record TenantStorefrontConfigDto(
@@ -90,7 +91,8 @@ public sealed record TenantStorefrontConfigDto(
     decimal? FreeDeliveryMinOrderAmount = null,
     List<PaymentQrDto>? PaymentQrCodes = null,
     DriverDispatchMode DriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
-    bool AllowDirectCounterDeliveryDispatch = true
+    bool AllowDirectCounterDeliveryDispatch = true,
+    List<TenantSocialLink>? SocialLinks = null
 );
 
 public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Result<TenantStorefrontConfigDto>>
@@ -171,8 +173,17 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
                 b.DriverDispatchModeOverride,
                 KitchenWorkflowPolicy.ResolveDriverDispatchMode(tenantDriverDispatchMode, b.DriverDispatchModeOverride),
                 b.AllowDirectCounterDeliveryDispatchOverride,
-                KitchenWorkflowPolicy.ResolveDirectCounterDeliveryDispatch(tenantAllowDirectDelivery, b.AllowDirectCounterDeliveryDispatchOverride)
+                KitchenWorkflowPolicy.ResolveDirectCounterDeliveryDispatch(tenantAllowDirectDelivery, b.AllowDirectCounterDeliveryDispatchOverride),
+                b.SocialLinksOverrideJson is not null
+                    ? DeserializeList<TenantSocialLink>(b.SocialLinksOverrideJson)
+                        .Where(s => s.IsActive && !string.IsNullOrWhiteSpace(s.Url))
+                        .ToList()
+                    : null
             ))
+            .ToList();
+
+        var tenantSocialLinks = DeserializeList<TenantSocialLink>(settings?.SocialLinksJson)
+            .Where(s => s.IsActive && !string.IsNullOrWhiteSpace(s.Url))
             .ToList();
 
         var paymentQrCodes = await _context.TenantPaymentQrs
@@ -243,7 +254,8 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
             settings?.FreeDeliveryMinOrderAmount,
             paymentQrCodes,
             tenantDriverDispatchMode,
-            tenantAllowDirectDelivery
+            tenantAllowDirectDelivery,
+            tenantSocialLinks
         );
 
         return Result.Success(dto);

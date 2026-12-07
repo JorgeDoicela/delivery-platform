@@ -460,6 +460,7 @@ Almacena parametros tecnicos, fiscales, financieros, tarifarios y personalizacio
 | `QuickLinksEnabled`| `boolean` | NO | Default: `true` | Muestra barra de accesos rapidos operacionales |
 | `HeroSlidesJson` | `text` | NO | Default: `'[]'` | Coleccion JSON de diapositivas promocionales hero |
 | `PromotionalBannersJson`| `text` | NO | Default: `'[]'` | Coleccion JSON de banners de ofertas intermedias |
+| `SocialLinksJson` | `text` | NO | Default: `'[]'` | Coleccion JSON de redes sociales oficiales del tenant (sobrescribible por sucursal via `Branches.SocialLinksOverrideJson`) |
 | `TermsAndConditionsMarkdown` | `text` | SI | - | Contenido completo de terminos y condiciones |
 | `PrivacyPolicyMarkdown` | `text` | SI | - | Contenido completo de politica de privacidad |
 

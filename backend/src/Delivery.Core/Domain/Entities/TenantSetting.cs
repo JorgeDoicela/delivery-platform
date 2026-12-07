@@ -77,6 +77,7 @@ public class TenantSetting : IMustHaveTenant
     public bool QuickLinksEnabled { get; set; } = true;
     public string HeroSlidesJson { get; set; } = "[]";
     public string PromotionalBannersJson { get; set; } = "[]";
+    public string SocialLinksJson { get; set; } = "[]";
 
     // Textos Legales y Políticas por Tenant
     public string? TermsAndConditionsMarkdown { get; set; }

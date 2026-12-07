@@ -1,4 +1,5 @@
 using Delivery.Core.Domain.Enums;
+using Delivery.Core.Domain.ValueObjects;
 
 namespace Delivery.Features.Branches.UpdateBranchOperatingHours;
 
@@ -15,7 +16,9 @@ public sealed record UpdateBranchOperatingHoursCommand(
     decimal? BaseDeliveryFeeOverride = null,
     bool ApplyDeliveryFeeOverride = false,
     DriverDispatchMode? DriverDispatchModeOverride = null,
-    bool? AllowDirectCounterDeliveryDispatchOverride = null
+    bool? AllowDirectCounterDeliveryDispatchOverride = null,
+    List<TenantSocialLink>? SocialLinksOverride = null,
+    bool ApplySocialLinksOverride = false
 );
 
 public sealed record UpdateBranchOperatingHoursResponse(
@@ -35,5 +38,6 @@ public sealed record UpdateBranchOperatingHoursResponse(
     DriverDispatchMode? DriverDispatchModeOverride = null,
     DriverDispatchMode EffectiveDriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
     bool? AllowDirectCounterDeliveryDispatchOverride = null,
-    bool AllowDirectCounterDeliveryDispatch = true
+    bool AllowDirectCounterDeliveryDispatch = true,
+    List<TenantSocialLink>? SocialLinks = null
 );

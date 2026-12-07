@@ -237,4 +237,71 @@ public class TenantStorefrontHandlersTests
         var publicResult = await publicHandler.Handle(new GetPublicTenantsQuery());
         publicResult.Value.Tenants.Should().HaveCount(2);
     }
+
+    [Fact]
+    public async Task LaGranjitaSeed_ShouldExposeOfficialSocialLinks_AndSupportBranchOverride()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        await using var setupCtx = new AppDbContext(CreateOptions(dbName));
+        await DatabaseSeeder.SeedAsync(setupCtx);
+
+        var granjita = await setupCtx.Tenants.IgnoreQueryFilters()
+            .Include(t => t.Settings)
+            .Include(t => t.Branches)
+            .FirstAsync(t => t.Slug == "la-granjita");
+
+        granjita.Settings.Should().NotBeNull();
+        granjita.Settings!.SocialLinksJson.Should().Contain("tiktok");
+
+        var branch = granjita.Branches.First();
+
+        await using (var queryCtx = new AppDbContext(CreateOptions(dbName)))
+        {
+            var handler = new GetCurrentTenantHandler(queryCtx, new FakeTenantContext { TenantId = granjita.Id });
+            var res = await handler.Handle(new GetCurrentTenantQuery());
+            res.IsSuccess.Should().BeTrue();
+            res.Value.SocialLinks.Should().NotBeNull();
+            res.Value.SocialLinks!.Select(s => s.Platform).Should().ContainInOrder("tiktok", "facebook", "instagram");
+            res.Value.SocialLinks.Should().Contain(s => s.Url == "https://www.tiktok.com/@asaderolagranjitaecuador?_r=1&_t=ZS-9C1ZIx3Pw8r");
+            res.Value.SocialLinks.Should().Contain(s => s.Url == "https://www.facebook.com/share/1ETj8zvrih/");
+            res.Value.SocialLinks.Should().Contain(s => s.Url == "https://www.instagram.com/asaderolagranjita?gwpx=cDcxd2xiazUwcmoz");
+            res.Value.Branches.First().SocialLinks.Should().BeNull();
+        }
+
+        await using (var updateCtx = new AppDbContext(CreateOptions(dbName), new FakeTenantContext { TenantId = granjita.Id }))
+        {
+            var branchHandler = new Delivery.Features.Branches.UpdateBranchOperatingHours.UpdateBranchOperatingHoursHandler(
+                updateCtx,
+                new Delivery.Features.Branches.UpdateBranchOperatingHours.UpdateBranchOperatingHoursValidator());
+
+            var updateCmd = new Delivery.Features.Branches.UpdateBranchOperatingHours.UpdateBranchOperatingHoursCommand(
+                BranchId: branch.Id,
+                OpeningTime: branch.OpeningTime,
+                ClosingTime: branch.ClosingTime,
+                SocialLinksOverride: new List<Delivery.Core.Domain.ValueObjects.TenantSocialLink>
+                {
+                    new()
+                    {
+                        Platform = "instagram",
+                        Url = "https://www.instagram.com/granjita.guamani",
+                        Label = "Instagram Guamaní",
+                        Handle = "@granjita.guamani",
+                        IsActive = true
+                    }
+                },
+                ApplySocialLinksOverride: true);
+
+            var updateRes = await branchHandler.Handle(updateCmd);
+            updateRes.IsSuccess.Should().BeTrue();
+            updateRes.Value.SocialLinks.Should().ContainSingle(s => s.Handle == "@granjita.guamani");
+        }
+
+        await using (var verifyCtx = new AppDbContext(CreateOptions(dbName)))
+        {
+            var handler = new GetCurrentTenantHandler(verifyCtx, new FakeTenantContext { TenantId = granjita.Id });
+            var res = await handler.Handle(new GetCurrentTenantQuery());
+            res.IsSuccess.Should().BeTrue();
+            res.Value.Branches.First().SocialLinks.Should().ContainSingle(s => s.Url == "https://www.instagram.com/granjita.guamani");
+        }
+    }
 }

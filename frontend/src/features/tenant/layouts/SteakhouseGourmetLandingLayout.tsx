@@ -16,11 +16,13 @@ import {
   OrderModeSelector,
   CatalogSection,
 } from "@/features/catalog";
+import { StorefrontSocialSection } from "@/features/tenant";
 import type { TenantLandingProps } from "@/features/tenant/landings/types";
 import { useTenantRoutes } from "@/shared/lib/tenant-routing";
 
 export function SteakhouseGourmetLandingLayout({
   tenant,
+  activeBranch,
 }: TenantLandingProps) {
   const routes = useTenantRoutes(tenant?.slug);
   const slides = tenant?.heroSlides ?? [];
@@ -170,7 +172,14 @@ export function SteakhouseGourmetLandingLayout({
           </div>
         </section>
 
-        {/* 5. Pie de Página Gourmet / Franquicia */}
+        {/* 5. Redes Sociales Oficiales */}
+        <StorefrontSocialSection
+          tenant={tenant}
+          activeBranch={activeBranch}
+          variant="dark"
+        />
+
+        {/* 6. Pie de Página Gourmet / Franquicia */}
         <div className="bg-neutral-900 border border-neutral-800 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-emerald-950 border border-emerald-500/30 flex items-center justify-center text-emerald-400">

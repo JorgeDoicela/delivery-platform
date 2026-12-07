@@ -18,6 +18,12 @@ public static class UpdateBranchOperatingHoursErrors
 
 public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOperatingHoursCommand, Result<UpdateBranchOperatingHoursResponse>>
 {
+    private static readonly System.Text.Json.JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+    };
+
     private readonly AppDbContext _context;
     private readonly IValidator<UpdateBranchOperatingHoursCommand> _validator;
 
@@ -107,6 +113,31 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
             branch.BaseDeliveryFeeOverride = Math.Round(command.BaseDeliveryFeeOverride.Value, 2, MidpointRounding.AwayFromZero);
         }
 
+        if (command.ApplySocialLinksOverride)
+        {
+            if (command.SocialLinksOverride is null)
+            {
+                branch.SocialLinksOverrideJson = null;
+            }
+            else
+            {
+                var normalizedBranchSocial = command.SocialLinksOverride
+                    .Where(s => s is not null && !string.IsNullOrWhiteSpace(s.Platform) && !string.IsNullOrWhiteSpace(s.Url))
+                    .Select(s => new Delivery.Core.Domain.ValueObjects.TenantSocialLink
+                    {
+                        Platform = s.Platform.Trim().ToLowerInvariant(),
+                        Url = s.Url.Trim(),
+                        Label = string.IsNullOrWhiteSpace(s.Label) ? null : s.Label.Trim(),
+                        Handle = string.IsNullOrWhiteSpace(s.Handle) ? null : s.Handle.Trim(),
+                        IsActive = s.IsActive
+                    })
+                    .ToList();
+                branch.SocialLinksOverrideJson = System.Text.Json.JsonSerializer.Serialize(
+                    normalizedBranchSocial,
+                    JsonOptions);
+            }
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
 
         var tenantWorkflow = branch.TenantId != Guid.Empty
@@ -143,6 +174,12 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
         );
         var effectiveDeliveryFee = branch.BaseDeliveryFeeOverride ?? tenantWorkflow?.BaseDeliveryFee ?? 1.50m;
 
+        var branchSocialLinks = branch.SocialLinksOverrideJson is not null
+            ? System.Text.Json.JsonSerializer.Deserialize<List<Delivery.Core.Domain.ValueObjects.TenantSocialLink>>(
+                branch.SocialLinksOverrideJson,
+                JsonOptions)
+            : null;
+
         return Result.Success(new UpdateBranchOperatingHoursResponse(
             branch.Id,
             branch.Name,
@@ -160,7 +197,8 @@ public sealed class UpdateBranchOperatingHoursHandler : IHandler<UpdateBranchOpe
             branch.DriverDispatchModeOverride,
             effectiveDispatchMode,
             branch.AllowDirectCounterDeliveryDispatchOverride,
-            allowDirectDelivery
+            allowDirectDelivery,
+            branchSocialLinks
         ));
     }
 }

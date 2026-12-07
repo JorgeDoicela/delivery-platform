@@ -26,3 +26,11 @@ public sealed record TenantPromoBanner
     public bool IsActive { get; init; } = true;
 }
 
+public sealed record TenantSocialLink
+{
+    public string Platform { get; init; } = string.Empty; // "tiktok" | "facebook" | "instagram" | "youtube" | "x" | "website"
+    public string Url { get; init; } = string.Empty;
+    public string? Label { get; init; }
+    public string? Handle { get; init; }
+    public bool IsActive { get; init; } = true;
+}

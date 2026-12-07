@@ -123,6 +123,29 @@ export const FALLBACK_TENANT_CONFIGS: Record<string, TenantStorefrontConfigDto> 
         isActive: true,
       },
     ],
+    socialLinks: [
+      {
+        platform: "tiktok",
+        url: "https://www.tiktok.com/@asaderolagranjitaecuador?_r=1&_t=ZS-9C1ZIx3Pw8r",
+        label: "TikTok",
+        handle: "@asaderolagranjitaecuador",
+        isActive: true,
+      },
+      {
+        platform: "facebook",
+        url: "https://www.facebook.com/share/1ETj8zvrih/",
+        label: "Facebook",
+        handle: "Asadero La Granjita",
+        isActive: true,
+      },
+      {
+        platform: "instagram",
+        url: "https://www.instagram.com/asaderolagranjita?gwpx=cDcxd2xiazUwcmoz",
+        label: "Instagram",
+        handle: "@asaderolagranjita",
+        isActive: true,
+      },
+    ],
   },
   "brasas-del-valle": {
     id: "00000000-0000-0000-0000-000000000002",

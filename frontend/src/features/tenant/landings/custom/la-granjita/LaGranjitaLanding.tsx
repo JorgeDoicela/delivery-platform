@@ -6,7 +6,7 @@ import {
   OrderModeSelector,
   PopularProductsSection,
 } from "@/features/catalog";
-import { StorefrontBranchShowcase } from "@/features/tenant";
+import { StorefrontBranchShowcase, StorefrontSocialSection } from "@/features/tenant";
 import type { TenantLandingProps } from "@/features/tenant/landings/types";
 import { LaGranjitaStorySection } from "./sections/LaGranjitaStorySection";
 
@@ -35,6 +35,9 @@ export default function LaGranjitaLanding({
       <div className="w-full px-3.5 sm:px-8 lg:px-12 space-y-10 sm:space-y-16 md:space-y-20">
         {/* 5. Información de Sucursal y Cobertura */}
         <StorefrontBranchShowcase tenant={tenant} />
+
+        {/* 6. Redes Sociales Oficiales por Marca y Sucursal */}
+        <StorefrontSocialSection tenant={tenant} activeBranch={activeBranch} />
       </div>
     </div>
   );

@@ -194,6 +194,34 @@ public static partial class DatabaseSeeder
 
         if (settings == null)
         {
+            var defaultSocialLinks = new List<Delivery.Core.Domain.ValueObjects.TenantSocialLink>
+            {
+                new()
+                {
+                    Platform = "tiktok",
+                    Url = "https://www.tiktok.com/@asaderolagranjitaecuador?_r=1&_t=ZS-9C1ZIx3Pw8r",
+                    Label = "TikTok",
+                    Handle = "@asaderolagranjitaecuador",
+                    IsActive = true
+                },
+                new()
+                {
+                    Platform = "facebook",
+                    Url = "https://www.facebook.com/share/1ETj8zvrih/",
+                    Label = "Facebook",
+                    Handle = "Asadero La Granjita",
+                    IsActive = true
+                },
+                new()
+                {
+                    Platform = "instagram",
+                    Url = "https://www.instagram.com/asaderolagranjita?gwpx=cDcxd2xiazUwcmoz",
+                    Label = "Instagram",
+                    Handle = "@asaderolagranjita",
+                    IsActive = true
+                }
+            };
+
             settings = new TenantSetting
             {
                 TenantId = tenant.Id,
@@ -220,7 +248,8 @@ public static partial class DatabaseSeeder
                 LandingLayoutTemplate = "asadero-clasico",
                 QuickLinksEnabled = true,
                 HeroSlidesJson = JsonSerializer.Serialize(defaultHeroSlides, JsonOptions),
-                PromotionalBannersJson = JsonSerializer.Serialize(defaultPromos, JsonOptions)
+                PromotionalBannersJson = JsonSerializer.Serialize(defaultPromos, JsonOptions),
+                SocialLinksJson = JsonSerializer.Serialize(defaultSocialLinks, JsonOptions)
             };
 
             await context.TenantSettings.AddAsync(settings);
@@ -297,6 +326,39 @@ public static partial class DatabaseSeeder
             else if (settings.PromotionalBannersJson.Contains("/images/banners/"))
             {
                 settings.PromotionalBannersJson = settings.PromotionalBannersJson.Replace("/images/banners/", "/images/tenants/la-granjita/banners/");
+                needsSave = true;
+            }
+
+            if (string.IsNullOrWhiteSpace(settings.SocialLinksJson) || settings.SocialLinksJson == "[]")
+            {
+                var defaultSocialLinks = new List<Delivery.Core.Domain.ValueObjects.TenantSocialLink>
+                {
+                    new()
+                    {
+                        Platform = "tiktok",
+                        Url = "https://www.tiktok.com/@asaderolagranjitaecuador?_r=1&_t=ZS-9C1ZIx3Pw8r",
+                        Label = "TikTok",
+                        Handle = "@asaderolagranjitaecuador",
+                        IsActive = true
+                    },
+                    new()
+                    {
+                        Platform = "facebook",
+                        Url = "https://www.facebook.com/share/1ETj8zvrih/",
+                        Label = "Facebook",
+                        Handle = "Asadero La Granjita",
+                        IsActive = true
+                    },
+                    new()
+                    {
+                        Platform = "instagram",
+                        Url = "https://www.instagram.com/asaderolagranjita?gwpx=cDcxd2xiazUwcmoz",
+                        Label = "Instagram",
+                        Handle = "@asaderolagranjita",
+                        IsActive = true
+                    }
+                };
+                settings.SocialLinksJson = JsonSerializer.Serialize(defaultSocialLinks, JsonOptions);
                 needsSave = true;
             }
 

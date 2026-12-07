@@ -8,6 +8,7 @@ export * from "./components/TenantThemeProvider";
 export * from "./components/TenantSwitcher";
 export * from "./components/TenantBranchSelector";
 export * from "./components/StorefrontBranchShowcase";
+export * from "./components/StorefrontSocialSection";
 export * from "./components/StorefrontCustomizerView";
 export * from "./components/CreateTenantModal";
 export * from "./components/PlatformTenantsGovernanceView";

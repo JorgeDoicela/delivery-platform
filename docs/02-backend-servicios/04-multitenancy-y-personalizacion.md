@@ -155,6 +155,7 @@ flowchart LR
 | **Plantilla** | `LandingLayoutTemplate` | `varchar(50)` | Identificador del layout frontend (`asadero-clasico`, `steakhouse-gourmet`). |
 | **Banners** | `HeroSlidesJson` | `text` | Array JSON con diapositivas hero (badge, titulo, subtitulo, imagen, boton CTA). |
 | **Ofertas** | `PromotionalBannersJson`| `text` | Array JSON con banners intermedios de promocion en vitrina. |
+| **Redes Sociales** | `SocialLinksJson` | `text` | Array JSON con canales oficiales (`tiktok`, `facebook`, `instagram`, `youtube`, `x`, `website`). Sobrescribible por sucursal mediante `Branch.SocialLinksOverrideJson`. |
 | **Logistica** | `BaseDeliveryFee` | `numeric(10,2)`| Costo base de despacho a domicilio en la zona de cobertura. |
 | **Modalidades**| `EnableDelivery` / `Takeout` / `DineIn` | `boolean` | Habilita o deshabilita canales de despacho de forma independiente. |
 | **Operacion KDS** | `EnableKitchenWorkflow` | `boolean` | Habilita el flujo y rol de Cocina (KDS) por defecto (`true`) o modo directo Solo Mostrador (`false`). Sobrescribible por sucursal mediante `Branch.EnableKitchenWorkflowOverride`. |

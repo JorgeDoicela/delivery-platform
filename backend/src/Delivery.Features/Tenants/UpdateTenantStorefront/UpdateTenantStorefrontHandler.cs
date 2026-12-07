@@ -40,7 +40,8 @@ public sealed record UpdatedTenantBranchSummaryDto(
     DriverDispatchMode? DriverDispatchModeOverride = null,
     DriverDispatchMode EffectiveDriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
     bool? AllowDirectCounterDeliveryDispatchOverride = null,
-    bool AllowDirectCounterDeliveryDispatch = true
+    bool AllowDirectCounterDeliveryDispatch = true,
+    List<TenantSocialLink>? SocialLinks = null
 );
 
 public sealed record UpdatedTenantStorefrontDto(
@@ -86,7 +87,8 @@ public sealed record UpdatedTenantStorefrontDto(
     decimal? MaxDeliveryFee = null,
     decimal? FreeDeliveryMinOrderAmount = null,
     DriverDispatchMode DriverDispatchMode = DriverDispatchMode.DriverSelfClaim,
-    bool AllowDirectCounterDeliveryDispatch = true
+    bool AllowDirectCounterDeliveryDispatch = true,
+    List<TenantSocialLink>? SocialLinks = null
 );
 
 public sealed record UpdateTenantStorefrontCommand(
@@ -128,7 +130,8 @@ public sealed record UpdateTenantStorefrontCommand(
     decimal? MaxDeliveryFee = null,
     decimal? FreeDeliveryMinOrderAmount = null,
     DriverDispatchMode? DriverDispatchMode = null,
-    bool? AllowDirectCounterDeliveryDispatch = null
+    bool? AllowDirectCounterDeliveryDispatch = null,
+    List<TenantSocialLink>? SocialLinks = null
 );
 
 public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefrontCommand, Result<UpdatedTenantStorefrontDto>>
@@ -339,6 +342,29 @@ public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefr
         settings.HeroSlidesJson = JsonSerializer.Serialize(heroSlides, JsonOptions);
         settings.PromotionalBannersJson = JsonSerializer.Serialize(promos, JsonOptions);
 
+        List<TenantSocialLink> socialLinks;
+        if (command.SocialLinks is not null)
+        {
+            socialLinks = command.SocialLinks
+                .Where(s => s is not null && !string.IsNullOrWhiteSpace(s.Platform) && !string.IsNullOrWhiteSpace(s.Url))
+                .Select(s => new TenantSocialLink
+                {
+                    Platform = s.Platform.Trim().ToLowerInvariant(),
+                    Url = s.Url.Trim(),
+                    Label = string.IsNullOrWhiteSpace(s.Label) ? null : s.Label.Trim(),
+                    Handle = string.IsNullOrWhiteSpace(s.Handle) ? null : s.Handle.Trim(),
+                    IsActive = s.IsActive
+                })
+                .ToList();
+            settings.SocialLinksJson = JsonSerializer.Serialize(socialLinks, JsonOptions);
+        }
+        else
+        {
+            socialLinks = string.IsNullOrWhiteSpace(settings.SocialLinksJson)
+                ? new List<TenantSocialLink>()
+                : JsonSerializer.Deserialize<List<TenantSocialLink>>(settings.SocialLinksJson, JsonOptions) ?? new List<TenantSocialLink>();
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
 
         var branches = tenant.Branches
@@ -363,7 +389,12 @@ public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefr
                 b.DriverDispatchModeOverride,
                 KitchenWorkflowPolicy.ResolveDriverDispatchMode(settings.DriverDispatchMode, b.DriverDispatchModeOverride),
                 b.AllowDirectCounterDeliveryDispatchOverride,
-                KitchenWorkflowPolicy.ResolveDirectCounterDeliveryDispatch(settings.AllowDirectCounterDeliveryDispatch, b.AllowDirectCounterDeliveryDispatchOverride)
+                KitchenWorkflowPolicy.ResolveDirectCounterDeliveryDispatch(settings.AllowDirectCounterDeliveryDispatch, b.AllowDirectCounterDeliveryDispatchOverride),
+                b.SocialLinksOverrideJson is not null
+                    ? (JsonSerializer.Deserialize<List<TenantSocialLink>>(b.SocialLinksOverrideJson, JsonOptions) ?? new List<TenantSocialLink>())
+                        .Where(s => s.IsActive && !string.IsNullOrWhiteSpace(s.Url))
+                        .ToList()
+                    : null
             ))
             .ToList();
 
@@ -410,7 +441,8 @@ public sealed class UpdateTenantStorefrontHandler : IHandler<UpdateTenantStorefr
             settings.MaxDeliveryFee,
             settings.FreeDeliveryMinOrderAmount,
             settings.DriverDispatchMode,
-            settings.AllowDirectCounterDeliveryDispatch
+            settings.AllowDirectCounterDeliveryDispatch,
+            socialLinks.Where(s => s.IsActive && !string.IsNullOrWhiteSpace(s.Url)).ToList()
         );
 
         return Result.Success(dto);

@@ -7,11 +7,12 @@ import {
   PromotionalBanners,
   PopularProductsSection,
 } from "@/features/catalog";
-import { StorefrontBranchShowcase } from "@/features/tenant";
+import { StorefrontBranchShowcase, StorefrontSocialSection } from "@/features/tenant";
 import type { TenantLandingProps } from "@/features/tenant/landings/types";
 
 export function AsaderoClassicLandingLayout({
   tenant,
+  activeBranch,
 }: TenantLandingProps) {
   return (
     <div className="w-full pb-4 sm:pb-12 space-y-8 sm:space-y-14">
@@ -35,6 +36,9 @@ export function AsaderoClassicLandingLayout({
 
         {/* 5. Ubicación, Casa Matriz y Cobertura Geolocalizada */}
         <StorefrontBranchShowcase tenant={tenant} />
+
+        {/* 6. Redes Sociales Oficiales por Marca y Sucursal */}
+        <StorefrontSocialSection tenant={tenant} activeBranch={activeBranch} />
       </div>
     </div>
   );

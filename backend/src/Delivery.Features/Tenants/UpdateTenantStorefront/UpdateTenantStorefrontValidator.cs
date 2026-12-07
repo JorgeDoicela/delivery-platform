@@ -61,6 +61,20 @@ public sealed class UpdateTenantStorefrontValidator : AbstractValidator<UpdateTe
             .Matches(@"^[a-z0-9]+([\-\.]{1}[a-z0-9]+)*\.[a-z]{2,5}(:[0-9]{1,5})?$")
             .When(x => !string.IsNullOrWhiteSpace(x.CustomDomain))
             .WithMessage("El formato del dominio personalizado no es válido (ej. pedidos.elrestaurante.com).");
+
+        RuleForEach(x => x.SocialLinks!)
+            .ChildRules(link =>
+            {
+                link.RuleFor(l => l.Platform)
+                    .NotEmpty().WithMessage("La plataforma de la red social es obligatoria.")
+                    .MaximumLength(30);
+                link.RuleFor(l => l.Url)
+                    .NotEmpty().WithMessage("La URL de la red social es obligatoria.")
+                    .Must(url => Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+                                 (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+                    .WithMessage("La URL de la red social debe comenzar con http:// o https://.");
+            })
+            .When(x => x.SocialLinks is not null);
     }
 }
 

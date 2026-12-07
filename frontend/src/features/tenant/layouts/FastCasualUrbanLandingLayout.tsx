@@ -15,11 +15,13 @@ import {
   PromotionalBanners,
   CatalogSection,
 } from "@/features/catalog";
+import { StorefrontSocialSection } from "@/features/tenant";
 import type { TenantLandingProps } from "@/features/tenant/landings/types";
 import { useTenantRoutes } from "@/shared/lib/tenant-routing";
 
 export function FastCasualUrbanLandingLayout({
   tenant,
+  activeBranch,
 }: TenantLandingProps) {
   const routes = useTenantRoutes(tenant?.slug);
   const slides = tenant?.heroSlides ?? [];
@@ -163,6 +165,9 @@ export function FastCasualUrbanLandingLayout({
 
           <CatalogSection tenantSlug={tenant?.slug} />
         </section>
+
+        {/* 4. Redes Sociales Oficiales */}
+        <StorefrontSocialSection tenant={tenant} activeBranch={activeBranch} />
       </div>
     </div>
   );

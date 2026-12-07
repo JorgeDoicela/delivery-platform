@@ -6,6 +6,7 @@ import {
   DriverDispatchMode,
   type TenantHeroSlide,
   type TenantPromoBanner,
+  type TenantSocialLink,
   type TenantStorefrontConfigDto,
   type UpdateTenantStorefrontCommand,
 } from "@/shared/types/api";
@@ -15,12 +16,13 @@ import {
 } from "../hooks/useTenantQueries";
 import { StorefrontBrandingSection } from "./StorefrontBrandingSection";
 import { StorefrontOperationsSection } from "./StorefrontOperationsSection";
+import { StorefrontSocialLinksEditor } from "./StorefrontSocialLinksEditor";
 import { PaymentQrCodesManager } from "./PaymentQrCodesManager";
 import { HeroSlidesEditor } from "./HeroSlidesEditor";
 import { PromoBannersEditor } from "./PromoBannersEditor";
 import { CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
 
-type ActiveTab = "branding" | "hero" | "promos" | "operations";
+type ActiveTab = "branding" | "hero" | "promos" | "operations" | "social";
 
 export function StorefrontCustomizerView() {
   const { data: tenant, isLoading: isFetching } = useCurrentTenantQuery();
@@ -90,6 +92,7 @@ function StorefrontCustomizerForm({
           : [],
     heroSlides: [...tenant.heroSlides],
     promotionalBanners: [...tenant.promotionalBanners],
+    socialLinks: tenant.socialLinks ? tenant.socialLinks.map((s) => ({ ...s })) : [],
   }));
   const [saveSuccessMessage, setSaveSuccessMessage] = useState<string | null>(
     null
@@ -182,6 +185,7 @@ function StorefrontCustomizerForm({
             ["hero", "2. Carrusel Hero"],
             ["promos", "3. Tarjetas Promos"],
             ["operations", "4. Tarifas & Pagos"],
+            ["social", "5. Redes Sociales"],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -232,6 +236,16 @@ function StorefrontCustomizerForm({
         <StorefrontOperationsSection
           formState={formState}
           onFieldChange={handleField}
+        />
+      )}
+
+      {/* Tab 5: Redes Sociales Oficiales */}
+      {activeTab === "social" && (
+        <StorefrontSocialLinksEditor
+          links={formState.socialLinks ?? []}
+          onChange={(links: TenantSocialLink[]) =>
+            handleField("socialLinks", links)
+          }
         />
       )}
       </form>

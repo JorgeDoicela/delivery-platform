@@ -68,6 +68,22 @@ export interface GetPaymentQrsResponse {
   items: PaymentQrDto[];
 }
 
+export type SocialPlatform =
+  | "tiktok"
+  | "facebook"
+  | "instagram"
+  | "youtube"
+  | "x"
+  | "website";
+
+export interface TenantSocialLink {
+  platform: SocialPlatform | string;
+  url: string;
+  label?: string | null;
+  handle?: string | null;
+  isActive: boolean;
+}
+
 export interface TenantBranchSummaryDto {
   id: number;
   name: string;
@@ -91,6 +107,7 @@ export interface TenantBranchSummaryDto {
   effectiveDriverDispatchMode?: DriverDispatchMode;
   allowDirectCounterDeliveryDispatchOverride?: boolean | null;
   allowDirectCounterDeliveryDispatch?: boolean;
+  socialLinks?: TenantSocialLink[] | null;
 }
 
 export interface BranchDetailDto {
@@ -133,6 +150,8 @@ export interface UpdateBranchHoursRequest {
   applyDeliveryFeeOverride?: boolean;
   driverDispatchModeOverride?: DriverDispatchMode | null;
   allowDirectCounterDeliveryDispatchOverride?: boolean | null;
+  socialLinksOverride?: TenantSocialLink[] | null;
+  applySocialLinksOverride?: boolean;
 }
 
 export interface UpdateBranchHoursResponse {
@@ -151,6 +170,7 @@ export interface UpdateBranchHoursResponse {
   effectiveDriverDispatchMode?: DriverDispatchMode;
   allowDirectCounterDeliveryDispatchOverride?: boolean | null;
   allowDirectCounterDeliveryDispatch?: boolean;
+  socialLinks?: TenantSocialLink[] | null;
 }
 
 export interface PublicTenantSummaryDto {
@@ -218,6 +238,7 @@ export interface TenantStorefrontConfigDto {
   paymentQrCodes?: PaymentQrDto[];
   driverDispatchMode?: DriverDispatchMode;
   allowDirectCounterDeliveryDispatch?: boolean;
+  socialLinks?: TenantSocialLink[] | null;
 }
 
 export interface UpdateTenantStorefrontCommand {
@@ -260,6 +281,7 @@ export interface UpdateTenantStorefrontCommand {
   freeDeliveryMinOrderAmount?: number | null;
   driverDispatchMode?: DriverDispatchMode;
   allowDirectCounterDeliveryDispatch?: boolean;
+  socialLinks?: TenantSocialLink[] | null;
 }
 
 export interface PlatformTenantItemDto {

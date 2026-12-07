@@ -1,3 +1,4 @@
+using Delivery.Core.Domain.ValueObjects;
 using Delivery.Features.Common.Endpoints;
 using Delivery.Features.Common.Http;
 using Microsoft.AspNetCore.Builder;
@@ -16,7 +17,9 @@ public sealed record UpdateBranchOperatingHoursRequest(
     bool? AllowDirectCounterTakeoutDeliveryOverride = null,
     bool ApplyWorkflowOverrides = false,
     decimal? BaseDeliveryFeeOverride = null,
-    bool ApplyDeliveryFeeOverride = false
+    bool ApplyDeliveryFeeOverride = false,
+    List<TenantSocialLink>? SocialLinksOverride = null,
+    bool ApplySocialLinksOverride = false
 );
 
 public sealed class UpdateBranchOperatingHoursEndpoint : IEndpoint
@@ -40,7 +43,9 @@ public sealed class UpdateBranchOperatingHoursEndpoint : IEndpoint
                 request.AllowDirectCounterTakeoutDeliveryOverride,
                 request.ApplyWorkflowOverrides,
                 request.BaseDeliveryFeeOverride,
-                request.ApplyDeliveryFeeOverride
+                request.ApplyDeliveryFeeOverride,
+                SocialLinksOverride: request.SocialLinksOverride,
+                ApplySocialLinksOverride: request.ApplySocialLinksOverride
             );
 
             var result = await handler.Handle(command, ct);

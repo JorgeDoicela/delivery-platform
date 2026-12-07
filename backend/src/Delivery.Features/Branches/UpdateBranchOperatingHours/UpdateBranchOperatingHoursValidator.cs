@@ -38,5 +38,19 @@ public sealed class UpdateBranchOperatingHoursValidator : AbstractValidator<Upda
             .InclusiveBetween(0.00m, 100.00m)
             .When(x => x.BaseDeliveryFeeOverride.HasValue)
             .WithMessage("La tarifa de envío por sucursal debe estar entre $0.00 y $100.00 USD.");
+
+        RuleForEach(x => x.SocialLinksOverride!)
+            .ChildRules(link =>
+            {
+                link.RuleFor(l => l.Platform)
+                    .NotEmpty().WithMessage("La plataforma de la red social es obligatoria.")
+                    .MaximumLength(30);
+                link.RuleFor(l => l.Url)
+                    .NotEmpty().WithMessage("La URL de la red social es obligatoria.")
+                    .Must(url => Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+                                 (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+                    .WithMessage("La URL de la red social debe comenzar con http:// o https://.");
+            })
+            .When(x => x.SocialLinksOverride is not null);
     }
 }

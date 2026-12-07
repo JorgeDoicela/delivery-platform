@@ -53,6 +53,7 @@ public partial class AppDbContext
             ts.Property(x => x.BankAccountsJson).HasColumnType("text").HasDefaultValue("[]");
             ts.Property(x => x.HeroSlidesJson).HasColumnType("text");
             ts.Property(x => x.PromotionalBannersJson).HasColumnType("text");
+            ts.Property(x => x.SocialLinksJson).HasColumnType("text").HasDefaultValue("[]");
             ts.Property(x => x.CustomPrivacyPolicyUrl).HasMaxLength(500);
             ts.Property(x => x.EnableKitchenWorkflow).HasDefaultValue(true);
             ts.Property(x => x.AllowDirectCounterTakeoutDelivery).HasDefaultValue(true);
@@ -278,6 +279,7 @@ public partial class AppDbContext
             b.Property(x => x.OpeningTime).HasMaxLength(10).IsRequired();
             b.Property(x => x.ClosingTime).HasMaxLength(10).IsRequired();
             b.Property(x => x.BaseDeliveryFeeOverride).HasPrecision(18, 2);
+            b.Property(x => x.SocialLinksOverrideJson).HasColumnType("text");
 
             b.Property(x => x.LocationPoint)
                 .HasColumnType("geometry(Point, 4326)")

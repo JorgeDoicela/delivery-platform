@@ -70,6 +70,12 @@ public class Branch : IMustHaveTenant
     public decimal? BaseDeliveryFeeOverride { get; set; }
 
     /// <summary>
+    /// Override JSON de redes sociales específicas de esta sucursal.
+    /// null = heredar redes sociales configuradas a nivel de marca (TenantSetting.SocialLinksJson).
+    /// </summary>
+    public string? SocialLinksOverrideJson { get; set; }
+
+    /// <summary>
     /// Capacidad operativa máxima de pedidos admitidos por ventana de 20 minutos (throttling).
     /// </summary>
     public int MaxOrdersPerSlot { get; set; } = 15;
