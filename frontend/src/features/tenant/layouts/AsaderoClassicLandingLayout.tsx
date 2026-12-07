@@ -8,15 +8,11 @@ import {
   PopularProductsSection,
 } from "@/features/catalog";
 import { StorefrontBranchShowcase } from "@/features/tenant";
-import type { TenantStorefrontConfigDto } from "@/shared/types/api";
-
-interface AsaderoClassicLandingLayoutProps {
-  tenant: TenantStorefrontConfigDto | null | undefined;
-}
+import type { TenantLandingProps } from "@/features/tenant/landings/types";
 
 export function AsaderoClassicLandingLayout({
   tenant,
-}: AsaderoClassicLandingLayoutProps) {
+}: TenantLandingProps) {
   return (
     <div className="w-full pb-4 sm:pb-12 space-y-8 sm:space-y-14">
       {/* 1. Hero Slider Panorámico */}

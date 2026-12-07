@@ -18,3 +18,4 @@ export * from "./components/FloatingPwaInstallButton";
 export * from "./components/FloatingStorefrontActions";
 export * from "./components/DynamicPwaManifest";
 export * from "./hooks/usePwaInstall";
+export * from "./landings";

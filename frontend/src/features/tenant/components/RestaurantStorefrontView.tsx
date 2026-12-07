@@ -1,19 +1,40 @@
 "use client";
 
-import React, { useEffect, Suspense } from "react";
+import React, { useEffect, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { useCurrentTenantQuery } from "@/features/tenant";
 import { useTenantStore } from "@/features/tenant/store/useTenantStore";
 import { useCartStore } from "@/features/cart";
 import {
-  AsaderoClassicLandingLayout,
-  SteakhouseGourmetLandingLayout,
-  FastCasualUrbanLandingLayout,
-} from "@/features/tenant/layouts";
+  normalizeBranchKey,
+  resolveTenantLanding,
+  type TenantBranchSummary,
+} from "@/features/tenant/landings";
 
 interface RestaurantStorefrontViewProps {
   initialSlug?: string;
   initialBranchId?: number | string;
+}
+
+function findMatchingBranch(
+  branches: TenantBranchSummary[],
+  selector?: number | string | null
+): TenantBranchSummary | null {
+  if (!selector || branches.length === 0) return null;
+  const raw = String(selector).trim();
+  if (!raw) return null;
+
+  const numericId = Number(raw);
+  const normalizedSelector = normalizeBranchKey(raw);
+
+  return (
+    branches.find(
+      (b) =>
+        (Number.isFinite(numericId) && b.id === numericId) ||
+        normalizeBranchKey(b.name) === normalizedSelector ||
+        b.name.toLowerCase().includes(raw.toLowerCase())
+    ) ?? null
+  );
 }
 
 function BranchSync({
@@ -21,7 +42,7 @@ function BranchSync({
   branches,
 }: {
   initialBranchId?: number | string;
-  branches: Array<{ id: number; name: string }>;
+  branches: TenantBranchSummary[];
 }) {
   const searchParams = useSearchParams();
   const queryBranch = searchParams?.get("branch") || searchParams?.get("sucursal");
@@ -29,17 +50,9 @@ function BranchSync({
   const currentBranchId = useCartStore((s) => s.branchId);
 
   useEffect(() => {
-    const branchToApply = initialBranchId || queryBranch;
-    if (branchToApply && branches.length > 0) {
-      const targetId = Number(branchToApply);
-      const found = branches.find(
-        (b) =>
-          b.id === targetId ||
-          b.name.toLowerCase().includes(String(branchToApply).toLowerCase())
-      );
-      if (found && found.id !== currentBranchId) {
-        setBranch(found.id, found.name);
-      }
+    const found = findMatchingBranch(branches, initialBranchId || queryBranch);
+    if (found && found.id !== currentBranchId) {
+      setBranch(found.id, found.name);
     }
   }, [initialBranchId, queryBranch, branches, currentBranchId, setBranch]);
 
@@ -52,6 +65,7 @@ export function RestaurantStorefrontView({
 }: RestaurantStorefrontViewProps) {
   const setTenantSlug = useTenantStore((s) => s.setTenantSlug);
   const currentSlug = useTenantStore((s) => s.tenantSlug);
+  const selectedBranchId = useCartStore((s) => s.branchId);
 
   useEffect(() => {
     if (initialSlug && initialSlug !== currentSlug) {
@@ -60,27 +74,34 @@ export function RestaurantStorefrontView({
   }, [initialSlug, currentSlug, setTenantSlug]);
 
   const { data: tenant } = useCurrentTenantQuery(initialSlug);
-  const branches = tenant?.branches ?? [];
-  const layoutTemplate = tenant?.landingLayoutTemplate ?? "asadero-clasico";
+  const branches = useMemo(() => tenant?.branches ?? [], [tenant?.branches]);
 
-  const renderLayout = () => {
-    switch (layoutTemplate) {
-      case "steakhouse-gourmet":
-        return <SteakhouseGourmetLandingLayout tenant={tenant} />;
-      case "fast-casual-urbano":
-        return <FastCasualUrbanLandingLayout tenant={tenant} />;
-      case "asadero-clasico":
-      default:
-        return <AsaderoClassicLandingLayout tenant={tenant} />;
-    }
-  };
+  const activeBranch = useMemo<TenantBranchSummary | null>(() => {
+    return (
+      findMatchingBranch(branches, initialBranchId) ??
+      findMatchingBranch(branches, selectedBranchId) ??
+      branches.find((b) => b.isActive) ??
+      branches[0] ??
+      null
+    );
+  }, [branches, initialBranchId, selectedBranchId]);
+
+  const { Component: LandingComponent } = useMemo(
+    () =>
+      resolveTenantLanding({
+        tenantSlug: tenant?.slug ?? initialSlug,
+        activeBranch,
+        templateId: tenant?.landingLayoutTemplate,
+      }),
+    [tenant?.slug, initialSlug, activeBranch, tenant?.landingLayoutTemplate]
+  );
 
   return (
     <>
       <Suspense fallback={null}>
         <BranchSync initialBranchId={initialBranchId} branches={branches} />
       </Suspense>
-      {renderLayout()}
+      <LandingComponent tenant={tenant} activeBranch={activeBranch} />
     </>
   );
 }

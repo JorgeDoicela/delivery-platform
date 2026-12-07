@@ -149,6 +149,30 @@ Las modificaciones efectuadas en el personalizador se transmiten mediante una ll
 
 ---
 
+## 7. Landing Registry Multi-Tenant y Multi-Sucursal (Landings a Medida por Código)
+
+Además de las tres plantillas configurables desde base de datos (`asadero-clasico`, `steakhouse-gourmet`, `fast-casual-urbano`), el storefront cuenta con un registro desacoplado en `frontend/src/features/tenant/landings/` que permite diseñar landings 100% personalizadas en código React/Next.js por comercio o por sucursal individual sin alterar el rendimiento ni el bundle de otros establecimientos.
+
+### 7.1. Jerarquía Determinística de Resolución (`registry.ts`)
+`RestaurantStorefrontView` resuelve la sucursal activa (`activeBranch`) y delega en `resolveTenantLanding(...)` siguiendo este orden de prioridad:
+
+1. **Override por Tenant + Sucursal (`CUSTOM_BRANCH_LANDINGS`):**
+   - Clave por ID numérico (`"{slug}:{branchId}"`, ej. `"la-granjita:1"`) o por nombre normalizado sin tildes (`"{slug}:{normalizeBranchKey(branch.name)}"`, ej. `"la-granjita:guamani"`).
+2. **Override por Tenant (`CUSTOM_TENANT_LANDINGS`):**
+   - Clave por slug del establecimiento (`"{slug}"`, ej. `"la-granjita"`).
+3. **Plantilla Configurable en BD (`TEMPLATE_LANDINGS`):**
+   - Usa `tenant.landingLayoutTemplate` con fallback seguro a `asadero-clasico`.
+
+### 7.2. Code Splitting y Estructura de Carpetas
+* Cada entrada personalizada se registra mediante `createLazyLanding(...)` (`next/dynamic` con `LandingSkeleton`), aislando los chunks por comercio.
+* Contrato único `TenantLandingProps`: `{ tenant, activeBranch }`.
+* Convención de archivos:
+  - `frontend/src/features/tenant/landings/custom/<slug>/<TenantName>Landing.tsx`
+  - `frontend/src/features/tenant/landings/custom/<slug>/sections/*`
+  - `frontend/src/features/tenant/landings/custom/<slug>/branches/<BranchName>Landing.tsx`
+
+---
+
 ## Navegacion de Documentacion
 * **Anterior:** [05. Flujo de Checkout y Resolucion de Cobertura](./05-flujo-checkout-y-cobertura.md)
 * **Siguiente:** [01. Infraestructura Local con Docker Compose](../05-despliegue-y-operaciones/01-infraestructura-docker.md)

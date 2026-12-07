@@ -16,16 +16,12 @@ import {
   OrderModeSelector,
   CatalogSection,
 } from "@/features/catalog";
-import type { TenantStorefrontConfigDto } from "@/shared/types/api";
+import type { TenantLandingProps } from "@/features/tenant/landings/types";
 import { useTenantRoutes } from "@/shared/lib/tenant-routing";
-
-interface SteakhouseGourmetLandingLayoutProps {
-  tenant: TenantStorefrontConfigDto | null | undefined;
-}
 
 export function SteakhouseGourmetLandingLayout({
   tenant,
-}: SteakhouseGourmetLandingLayoutProps) {
+}: TenantLandingProps) {
   const routes = useTenantRoutes(tenant?.slug);
   const slides = tenant?.heroSlides ?? [];
   const primarySlide = slides[0];
