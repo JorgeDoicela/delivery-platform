@@ -61,6 +61,11 @@ export default function RootLayout({
             __html: `(function(){try{var t=localStorage.getItem('delivery_theme');var d=t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){}})()`,
           }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{window.__deferredPwaPrompt=null;window.__pwaInstalled=false;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredPwaPrompt=e;window.dispatchEvent(new Event('mesafy:pwa-prompt-ready'));});window.addEventListener('appinstalled',function(){window.__pwaInstalled=true;window.__deferredPwaPrompt=null;window.dispatchEvent(new Event('mesafy:pwa-installed'));});}catch(e){}})()`,
+          }}
+        />
       </head>
       <body className="min-h-full flex flex-col bg-surface-canvas text-text-strong font-sans transition-colors duration-200">
         <Providers>{children}</Providers>

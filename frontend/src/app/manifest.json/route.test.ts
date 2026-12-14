@@ -21,7 +21,9 @@ describe("Dynamic Multi-Tenant PWA Manifest Handler", () => {
     expect(manifest.name).toBe("Mesafy | Plataforma Gastronómica");
     expect(manifest.short_name).toBe("Mesafy");
     expect(manifest.display).toBe("standalone");
-    expect(manifest.screenshots).toHaveLength(2);
+    expect(manifest.screenshots).toHaveLength(1);
+    expect(manifest.screenshots[0].form_factor).toBe("wide");
+    expect(manifest.screenshots[0].type).toBe("image/webp");
   });
 
   it("genera el manifest aislado para un tenant especifico (la-granjita)", async () => {
@@ -39,9 +41,11 @@ describe("Dynamic Multi-Tenant PWA Manifest Handler", () => {
     expect(manifest.theme_color).toBe("#E4002B");
     expect(manifest.icons).toHaveLength(2);
     expect(manifest.icons[0].src).toBe("/images/tenants/la-granjita/identidad/logo.png");
-    expect(manifest.screenshots).toHaveLength(2);
-    expect(manifest.screenshots[0].form_factor).toBe("narrow");
-    expect(manifest.screenshots[1].form_factor).toBe("wide");
+    expect(manifest.icons[0].purpose).toBe("any");
+    expect(manifest.icons[1].purpose).toBe("maskable");
+    expect(manifest.screenshots).toHaveLength(1);
+    expect(manifest.screenshots[0].form_factor).toBe("wide");
+    expect(manifest.screenshots[0].type).toBe("image/webp");
     expect(manifest.shortcuts[0].url).toBe("/la-granjita/menu");
     expect(manifest.shortcuts[1].url).toBe("/la-granjita/pedidos");
   });
@@ -77,9 +81,10 @@ describe("Dynamic Multi-Tenant PWA Manifest Handler", () => {
     expect(manifest.name).toBe("Brasas del Valle - Parrilla & Cortes Madurados");
     expect(manifest.short_name).toBe("Brasas del Valle");
     expect(manifest.theme_color).toBe("#047857");
-    expect(manifest.screenshots).toHaveLength(2);
-    expect(manifest.screenshots[0].src).toBe("/images/tenants/brasas-del-valle/identidad/pwa-preview-mobile.png");
-    expect(manifest.screenshots[1].src).toBe("/images/tenants/brasas-del-valle/banners/hero-combo-familiar.webp");
+    expect(manifest.screenshots).toHaveLength(1);
+    expect(manifest.screenshots[0].form_factor).toBe("wide");
+    expect(manifest.screenshots[0].src).toBe("/images/tenants/brasas-del-valle/banners/hero-combo-familiar.webp");
+    expect(manifest.screenshots[0].type).toBe("image/webp");
   });
 
   it("soporta subdominios multi-tenant ajustando scope y start_url a la raiz", async () => {

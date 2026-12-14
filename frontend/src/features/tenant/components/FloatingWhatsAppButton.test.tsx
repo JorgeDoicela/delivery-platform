@@ -18,9 +18,9 @@ describe("FloatingWhatsAppButton helpers", () => {
   });
 
   it("construye la URL de WhatsApp con el nombre completo y mensaje contextual de web", () => {
-    const url = buildWhatsAppUrl("0999773825", "La Granjita", "Asadero");
+    const url = buildWhatsAppUrl("0981772784", "La Granjita", "Asadero");
     expect(url).not.toBeNull();
-    expect(url).toContain("https://wa.me/593999773825?text=");
+    expect(url).toContain("https://wa.me/593981772784?text=");
 
     const decodedText = decodeURIComponent(url!.split("?text=")[1]);
     expect(decodedText).toBe(

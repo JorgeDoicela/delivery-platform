@@ -27,7 +27,7 @@ export function FloatingPwaInstallButton() {
   const [isSuccessFeedback, setIsSuccessFeedback] = useState(false);
 
   useEffect(() => {
-    if (!showInstructionsModal) return;
+    if (!showInstructionsModal || isInstalled) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -43,7 +43,7 @@ export function FloatingPwaInstallButton() {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [showInstructionsModal]);
+  }, [showInstructionsModal, isInstalled]);
 
   // Si la aplicación ya está instalada en el dispositivo (modo standalone), no mostrar
   if (isInstalled) {
@@ -213,11 +213,31 @@ export function FloatingPwaInstallButton() {
                 )}
               </div>
 
-              <div className="shrink-0 px-5 pb-5 pt-2">
+              <div className="shrink-0 px-5 pb-5 pt-2 flex flex-col gap-2">
+                {hasPrompt && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setShowInstructionsModal(false);
+                      const accepted = await triggerInstall();
+                      if (accepted) {
+                        setIsSuccessFeedback(true);
+                        setTimeout(() => setIsSuccessFeedback(false), 3000);
+                      }
+                    }}
+                    className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white font-bold text-xs uppercase tracking-wider font-display transition-colors cursor-pointer"
+                  >
+                    Instalar ahora
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setShowInstructionsModal(false)}
-                  className="w-full min-h-[44px] py-2.5 px-4 rounded-full bg-brand-primary hover:bg-brand-primary-hover text-white font-bold text-xs uppercase tracking-wider font-display transition-colors cursor-pointer"
+                  className={`w-full min-h-[44px] py-2.5 px-4 rounded-full font-bold text-xs uppercase tracking-wider font-display transition-colors cursor-pointer ${
+                    hasPrompt
+                      ? "bg-surface-canvas hover:bg-surface-card-hover text-text-strong border border-surface-border"
+                      : "bg-brand-primary hover:bg-brand-primary-hover text-white"
+                  }`}
                 >
                   Entendido
                 </button>

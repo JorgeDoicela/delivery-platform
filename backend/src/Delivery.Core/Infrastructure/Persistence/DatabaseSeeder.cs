@@ -161,7 +161,7 @@ public static partial class DatabaseSeeder
                 BrandPrimaryColor = "#E4002B",
                 BrandPrimaryHoverColor = "#C40024",
                 BrandAccentColor = "#F59E0B",
-                ContactPhone = "+593999773825",
+                ContactPhone = "+593981772784",
                 ContactEmail = "pedidos@lagranjita.com",
                 LogoUrl = "/images/tenants/la-granjita/identidad/logo.png",
                 IsActive = true,
@@ -180,8 +180,10 @@ public static partial class DatabaseSeeder
                 tenant.HeroSubtitle = "Combos completos con consomé, arroz, menestra, papas fritas, ensalada fresca y salsas";
             if (string.IsNullOrWhiteSpace(tenant.BrandPrimaryHoverColor)) tenant.BrandPrimaryHoverColor = "#C40024";
             if (string.IsNullOrWhiteSpace(tenant.BrandAccentColor)) tenant.BrandAccentColor = "#F59E0B";
-            if (string.IsNullOrWhiteSpace(tenant.ContactPhone) || tenant.ContactPhone == "0987654321")
-                tenant.ContactPhone = "+593999773825";
+            if (string.IsNullOrWhiteSpace(tenant.ContactPhone) ||
+                tenant.ContactPhone == "0987654321" ||
+                tenant.ContactPhone == "+593999773825")
+                tenant.ContactPhone = "+593981772784";
             if (string.IsNullOrWhiteSpace(tenant.ContactEmail)) tenant.ContactEmail = "pedidos@lagranjita.com";
             if (string.IsNullOrWhiteSpace(tenant.LogoUrl) || tenant.LogoUrl.StartsWith("/images/identidad/", StringComparison.OrdinalIgnoreCase))
                 tenant.LogoUrl = "/images/tenants/la-granjita/identidad/logo.png";
@@ -432,7 +434,7 @@ public static partial class DatabaseSeeder
                     TenantId = tenant.Id,
                     Name = "Guamaní",
                     Address = "Clodoveo Carrión, Sector Guamaní (Quito Sur)",
-                    Phone = "+593999773825",
+                    Phone = "+593981772784",
                     LocationPoint = branch1Location,
                     CoveragePolygon = quitoDmqPolygon,
                     DeliveryRadiusKm = 35.0,
@@ -462,9 +464,11 @@ public static partial class DatabaseSeeder
                 {
                     b.OpeningTime = "11:30";
                 }
-                if (string.IsNullOrWhiteSpace(b.Phone) || b.Phone == "0987654321")
+                if (string.IsNullOrWhiteSpace(b.Phone) ||
+                    b.Phone == "0987654321" ||
+                    b.Phone == "+593999773825")
                 {
-                    b.Phone = "+593999773825";
+                    b.Phone = "+593981772784";
                 }
                 if (string.IsNullOrWhiteSpace(b.ClosingTime))
                 {

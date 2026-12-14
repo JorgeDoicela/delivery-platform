@@ -23,7 +23,7 @@ const mockBranch: TenantBranchSummary = {
   id: 1,
   name: "Guamaní",
   address: "Clodoveo Carrión, Sector Guamaní",
-  phone: "+593999773825",
+  phone: "+593981772784",
   openingTime: "11:30",
   closingTime: "21:30",
   maxOrdersPerSlot: 15,

@@ -8,6 +8,15 @@ import {
 import { FALLBACK_TENANT_CONFIGS } from "@/features/tenant/store/useTenantStore";
 import type { TenantStorefrontConfigDto } from "@/shared/types/api";
 
+function resolveImageMimeType(src: string, fallback = "image/png"): string {
+  const cleanPath = src.split(/[?#]/)[0]?.toLowerCase() ?? "";
+  if (cleanPath.endsWith(".webp")) return "image/webp";
+  if (cleanPath.endsWith(".png")) return "image/png";
+  if (cleanPath.endsWith(".jpg") || cleanPath.endsWith(".jpeg")) return "image/jpeg";
+  if (cleanPath.endsWith(".svg")) return "image/svg+xml";
+  return fallback;
+}
+
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   let slug = url.searchParams.get("slug")?.trim() || null;
@@ -169,15 +178,26 @@ export async function GET(request: NextRequest) {
       : `/${slug}`;
 
     const logoUrl = tenantConfig.logoUrl || `/images/tenants/${slug}/identidad/logo.png`;
+    const logoMimeType = resolveImageMimeType(logoUrl);
 
-    // Capturas enriquecidas para el modal de instalación PWA (Richer Install UI)
-    const mobilePreviewUrl = `/images/tenants/${slug}/identidad/pwa-preview-mobile.png`;
     const desktopBannerUrl =
       tenantConfig.heroSlides?.find((s) => s.isActive && s.imageUrl)?.imageUrl ||
       tenantConfig.heroSlides?.[0]?.imageUrl ||
       tenantConfig.promotionalBanners?.find((b) => b.isActive && b.imageUrl)?.imageUrl ||
       tenantConfig.promotionalBanners?.[0]?.imageUrl ||
-      logoUrl;
+      null;
+
+    const screenshots = desktopBannerUrl
+      ? [
+          {
+            src: desktopBannerUrl,
+            sizes: "1376x768",
+            type: resolveImageMimeType(desktopBannerUrl, "image/webp"),
+            form_factor: "wide",
+            label: `${appName} - Especialidades y Delivery`,
+          },
+        ]
+      : [];
 
     const tenantManifest = {
       id: appId,
@@ -197,46 +217,31 @@ export async function GET(request: NextRequest) {
         {
           src: logoUrl,
           sizes: "192x192",
-          type: "image/png",
-          purpose: "any maskable",
+          type: logoMimeType,
+          purpose: "any",
         },
         {
           src: logoUrl,
           sizes: "512x512",
-          type: "image/png",
-          purpose: "any maskable",
+          type: logoMimeType,
+          purpose: "maskable",
         },
       ],
-      screenshots: [
-        {
-          src: mobilePreviewUrl,
-          sizes: "1080x1920",
-          type: "image/png",
-          form_factor: "narrow",
-          label: `${tenantConfig.name} - Menú y Pedidos en Línea`,
-        },
-        {
-          src: desktopBannerUrl,
-          sizes: "1376x768",
-          type: "image/jpeg",
-          form_factor: "wide",
-          label: `${appName} - Especialidades y Delivery`,
-        },
-      ],
+      ...(screenshots.length > 0 ? { screenshots } : {}),
       shortcuts: [
         {
           name: "Ver Menú",
           short_name: "Menú",
           description: `Menú en línea de ${tenantConfig.name}`,
           url: isCustomDomain ? "/menu" : `/${slug}/menu`,
-          icons: [{ src: logoUrl, sizes: "96x96", type: "image/png" }],
+          icons: [{ src: logoUrl, sizes: "96x96", type: logoMimeType }],
         },
         {
           name: "Mis Pedidos",
           short_name: "Pedidos",
           description: "Rastrea tus pedidos en curso",
           url: isCustomDomain ? "/pedidos" : `/${slug}/pedidos`,
-          icons: [{ src: logoUrl, sizes: "96x96", type: "image/png" }],
+          icons: [{ src: logoUrl, sizes: "96x96", type: logoMimeType }],
         },
       ],
     };
@@ -269,27 +274,20 @@ export async function GET(request: NextRequest) {
         src: "/images/platform/logo.png",
         sizes: "192x192",
         type: "image/png",
-        purpose: "any maskable",
+        purpose: "any",
       },
       {
         src: "/images/platform/logo.png",
         sizes: "512x512",
         type: "image/png",
-        purpose: "any maskable",
+        purpose: "maskable",
       },
     ],
     screenshots: [
       {
-        src: "/images/platform/pwa-preview-mobile.png",
-        sizes: "1080x1920",
-        type: "image/png",
-        form_factor: "narrow",
-        label: "Mesafy - Plataforma Gastronómica Multi-Restaurante",
-      },
-      {
         src: "/images/platform/hero-platform.webp",
         sizes: "1376x768",
-        type: "image/jpeg",
+        type: "image/webp",
         form_factor: "wide",
         label: "Mesafy - Directorio y Pedidos en Tiempo Real",
       },

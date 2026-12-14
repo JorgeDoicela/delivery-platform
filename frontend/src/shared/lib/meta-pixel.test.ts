@@ -13,7 +13,7 @@ const makeBranch = (overrides: Partial<TenantBranchSummaryDto> = {}): TenantBran
   id: 1,
   name: "Guamaní",
   address: "Av. Principal",
-  phone: "0999773825",
+  phone: "+593981772784",
   openingTime: "11:30",
   closingTime: "21:30",
   maxOrdersPerSlot: 15,

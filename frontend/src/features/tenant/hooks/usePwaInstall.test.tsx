@@ -111,4 +111,37 @@ describe("usePwaInstall Hook", () => {
     expect(currentHook!.isInstalled).toBe(true);
     expect(currentHook!.hasPrompt).toBe(false);
   });
+
+  it("sincroniza un beforeinstallprompt capturado tempranamente antes de hidratar React", async () => {
+    const mockPrompt = vi.fn().mockResolvedValue(undefined);
+    const earlyEvent = Object.assign(new Event("beforeinstallprompt"), {
+      platforms: ["web"],
+      userChoice: Promise.resolve({ outcome: "accepted" as const, platform: "web" }),
+      prompt: mockPrompt,
+    });
+
+    (window as unknown as { __deferredPwaPrompt?: Event | null }).__deferredPwaPrompt = earlyEvent;
+    window.dispatchEvent(new Event("mesafy:pwa-prompt-ready"));
+
+    let currentHook: ReturnType<typeof usePwaInstall> | null = null;
+    await act(async () => {
+      root.render(
+        <HookTester
+          onHookReady={(h) => {
+            currentHook = h;
+          }}
+        />
+      );
+    });
+
+    expect(currentHook!.hasPrompt).toBe(true);
+    let installed = false;
+    await act(async () => {
+      installed = await currentHook!.triggerInstall();
+    });
+
+    expect(mockPrompt).toHaveBeenCalledTimes(1);
+    expect(installed).toBe(true);
+    expect(currentHook!.isInstalled).toBe(true);
+  });
 });

@@ -20,10 +20,30 @@ export interface UsePwaInstallReturn {
   triggerInstall: () => Promise<boolean>;
 }
 
+interface PwaWindowBridge extends Window {
+  __deferredPwaPrompt?: BeforeInstallPromptEvent | null;
+  __pwaInstalled?: boolean;
+}
+
 let hasAppInstalledEvent = false;
 let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
 let globalListenersAttached = false;
 const listeners = new Set<() => void>();
+
+function getPwaWindow(): PwaWindowBridge | null {
+  return typeof window !== "undefined" ? (window as PwaWindowBridge) : null;
+}
+
+function syncFromEarlyHeadCapture() {
+  const win = getPwaWindow();
+  if (!win) return;
+  if (win.__pwaInstalled) {
+    hasAppInstalledEvent = true;
+    globalDeferredPrompt = null;
+  } else if (win.__deferredPwaPrompt && !globalDeferredPrompt) {
+    globalDeferredPrompt = win.__deferredPwaPrompt;
+  }
+}
 
 function notifyListeners() {
   listeners.forEach((listener) => listener());
@@ -32,12 +52,26 @@ function notifyListeners() {
 function handleGlobalBeforeInstallPrompt(e: Event) {
   e.preventDefault();
   globalDeferredPrompt = e as BeforeInstallPromptEvent;
+  const win = getPwaWindow();
+  if (win) {
+    win.__deferredPwaPrompt = globalDeferredPrompt;
+  }
+  notifyListeners();
+}
+
+function handleEarlyPromptReady() {
+  syncFromEarlyHeadCapture();
   notifyListeners();
 }
 
 function handleGlobalAppInstalled() {
   hasAppInstalledEvent = true;
   globalDeferredPrompt = null;
+  const win = getPwaWindow();
+  if (win) {
+    win.__pwaInstalled = true;
+    win.__deferredPwaPrompt = null;
+  }
   try {
     localStorage.setItem("mesafy_pwa_installed", "1");
   } catch {
@@ -47,10 +81,14 @@ function handleGlobalAppInstalled() {
 }
 
 function ensureGlobalPwaListeners() {
-  if (typeof window === "undefined" || globalListenersAttached) return;
+  if (typeof window === "undefined") return;
+  syncFromEarlyHeadCapture();
+  if (globalListenersAttached) return;
   globalListenersAttached = true;
   window.addEventListener("beforeinstallprompt", handleGlobalBeforeInstallPrompt);
   window.addEventListener("appinstalled", handleGlobalAppInstalled);
+  window.addEventListener("mesafy:pwa-prompt-ready", handleEarlyPromptReady);
+  window.addEventListener("mesafy:pwa-installed", handleGlobalAppInstalled);
 }
 
 if (typeof window !== "undefined") {
@@ -60,6 +98,11 @@ if (typeof window !== "undefined") {
 export function resetPwaInstallState() {
   hasAppInstalledEvent = false;
   globalDeferredPrompt = null;
+  const win = getPwaWindow();
+  if (win) {
+    win.__deferredPwaPrompt = null;
+    win.__pwaInstalled = false;
+  }
   notifyListeners();
 }
 
@@ -170,6 +213,7 @@ export function usePwaInstall(): UsePwaInstallReturn {
   );
 
   const triggerInstall = useCallback(async (): Promise<boolean> => {
+    syncFromEarlyHeadCapture();
     const promptEvent = globalDeferredPrompt;
     if (!promptEvent) {
       return false;
@@ -179,8 +223,15 @@ export function usePwaInstall(): UsePwaInstallReturn {
       await promptEvent.prompt();
       const choice = await promptEvent.userChoice;
       globalDeferredPrompt = null;
+      const win = getPwaWindow();
+      if (win) {
+        win.__deferredPwaPrompt = null;
+      }
       if (choice.outcome === "accepted") {
         hasAppInstalledEvent = true;
+        if (win) {
+          win.__pwaInstalled = true;
+        }
         try {
           localStorage.setItem("mesafy_pwa_installed", "1");
         } catch {
@@ -193,6 +244,10 @@ export function usePwaInstall(): UsePwaInstallReturn {
       return false;
     } catch {
       globalDeferredPrompt = null;
+      const win = getPwaWindow();
+      if (win) {
+        win.__deferredPwaPrompt = null;
+      }
       notifyListeners();
       return false;
     }
