@@ -33,11 +33,11 @@ export default function LaGranjitaLanding({
       <LaGranjitaStorySection tenant={tenant} activeBranch={activeBranch} />
 
       <div className="w-full px-3.5 sm:px-8 lg:px-12 space-y-10 sm:space-y-16 md:space-y-20">
-        {/* 5. Información de Sucursal y Cobertura */}
-        <StorefrontBranchShowcase tenant={tenant} />
-
-        {/* 6. Redes Sociales Oficiales por Marca y Sucursal */}
+        {/* 5. Redes Sociales Oficiales por Marca y Sucursal */}
         <StorefrontSocialSection tenant={tenant} activeBranch={activeBranch} />
+
+        {/* 6. Información de Sucursal y Cobertura */}
+        <StorefrontBranchShowcase tenant={tenant} />
       </div>
     </div>
   );

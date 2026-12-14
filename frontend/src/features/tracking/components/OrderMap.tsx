@@ -9,12 +9,16 @@ import {
   LngLatBounds,
   setWorkerUrl,
   type GeoJSONSource,
-  type StyleSpecification,
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { createDriverDomMarker, createDestinationDomMarker, createBranchDomMarker } from './DriverMarker';
 import { useDeliveryRoute } from '../hooks/useDeliveryRoute';
 import { Navigation, Route } from 'lucide-react';
+import {
+  attachResilientMapErrorHandler,
+  OSM_MAX_ZOOM,
+  resolveMapStyle,
+} from '@/shared/lib/map-style';
 
 interface OrderMapProps {
   origin?: {
@@ -37,32 +41,6 @@ interface OrderMapProps {
 const ROUTE_SOURCE_ID = 'delivery-route-source';
 const ROUTE_CASING_LAYER_ID = 'delivery-route-casing';
 const ROUTE_LINE_LAYER_ID = 'delivery-route-line';
-
-// Estilo raster predeterminado (OpenStreetMap) de alta resiliencia sin llaves de API
-const DEFAULT_MAP_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {
-    'osm-tiles': {
-      type: 'raster',
-      tiles: [
-        'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png',
-      ],
-      tileSize: 256,
-      attribution: '&copy; OpenStreetMap contributors',
-    },
-  },
-  layers: [
-    {
-      id: 'osm-tiles-layer',
-      type: 'raster',
-      source: 'osm-tiles',
-      minzoom: 0,
-      maxzoom: 19,
-    },
-  ],
-};
 
 function resolveBrandPrimaryColor(): string {
   if (typeof window === 'undefined') return '#e4002b';
@@ -96,20 +74,16 @@ export function OrderMap({ origin, destination, driverLocation, className = '' }
       setWorkerUrl('/maplibre-gl-worker.mjs');
     }
 
-    const styleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
-    const mapStyle =
-      styleUrl && styleUrl.startsWith('http') && !styleUrl.includes('demotiles')
-        ? styleUrl
-        : DEFAULT_MAP_STYLE;
-
     const map = new Map({
       container: mapContainerRef.current,
-      style: mapStyle,
+      style: resolveMapStyle(),
       center: initialCenterRef.current,
       zoom: 14,
+      maxZoom: OSM_MAX_ZOOM,
       pitch: 30,
       attributionControl: false,
     });
+    attachResilientMapErrorHandler(map);
 
     map.addControl(
       new NavigationControl({

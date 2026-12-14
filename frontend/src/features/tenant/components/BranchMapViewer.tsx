@@ -1,9 +1,14 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useCallback } from "react";
-import { Map, Marker, NavigationControl, setWorkerUrl, type StyleSpecification } from "maplibre-gl";
+import { Map, Marker, NavigationControl, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { LocateFixed, ExternalLink } from "lucide-react";
+import {
+  attachResilientMapErrorHandler,
+  OSM_MAX_ZOOM,
+  resolveMapStyle,
+} from "@/shared/lib/map-style";
 
 interface BranchMapViewerProps {
   branchName: string;
@@ -13,31 +18,6 @@ interface BranchMapViewerProps {
   imageUrl?: string;
   googleMapsUrl: string;
 }
-
-const OSM_MAP_STYLE: StyleSpecification = {
-  version: 8,
-  sources: {
-    "osm-tiles": {
-      type: "raster",
-      tiles: [
-        "https://a.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        "https://b.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        "https://c.tile.openstreetmap.org/{z}/{x}/{y}.png",
-      ],
-      tileSize: 256,
-      attribution: "&copy; OpenStreetMap contributors",
-    },
-  },
-  layers: [
-    {
-      id: "osm-tiles-layer",
-      type: "raster",
-      source: "osm-tiles",
-      minzoom: 0,
-      maxzoom: 19,
-    },
-  ],
-};
 
 export function BranchMapViewer({
   branchName,
@@ -71,14 +51,15 @@ export function BranchMapViewer({
 
     const map = new Map({
       container: mapContainerRef.current,
-      style: OSM_MAP_STYLE,
+      style: resolveMapStyle(),
       center: [longitude, latitude],
       zoom: 16,
-      maxZoom: 19,
+      maxZoom: OSM_MAX_ZOOM,
       minZoom: 10,
       pitchWithRotate: false,
       dragRotate: false,
     });
+    attachResilientMapErrorHandler(map);
 
     map.addControl(
       new NavigationControl({ showCompass: false, visualizePitch: false }),

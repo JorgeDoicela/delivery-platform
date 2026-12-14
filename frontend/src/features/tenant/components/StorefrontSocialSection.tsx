@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ArrowUpRight, Globe } from "lucide-react";
+import { Globe } from "lucide-react";
 import type {
   TenantBranchSummaryDto,
   TenantSocialLink,
@@ -137,36 +137,27 @@ export function StorefrontSocialSection({
     <section
       id="redes-sociales"
       aria-label={`Redes sociales oficiales de ${brandDisplay}`}
-      className="max-w-[1240px] mx-auto w-full space-y-5 sm:space-y-6"
+      className="max-w-[1240px] mx-auto w-full space-y-4 sm:space-y-6"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 text-center sm:text-left">
-        <div>
-          <span
-            className={`text-[11px] font-bold uppercase tracking-widest block mb-1 ${
-              isDark ? "text-emerald-400" : "text-brand-primary"
-            }`}
-          >
-            Canales Oficiales
-          </span>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4 text-center sm:text-left items-center sm:items-start">
+        <div className="max-w-xl mx-auto sm:mx-0">
           <h3
-            className={`text-2xl sm:text-4xl font-black uppercase tracking-wide font-display ${
-              isDark ? "text-white" : "text-neutral-900"
+            className={`text-xl sm:text-4xl font-black uppercase tracking-wide font-display ${
+              isDark ? "text-white" : "text-brand-primary"
             }`}
           >
             Síguenos en Redes Sociales
           </h3>
         </div>
-        <p
-          className={`text-xs sm:text-sm max-w-md ${
-            isDark ? "text-neutral-400" : "text-neutral-600"
-          }`}
-        >
-          Promociones del día, detrás de brasas y novedades directas de {brandDisplay}
-          {activeBranch?.socialLinks && activeBranch.socialLinks.length > 0
-            ? ` • Sucursal ${activeBranch.name}`
-            : ""}
-          .
-        </p>
+        {activeBranch?.socialLinks && activeBranch.socialLinks.length > 0 && (
+          <p
+            className={`text-xs sm:text-sm font-semibold uppercase tracking-wider font-display ${
+              isDark ? "text-neutral-400" : "text-text-muted"
+            }`}
+          >
+            Sucursal {activeBranch.name}
+          </p>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
@@ -180,34 +171,31 @@ export function StorefrontSocialSection({
               href={item.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={`group flex items-center justify-between gap-4 rounded-3xl p-5 transition-all duration-200 active:scale-[0.99] min-h-[76px] border ${
+              className={`group flex items-center justify-between gap-4 rounded-2xl sm:rounded-3xl p-4 sm:p-6 transition-all duration-200 active:scale-[0.98] min-h-[76px] border ${
                 isDark
                   ? "bg-neutral-900 border-neutral-800 hover:border-neutral-700 hover:bg-neutral-800/80 text-white"
-                  : "bg-white border-neutral-200 hover:border-neutral-300 shadow-xs hover:shadow-md text-neutral-900"
+                  : "bg-surface-card border-surface-border/60 hover:border-surface-border shadow-sm hover:shadow-md text-text-strong"
               }`}
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <span
-                  className={`flex items-center justify-center w-11 h-11 rounded-2xl shrink-0 border transition-colors ${
-                    isDark
-                      ? "bg-neutral-950 border-neutral-800 text-white group-hover:border-emerald-500/40 group-hover:text-emerald-400"
-                      : "bg-neutral-50 border-neutral-200 text-neutral-900 group-hover:border-neutral-300 group-hover:text-brand-primary"
+                <SocialPlatformIcon
+                  platform={item.platform}
+                  className={`w-6 h-6 sm:w-7 sm:h-7 shrink-0 transition-transform duration-200 group-hover:scale-110 ${
+                    isDark ? "text-emerald-400" : "text-brand-primary"
                   }`}
-                >
-                  <SocialPlatformIcon platform={item.platform} className="w-5 h-5" />
-                </span>
+                />
 
                 <div className="min-w-0">
                   <p
-                    className={`font-display font-black text-lg uppercase tracking-wide leading-tight ${
-                      isDark ? "text-white" : "text-neutral-900"
+                    className={`font-display font-black text-lg sm:text-xl uppercase tracking-tight leading-tight ${
+                      isDark ? "text-white" : "text-text-strong"
                     }`}
                   >
                     {label}
                   </p>
                   <p
-                    className={`text-xs truncate ${
-                      isDark ? "text-neutral-400" : "text-neutral-600"
+                    className={`text-xs sm:text-[13px] truncate mt-0.5 ${
+                      isDark ? "text-neutral-400" : "text-text-muted"
                     }`}
                   >
                     {item.handle?.trim() || brandDisplay}
@@ -216,14 +204,13 @@ export function StorefrontSocialSection({
               </div>
 
               <span
-                className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-[11px] font-bold uppercase tracking-wider font-display shrink-0 transition-colors min-h-[36px] ${
+                className={`inline-flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-full text-[11px] sm:text-xs font-black uppercase tracking-wider font-display shrink-0 transition-all min-h-[40px] shadow-sm ${
                   isDark
                     ? "bg-neutral-800 text-white group-hover:bg-emerald-600"
-                    : "bg-neutral-100 text-neutral-900 group-hover:bg-brand-primary group-hover:text-white"
+                    : "bg-brand-primary group-hover:bg-brand-primary-hover text-white"
                 }`}
               >
-                <span>{actionText}</span>
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                {actionText}
               </span>
             </a>
           );

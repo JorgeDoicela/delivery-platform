@@ -1,42 +1,22 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Map, Marker, NavigationControl, setWorkerUrl, type StyleSpecification } from 'maplibre-gl';
+import { Map, Marker, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Crosshair, AlertCircle } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
+import {
+    attachResilientMapErrorHandler,
+    OSM_MAX_ZOOM,
+    resolveMapStyle,
+} from '@/shared/lib/map-style';
 
 interface AddressSelectorProps {
     initialLat?: number;
     initialLng?: number;
     onLocationSelect: (lat: number, lng: number) => void;
 }
-
-const DEFAULT_MAP_STYLE: StyleSpecification = {
-    version: 8,
-    sources: {
-        'osm-tiles': {
-            type: 'raster',
-            tiles: [
-                'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png',
-            ],
-            tileSize: 256,
-            attribution: '&copy; OpenStreetMap contributors',
-        },
-    },
-    layers: [
-        {
-            id: 'osm-tiles-layer',
-            type: 'raster',
-            source: 'osm-tiles',
-            minzoom: 0,
-            maxzoom: 19,
-        },
-    ],
-};
 
 function createPinDomElement(): HTMLDivElement {
     const container = document.createElement('div');
@@ -80,19 +60,15 @@ export function AddressSelector({
             setWorkerUrl('/maplibre-gl-worker.mjs');
         }
 
-        const styleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL;
-        const mapStyle =
-            styleUrl && styleUrl.startsWith('http') && !styleUrl.includes('demotiles')
-                ? styleUrl
-                : DEFAULT_MAP_STYLE;
-
         const map = new Map({
             container: mapContainerRef.current,
-            style: mapStyle,
+            style: resolveMapStyle(),
             center: [initialCoordsRef.current.lng, initialCoordsRef.current.lat],
             zoom: 14,
+            maxZoom: OSM_MAX_ZOOM,
             attributionControl: false,
         });
+        attachResilientMapErrorHandler(map);
 
         map.addControl(new NavigationControl({ showCompass: true, showZoom: true }), 'top-right');
 

@@ -55,12 +55,13 @@ describe("download-file utilities", () => {
 
   it("descarga vía fetch con cache no-store y revocación diferida del objectUrl", async () => {
     const blob = new Blob(["qr-bytes"], { type: "image/webp" });
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(blob, {
-        status: 200,
-        headers: { "Content-Type": "image/webp" },
-      })
-    );
+    const mockResponse = {
+      ok: true,
+      status: 200,
+      headers: new Headers({ "Content-Type": "image/webp" }),
+      blob: vi.fn().mockResolvedValue(blob),
+    } as unknown as Response;
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(mockResponse);
     const createUrlSpy = vi
       .spyOn(URL, "createObjectURL")
       .mockReturnValue("blob:http://localhost:3005/1234");
