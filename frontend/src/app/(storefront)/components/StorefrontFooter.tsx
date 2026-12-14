@@ -49,7 +49,7 @@ export function StorefrontFooter() {
   const brandDescription = isPlatformRoot
     ? "Plataforma integral de gestión de restaurantes, pedidos directos sin intermediarios y terminales operativas para salón, cocina y delivery."
     : tenant?.description ||
-      "Pollo asado artesanalmente al carbón vegetal y leña seleccionada con recetas tradicionales y guarniciones frescas.";
+      "Pedidos directos sin intermediarios para servirte en el local, retirar para llevar o recibir a domicilio.";
   const currentYear = new Date().getFullYear();
 
   return (

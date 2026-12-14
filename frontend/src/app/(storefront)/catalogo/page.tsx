@@ -15,7 +15,7 @@ export default function CatalogoPage() {
           Menú y Combos
         </h1>
         <p className="text-xs sm:text-sm text-text-muted mt-1 leading-relaxed">
-          Personaliza tu orden con guarniciones calientes, ensalada fresca y ají artesanal
+          Explora nuestros combos, platos individuales, extras y bebidas recién preparados
         </p>
       </div>
 

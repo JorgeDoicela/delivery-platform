@@ -79,9 +79,9 @@ public static partial class DatabaseSeeder
             new()
             {
                 Id = "slide-granjita-1",
-                Badge = "Especial del Asador",
-                Title = "LO QUE TE FALTA ES BRASA Y LEÑA",
-                Subtitle = "Pollo entero asado lentamente al carbón vegetal con guarniciones calientes, ensalada fresca y ají artesanal.",
+                Badge = "Asadero Ecuatoriano",
+                Title = "POLLO ASADO RECIÉN HECHO",
+                Subtitle = "Pollo entero, medio pollo o porciones personales con consomé, arroz, menestra, papas fritas, ensalada fresca y salsas.",
                 CtaText = "ORDENA AQUÍ",
                 CtaHref = "#catalogo",
                 ImageUrl = "/images/tenants/la-granjita/banners/hero-pollo-brasa.webp",
@@ -91,9 +91,9 @@ public static partial class DatabaseSeeder
             new()
             {
                 Id = "slide-granjita-2",
-                Badge = "Ahorro Familiar",
-                Title = "SUPER COMBO ASADOR 12 PRESAS",
-                Subtitle = "Rinde para 5 a 6 personas. Incluye porción doble de papas fritas rústicas, ensalada grande y gaseosa familiar.",
+                Badge = "Para Compartir",
+                Title = "COMBO FAMILIAR Y PROMOCIONES",
+                Subtitle = "Desde el Combo Familiar ($13) hasta nuestra Promoción 2x1 de 2 pollos + papas ($20.50), listos para llevar o recibir a domicilio.",
                 CtaText = "ORDENA AQUÍ",
                 CtaHref = "#catalogo",
                 ImageUrl = "/images/tenants/la-granjita/banners/hero-combo-familiar.webp",
@@ -103,9 +103,9 @@ public static partial class DatabaseSeeder
             new()
             {
                 Id = "slide-granjita-3",
-                Badge = "Favorito del Almuerzo",
-                Title = "COMBO CUARTO DE POLLO CLÁSICO",
-                Subtitle = "Presa dorada y jugosa con papas fritas rústicas artesanales, ensalada fresca, ají criollo y bebida personal.",
+                Badge = "Favorito del Día",
+                Title = "CUARTO DE POLLO Y COMBO PERSONAL",
+                Subtitle = "Con consomé, arroz, menestra, papas fritas, ensalada y cola personal. Disponible para servirte en el local o para llevar.",
                 CtaText = "ORDENA AQUÍ",
                 CtaHref = "#catalogo",
                 ImageUrl = "/images/tenants/la-granjita/banners/hero-combo-personal.webp",
@@ -119,9 +119,9 @@ public static partial class DatabaseSeeder
             new()
             {
                 Id = "promo-granjita-1",
-                Title = "24 Horas de Marinado a Fuego Lento",
-                Subtitle = "Nuestra receta tradicional combina especias frescas, ajo asado y limón con cocción lenta sobre leña y carbón vegetal.",
-                CtaText = "Conoce Más",
+                Title = "Sabor de Asadero Ecuatoriano",
+                Subtitle = "Pollo asado al punto cada día en Guamaní, servido caliente con consomé, arroz, menestra casera, papas fritas y ensalada fresca.",
+                CtaText = "Ver Menú",
                 CtaHref = "#catalogo",
                 ImageUrl = "/images/tenants/la-granjita/banners/promo-receta-tradicional.webp",
                 ThemeVariant = "slate",
@@ -131,8 +131,8 @@ public static partial class DatabaseSeeder
             new()
             {
                 Id = "promo-granjita-2",
-                Title = "HECHO A LA BRASA",
-                Subtitle = "Cada pollo se asa al momento en nuestros hornos ecológicos de alta temperatura para garantizar piel crujiente y carne jugosa.",
+                Title = "SERVIRSE, LLEVAR O A DOMICILIO",
+                Subtitle = "Disfruta en nuestro local de Guamaní o haz tu pedido en línea para retirar sin filas o recibir directamente en tu casa.",
                 CtaText = "Ver Combos",
                 CtaHref = "#catalogo",
                 ImageUrl = "/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.webp",
@@ -154,8 +154,8 @@ public static partial class DatabaseSeeder
                 Slug = "la-granjita",
                 Name = "La Granjita",
                 Tagline = "Asadero",
-                Description = "Pollo asado artesanalmente al carbón vegetal y leña seleccionada en La Granjita Asadero. Pedidos directos sin intermediarios.",
-                HeroSubtitle = "Personaliza tu orden con guarniciones calientes, ensalada fresca y ají artesanal",
+                Description = "Pollo asado tradicional ecuatoriano en Guamaní, Quito Sur. Combos familiares, medios, cuartos, personales y extras con pedido directo sin intermediarios.",
+                HeroSubtitle = "Combos completos con consomé, arroz, menestra, papas fritas, ensalada fresca y salsas",
                 BusinessName = "Asadero La Granjita Cia. Ltda.",
                 TaxId = "1754455341001",
                 BrandPrimaryColor = "#E4002B",
@@ -173,11 +173,11 @@ public static partial class DatabaseSeeder
         }
         else
         {
-            if (string.IsNullOrWhiteSpace(tenant.Tagline)) tenant.Tagline = "Asadero & Leña";
+            if (string.IsNullOrWhiteSpace(tenant.Tagline)) tenant.Tagline = "Asadero";
             if (string.IsNullOrWhiteSpace(tenant.Description))
-                tenant.Description = "Pollo asado artesanalmente al carbón vegetal y leña seleccionada en La Granjita Asadero. Pedidos directos sin intermediarios.";
+                tenant.Description = "Pollo asado tradicional ecuatoriano en Guamaní, Quito Sur. Combos familiares, medios, cuartos, personales y extras con pedido directo sin intermediarios.";
             if (string.IsNullOrWhiteSpace(tenant.HeroSubtitle))
-                tenant.HeroSubtitle = "Personaliza tu orden con guarniciones calientes, ensalada fresca y ají artesanal";
+                tenant.HeroSubtitle = "Combos completos con consomé, arroz, menestra, papas fritas, ensalada fresca y salsas";
             if (string.IsNullOrWhiteSpace(tenant.BrandPrimaryHoverColor)) tenant.BrandPrimaryHoverColor = "#C40024";
             if (string.IsNullOrWhiteSpace(tenant.BrandAccentColor)) tenant.BrandAccentColor = "#F59E0B";
             if (string.IsNullOrWhiteSpace(tenant.ContactPhone) || tenant.ContactPhone == "0987654321")

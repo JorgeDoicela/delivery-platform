@@ -31,14 +31,16 @@ public class CorpusCatalogSeedingTests
 
         corpus.Should().NotBeNull();
         corpus!.TenantSlug.Should().Be("la-granjita");
-        corpus.Categories.Should().HaveCount(7);
-        corpus.Categories.Should().Contain(c => c.Name == "Combos Broaster");
+        corpus.Categories.Should().HaveCount(6);
         corpus.Categories.Should().Contain(c => c.Name == "Pollos");
         corpus.Categories.Should().Contain(c => c.Name == "Medios");
+        corpus.Categories.Should().Contain(c => c.Name == "Personales Mesa");
+        corpus.Categories.Should().Contain(c => c.Name == "Personales Para Llevar");
         corpus.Categories.Should().Contain(c => c.Name == "Extras");
         corpus.Categories.Should().Contain(c => c.Name == "Bebidas");
-        corpus.Products.Should().HaveCount(49);
-        corpus.Products.Should().Contain(p => p.Sku == "CMB-FAM-01" && p.BasePrice == 22.00m);
+        corpus.Products.Should().HaveCount(24);
+        corpus.Products.Should().Contain(p => p.Sku == "POL-COMP-01" && p.Name == "Combo Familiar" && p.BasePrice == 13.00m);
+        corpus.Products.Should().Contain(p => p.Sku == "POL-PROMO-2X1" && p.BasePrice == 20.50m);
         corpus.ModifierGroups.Should().BeEmpty();
     }
 
@@ -106,8 +108,8 @@ public class CorpusCatalogSeedingTests
         var initialBranchProducts = await context.BranchProducts.IgnoreQueryFilters().Where(bp => bp.TenantId == tenantId).ToListAsync();
         var initialModifierGroups = await context.ModifierGroups.IgnoreQueryFilters().Where(mg => mg.TenantId == tenantId).ToListAsync();
 
-        initialCategories.Should().HaveCount(7);
-        initialProducts.Should().HaveCount(49);
+        initialCategories.Should().HaveCount(6);
+        initialProducts.Should().HaveCount(24);
         initialBranchProducts.Count.Should().Be(initialProducts.Count);
         initialModifierGroups.Should().BeEmpty();
 

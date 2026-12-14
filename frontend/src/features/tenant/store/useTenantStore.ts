@@ -16,9 +16,9 @@ export const FALLBACK_TENANT_CONFIGS: Record<string, TenantStorefrontConfigDto> 
     name: "La Granjita",
     tagline: "Asadero",
     description:
-      "Pollo asado artesanalmente al carbón vegetal y leña seleccionada en La Granjita Asadero. Pedidos directos sin intermediarios.",
+      "Pollo asado tradicional ecuatoriano en Guamaní, Quito Sur. Combos familiares, medios, cuartos, personales y extras con pedido directo sin intermediarios.",
     heroSubtitle:
-      "Personaliza tu orden con guarniciones calientes, ensalada fresca y ají artesanal",
+      "Combos completos con consomé, arroz, menestra, papas fritas, ensalada fresca y salsas",
     businessName: "Asadero La Granjita Cia. Ltda.",
     taxId: "1754455341001",
     logoUrl: "/images/tenants/la-granjita/identidad/logo.png",
@@ -48,10 +48,10 @@ export const FALLBACK_TENANT_CONFIGS: Record<string, TenantStorefrontConfigDto> 
     heroSlides: [
       {
         id: "slide-granjita-1",
-        badge: "Especial del Asador",
-        title: "LO QUE TE FALTA ES BRASA Y LEÑA",
+        badge: "Asadero Ecuatoriano",
+        title: "POLLO ASADO RECIÉN HECHO",
         subtitle:
-          "Pollo entero asado lentamente al carbón vegetal con guarniciones calientes, ensalada fresca y ají artesanal.",
+          "Pollo entero, medio pollo o porciones personales con consomé, arroz, menestra, papas fritas, ensalada fresca y salsas.",
         ctaText: "ORDENA AQUÍ",
         ctaHref: "#catalogo",
         imageUrl: "/images/tenants/la-granjita/banners/hero-pollo-brasa.webp",
@@ -60,10 +60,10 @@ export const FALLBACK_TENANT_CONFIGS: Record<string, TenantStorefrontConfigDto> 
       },
       {
         id: "slide-granjita-2",
-        badge: "Ahorro Familiar",
-        title: "SUPER COMBO ASADOR 12 PRESAS",
+        badge: "Para Compartir",
+        title: "COMBO FAMILIAR Y PROMOCIONES",
         subtitle:
-          "Rinde para 5 a 6 personas. Incluye porción doble de papas fritas rústicas, ensalada grande y gaseosa familiar.",
+          "Desde el Combo Familiar ($13) hasta nuestra Promoción 2x1 de 2 pollos + papas ($20.50), listos para llevar o recibir a domicilio.",
         ctaText: "ORDENA AQUÍ",
         ctaHref: "#catalogo",
         imageUrl: "/images/tenants/la-granjita/banners/hero-combo-familiar.webp",
@@ -72,10 +72,10 @@ export const FALLBACK_TENANT_CONFIGS: Record<string, TenantStorefrontConfigDto> 
       },
       {
         id: "slide-granjita-3",
-        badge: "Favorito del Almuerzo",
-        title: "COMBO CUARTO DE POLLO CLÁSICO",
+        badge: "Favorito del Día",
+        title: "CUARTO DE POLLO Y COMBO PERSONAL",
         subtitle:
-          "Presa dorada y jugosa con papas fritas rústicas artesanales, ensalada fresca, ají criollo y bebida personal.",
+          "Con consomé, arroz, menestra, papas fritas, ensalada y cola personal. Disponible para servirte en el local o para llevar.",
         ctaText: "ORDENA AQUÍ",
         ctaHref: "#catalogo",
         imageUrl: "/images/tenants/la-granjita/banners/hero-combo-personal.webp",
@@ -86,10 +86,10 @@ export const FALLBACK_TENANT_CONFIGS: Record<string, TenantStorefrontConfigDto> 
     promotionalBanners: [
       {
         id: "promo-granjita-1",
-        title: "24 Horas de Marinado a Fuego Lento",
+        title: "Sabor de Asadero Ecuatoriano",
         subtitle:
-          "Nuestra receta tradicional combina especias frescas, ajo asado y limón con cocción lenta sobre leña y carbón vegetal.",
-        ctaText: "Conoce Más",
+          "Pollo asado al punto cada día en Guamaní, servido caliente con consomé, arroz, menestra casera, papas fritas y ensalada fresca.",
+        ctaText: "Ver Menú",
         ctaHref: "#catalogo",
         imageUrl: "/images/tenants/la-granjita/banners/promo-receta-tradicional.webp",
         themeVariant: "slate",
@@ -98,9 +98,9 @@ export const FALLBACK_TENANT_CONFIGS: Record<string, TenantStorefrontConfigDto> 
       },
       {
         id: "promo-granjita-2",
-        title: "HECHO A LA BRASA",
+        title: "SERVIRSE, LLEVAR O A DOMICILIO",
         subtitle:
-          "Cada pollo se asa al momento en nuestros hornos ecológicos de alta temperatura para garantizar piel crujiente y carne jugosa.",
+          "Disfruta en nuestro local de Guamaní o haz tu pedido en línea para retirar sin filas o recibir directamente en tu casa.",
         ctaText: "Ver Combos",
         ctaHref: "#catalogo",
         imageUrl: "/images/tenants/la-granjita/banners/promo-hecho-a-la-brasa.webp",

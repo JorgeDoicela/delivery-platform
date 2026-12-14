@@ -165,20 +165,20 @@ export function LaGranjitaStorySection({ tenant, activeBranch }: TenantLandingPr
 
   const bands: StoryBand[] = [
     {
-      id: "marinado-brasa",
-      title: "24 HORAS DE MARINADO A LA BRASA",
+      id: "pollo-asado",
+      title: "POLLO ASADO RECIÉN SALIDO DEL HORNO",
       description:
-        "Pollo marinado un día entero y asado lentamente sobre carbón vegetal y leña. Piel crujiente por fuera, carne jugosa por dentro.",
+        "Pollo asado bien dorado y jugoso, preparado todos los días en nuestro asadero de Guamaní con el sabor tradicional ecuatoriano.",
       ctaLabel: "VER POLLOS",
       imageSrc: "/images/tenants/la-granjita/story/marinado-brasa.webp",
-      imageAlt: "Pollo entero asándose lentamente sobre brasas de carbón y leña en La Granjita",
+      imageAlt: "Pollo entero asado recién salido del horno en Asadero La Granjita",
       enterFrom: "left",
     },
     {
       id: "guarniciones-mesa",
-      title: "GUARNICIONES CALIENTES AL INSTANTE",
+      title: "ACOMPAÑAMIENTOS CALIENTES AL MOMENTO",
       description:
-        "Papas fritas al momento, arroz caliente, menestra casera, consomé y ensalada fresca para acompañar tu pollo.",
+        "Papas fritas calientes, arroz blanco, menestra casera, consomé, ensalada fresca y salsas para acompañar tu pollo como prefieras.",
       ctaLabel: "VER MENÚ",
       imageSrc: "/images/tenants/la-granjita/story/guarniciones-mesa.webp",
       imageAlt: "Papas fritas, ensalada fresca y pollo asado recién servido",
@@ -186,11 +186,11 @@ export function LaGranjitaStorySection({ tenant, activeBranch }: TenantLandingPr
     },
     {
       id: "entrega-familiar",
-      title: "DEL HORNO A TU MESA",
-      description: `Pide directo en ${branchName} sin intermediarios, para retirar en local o recibir a domicilio de ${scheduleLabel}.`,
+      title: "DEL ASADERO A TU MESA",
+      description: `Pide directo en ${branchName} sin intermediarios: para servirte en el local, retirar para llevar o recibir a domicilio de ${scheduleLabel}.`,
       ctaLabel: "PEDIR AHORA",
       imageSrc: "/images/tenants/la-granjita/story/entrega-familiar.webp",
-      imageAlt: "Pollo a la brasa listo para compartir en familia",
+      imageAlt: "Pollo asado listo para compartir en familia en Ecuador",
       enterFrom: "left",
     },
   ];

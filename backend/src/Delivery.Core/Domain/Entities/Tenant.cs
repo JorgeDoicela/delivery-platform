@@ -5,9 +5,9 @@ public class Tenant
     public Guid Id { get; set; } = Guid.NewGuid();
     public string Slug { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
-    public string Tagline { get; set; } = "Asadero & Brasa";
+    public string Tagline { get; set; } = "Asadero";
     public string Description { get; set; } = string.Empty;
-    public string HeroSubtitle { get; set; } = "Personaliza tu orden con guarniciones calientes, ensalada fresca y ají artesanal";
+    public string HeroSubtitle { get; set; } = "Combos completos, platos individuales y extras recién preparados";
     public string BusinessName { get; set; } = string.Empty;
     public string TaxId { get; set; } = string.Empty;
     public string? LogoUrl { get; set; }

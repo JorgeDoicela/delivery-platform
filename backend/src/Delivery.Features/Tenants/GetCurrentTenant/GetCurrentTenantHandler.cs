@@ -219,10 +219,10 @@ public sealed class GetCurrentTenantHandler : IHandler<GetCurrentTenantQuery, Re
             tenant.Id,
             tenant.Slug,
             tenant.Name,
-            string.IsNullOrWhiteSpace(tenant.Tagline) ? "Asadero & Leña" : tenant.Tagline,
+            string.IsNullOrWhiteSpace(tenant.Tagline) ? "Asadero" : tenant.Tagline,
             tenant.Description,
             string.IsNullOrWhiteSpace(tenant.HeroSubtitle)
-                ? "Personaliza tu orden con guarniciones calientes, ensalada fresca y ají artesanal"
+                ? "Combos completos, platos individuales y extras recién preparados"
                 : tenant.HeroSubtitle,
             tenant.BusinessName,
             tenant.TaxId,
